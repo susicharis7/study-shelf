@@ -12,7 +12,7 @@ This is a graded course project. The course's "Requirements and Grading" PDF win
 
 Never run `git push`, `gh pr create` or `gh pr merge`. The user pushes, opens, reviews and merges every pull request.
 
-Commit locally, on the current phase or fix branch, never on `main`. Do not add yourself as a co-author or add any other attribution line to a commit.
+Commits go on the current phase or fix branch, never directly on `main`.
 
 ## Workflow for a phase
 
@@ -24,7 +24,7 @@ Commit locally, on the current phase or fix branch, never on `main`. Do not add 
    - `plan.md`: numbered task groups, each ending in one commit, and any new libraries
    - `validation.md`: the checks that decide whether the branch can be merged
 5. Stop. Build only after the user has read and approved the spec. Point out any database design in it, so the user checks that first.
-6. Commit the approved spec, then build one task group at a time, with one commit per group.
+6. The approved spec is the first commit. Build one task group at a time, with one commit per group.
 7. Run the automated checks and report the results, including failures. Then hand over: the user runs `validation.md` and opens the pull request.
 
 One phase has one spec folder and normally one branch and one pull request. If it is split, each part gets its own branch from an up-to-date `main`, named `feature/phase-<N>-<part>`, and all parts share the one spec folder. Two phases are never combined.
