@@ -13,6 +13,7 @@ This stack is fixed. To change it, record the decision in [Decisions](#decisions
 | Frontend | React with Vite, in JavaScript |
 | Frontend state and pages | Zustand, React Router |
 | Tests | pytest for the backend, Vitest for the frontend |
+| Code style | Ruff for the backend, ESLint for the frontend |
 | CI/CD | GitHub Actions |
 | Automation | n8n |
 | Agent access | MCP server |
@@ -26,7 +27,9 @@ study-shelf/
 ├── frontend/     # React app and tests
 ├── n8n/          # Exported workflow (Phase 6)
 ├── infra/        # Terraform (Phase 9)
+├── scripts/      # Local database script
 ├── specs/        # Constitution and one folder per phase
+├── Makefile      # Commands to run and test the app
 └── CLAUDE.md     # Rules for AI agents
 ```
 
@@ -84,11 +87,13 @@ Alembic migrations make every schema change. The app never creates tables on its
 - Every phase adds tests for its backend logic, and all earlier tests keep passing.
 - Backend coverage stays at 50% or higher, and CI checks it.
 - Tests use their own database, never the development one.
-- CI runs all tests on every pull request, starting with the first pull request that contains code.
+- CI runs all tests and code style checks on every pull request, starting with the first pull request that contains code.
 
 ## Local setup
 
-- PostgreSQL 17 from Homebrew runs on **port 5433**, not the default 5432.
+- PostgreSQL 17 from Homebrew runs on **port 5433**, not the default 5432. Study Shelf has its own server and data folder, `~/.study-shelf/postgres`.
+- `make` commands start the database, the API and the React app, and run the tests.
+- Node 24 runs the frontend tools.
 - DBeaver is used to look at the data, never to change the schema.
 - `uv` manages Python and the backend packages. `npm` manages the frontend packages.
 - `backend/.env.example` and `frontend/.env.example` list every setting, with placeholder values only.
@@ -134,3 +139,6 @@ Alembic migrations make every schema change. The app never creates tables on its
 | 2026-12-23 | Homebrew PostgreSQL on port 5433 | Port 5432 is already in use on the development machine |
 | 2026-12-23 | JWT with revoked token IDs in PostgreSQL | Logout takes effect on the server at once |
 | 2026-12-23 | Choose the host in Phase 9 | Depends on the credits available |
+| 2026-12-23 | A separate PostgreSQL server for this project | Keeps other projects' databases untouched |
+| 2026-12-23 | Makefile for local commands | One short command for each task |
+| 2026-12-23 | Ruff and ESLint in CI | Catch simple mistakes before the review |
