@@ -1,0 +1,136 @@
+# Tech Stack
+
+This stack is fixed. To change it, record the decision in [Decisions](#decisions) first, then change the code.
+
+## Overview
+
+| Part | Choice |
+|---|---|
+| Backend | Python 3.12, FastAPI, Pydantic |
+| Database access | SQLAlchemy 2, with Alembic for migrations |
+| Database | PostgreSQL 17 |
+| Login | Email and password, short-lived JWT with server-side logout |
+| Frontend | React with Vite, in JavaScript |
+| Frontend state and pages | Zustand, React Router |
+| Tests | pytest for the backend, Vitest for the frontend |
+| CI/CD | GitHub Actions |
+| Automation | n8n |
+| Agent access | MCP server |
+| Infrastructure | Terraform |
+
+## Repository layout
+
+```text
+study-shelf/
+├── backend/      # FastAPI app, migrations and tests
+├── frontend/     # React app and tests
+├── n8n/          # Exported workflow (Phase 6)
+├── infra/        # Terraform (Phase 9)
+├── specs/        # Constitution and one folder per phase
+└── CLAUDE.md     # Rules for AI agents
+```
+
+## Backend rules
+
+- All endpoints live under `/api`. Request and response bodies are JSON.
+- Pydantic validates all input. Status codes are meaningful: `201` created, `204` deleted, `401` not logged in, `404` not found, `409` conflict, `422` invalid input.
+- Routers stay thin. Logic lives in `services/`, so the API, MCP server and Ask share the same rules.
+- `GET /api/health` reports whether the API can reach the database.
+- CORS allows only the frontend addresses set in the configuration.
+
+### Privacy
+
+- Every query for courses, notes and tags is limited to the logged-in user.
+- Another user's item returns `404`, so the API does not reveal that it exists.
+- A note can use only a course and tags that belong to the same user.
+- Every endpoint that touches user data has a test with a second user.
+
+### Login and logout
+
+- Passwords are stored only as Argon2 hashes.
+- Login returns a short-lived signed JWT with a unique token ID (`jti`).
+- Logout saves that `jti` in PostgreSQL until the token expires. Protected endpoints reject a saved `jti` with `401`.
+- A test confirms that the same token is rejected immediately after logout.
+- There are no refresh tokens. When a token expires, the user logs in again.
+
+## Database
+
+Alembic migrations make every schema change. The app never creates tables on its own.
+
+| Table | Holds | Main columns |
+|---|---|---|
+| `users` | Accounts | `id`, `email` (unique), `password_hash` |
+| `courses` | A user's courses | `id`, `user_id`, `name` |
+| `notes` | Notes in a course | `id`, `course_id`, `title`, `body`, `status`, `review_due_date` (optional) |
+| `tags` | A user's tags | `id`, `user_id`, `name` |
+| `note_tags` | Which tags are on which notes | `note_id`, `tag_id` |
+| `revoked_tokens` | Logged-out tokens | `jti`, `expires_at` |
+
+- **One-to-many:** a user has many courses and tags, and a course has many notes.
+- **Many-to-many:** notes and tags, through `note_tags`.
+- The first five tables are the main data model. `revoked_tokens` only supports logout.
+- Exact types, limits, indexes and delete rules are set and reviewed in the Phase 2 spec, before any migration is written.
+
+## Frontend rules
+
+- `src/services/api.js` is the only file that calls the API.
+- Zustand holds the login state.
+- Every request shows a loading state and a readable error. Empty lists say what to do next.
+- Styles start from small screens and scale up.
+- Pages that need a login redirect to the login page.
+
+## Tests
+
+- Every phase adds tests for its backend logic, and all earlier tests keep passing.
+- Backend coverage stays at 50% or higher, and CI checks it.
+- Tests use their own database, never the development one.
+- CI runs all tests on every pull request, starting with the first pull request that contains code.
+
+## Local setup
+
+- PostgreSQL 17 from Homebrew runs on **port 5433**, not the default 5432.
+- DBeaver is used to look at the data, never to change the schema.
+- `uv` manages Python and the backend packages. `npm` manages the frontend packages.
+- `backend/.env.example` and `frontend/.env.example` list every setting, with placeholder values only.
+
+## Secrets
+
+- API keys, passwords and connection strings never go into git or into a chat with an agent.
+- Local secrets live in `.env` files, which git ignores. Deployed secrets live in the hosting and GitHub secret settings.
+- Terraform state and `.tfvars` files can contain secrets, so git ignores them too.
+
+## Deployment rules
+
+- Terraform creates the infrastructure, and the app has a public URL.
+- Every merge to `main` runs the tests, deploys, then checks `/api/health`.
+
+## Still to decide
+
+| Question | Decided in |
+|---|---|
+| What happens to notes when their course is deleted | Phase 2 spec |
+| Whether course and tag names are unique for each user | Phase 2 spec |
+| Whether the database, and not only the API, stops a note from using another user's tag | Phase 2 spec |
+| Token lifetime, and where the browser keeps the token | Phase 3 spec |
+| Styling approach | Phase 3 spec, with the first real pages |
+| What counts as "due soon", and whether overdue notes are included | Phase 6 spec |
+| Whose notes one digest covers, without breaking the privacy rules | Phase 6 spec |
+| How n8n logs in to the app, and how the digest is delivered | Phase 6 spec |
+| How the MCP server knows which user it acts for | Phase 7 spec |
+| Search method and AI model for Ask | Phase 8 spec |
+| Hosting for the app, the database and n8n | Phase 9 spec |
+
+## Not used
+
+- TypeScript, Redux or a UI component library
+- Docker for local development
+
+## Decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-23 | FastAPI, React with Vite, PostgreSQL | Meets the project requirements and matches the course |
+| 2026-12-23 | JavaScript, not TypeScript | Less setup for a small app |
+| 2026-12-23 | Homebrew PostgreSQL on port 5433 | Port 5432 is already in use on the development machine |
+| 2026-12-23 | JWT with revoked token IDs in PostgreSQL | Logout takes effect on the server at once |
+| 2026-12-23 | Choose the host in Phase 9 | Depends on the credits available |

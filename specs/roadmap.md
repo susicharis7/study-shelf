@@ -1,0 +1,127 @@
+# Roadmap
+
+Study Shelf is built in the 10 phases required by the course. The finished, deployed project is due on **10 January 2027**.
+
+## Rules
+
+- Finish one phase, with its tests, before starting the next.
+- Each phase has its own spec folder, its own branch and at least one pull request.
+- A phase may be split into several pull requests. Each part gets its own branch from an up-to-date `main`, and all parts share the phase's one spec folder.
+- Two phases are never merged into one.
+- To change direction, update this file and the spec first, then the code.
+- A phase gets a ✅ after its last pull request is merged. The mark is the first commit on the next phase's branch. Phase 10 is marked in a small closing pull request.
+- If a date slips, cut extras first. Never cut something the course requires.
+
+## Schedule
+
+| # | Phase | Merged by |
+|:--:|---|---|
+| 1 | Constitution and skeleton | 24 December |
+| 2 | Database schema | 26 December |
+| 3 | Authentication | 27 December |
+| 4 | Core backend | 29 December |
+| 5 | Core frontend | 31 December |
+| 6 | Automation (n8n) | 2 January |
+| 7 | MCP server | 3 January |
+| 8 | RAG (Ask) | 5 January |
+| 9 | Deployment and CI/CD | 7 January |
+| 10 | Final polish | 8 January |
+| – | Time for fixes | 9–10 January |
+
+Phases 1 to 5 need no new course material. Phases 6 to 9 start when their course material arrives, or right after the previous phase if it is late.
+
+**Before Phase 9 starts:** the GitHub Student Pack is claimed and the hosting accounts are ready, so the deployment days are not spent waiting for approval.
+
+---
+
+## Phase 1: Constitution and skeleton
+
+**Pull request 1: constitution**
+- Mission, tech stack, roadmap and `CLAUDE.md`
+- `.gitignore` that keeps secrets out of git
+- A pull request template
+
+**Pull request 2: skeleton**
+- The Phase 1 spec folder: requirements, plan and validation
+- FastAPI app with `GET /api/health`, which also checks the database
+- React app that shows whether the API is reachable
+- PostgreSQL running locally, with setup steps in the README
+- GitHub Actions running the backend and frontend tests on every pull request
+
+**Done when** the constitution is merged, the backend, React app and PostgreSQL run locally, and the health endpoint answers.
+
+## Phase 2: Database schema
+
+- Models and Alembic migrations for `users`, `courses`, `notes`, `tags`, `note_tags` and `revoked_tokens`
+- Seed data with two users, so privacy can be checked by hand
+- Tests for the relationships and database rules
+
+**Done when** migrations create every table in an empty database, the seed data loads and the tests pass.
+
+## Phase 3: Authentication
+
+- Register, log in and log out in the API, with hashed passwords
+- Protected endpoints that reject missing, expired and revoked tokens
+- Register and login pages, a log out button and protected pages
+
+**Done when** a user can register, log in and log out in the browser, and a test shows the same token is rejected right after logout.
+
+## Phase 4: Core backend
+
+- Create, read, update and delete endpoints for courses, tags and notes
+- Tags, status and review due date on notes
+- Notes filtered by course, tag and status
+- Input validation, and tests that a second user gets `404`
+
+**Done when** every endpoint is validated, private to its user and tested.
+
+## Phase 5: Core frontend
+
+- Pages to create, view, edit and delete courses, notes and tags
+- Tags, status and review due date on the note form
+- Filters for course, tag and status
+- Loading, empty and error states, on phone and computer screens
+
+**Done when** a student can do everything from Phase 4 in the browser.
+
+## Phase 6: Automation (n8n)
+
+- An endpoint that returns notes due soon that are not Done
+- A scheduled n8n workflow that sends them as a digest
+- The workflow export, without credentials, in `n8n/`
+- Tests that leave out Done notes, notes without a date and another user's notes
+
+**Done when** the workflow runs against the app, the digest contains only the notes that match the rule in the Phase 6 spec, and the tests pass.
+
+## Phase 7: MCP server
+
+- At least three tools: list courses, search notes and add a note
+- The same services and privacy rules as the API
+- README steps for connecting the server to an agent
+- Tests for every tool, including one with a second user
+
+**Done when** all the tools work from Claude Code, including the one that writes, and the tests pass.
+
+## Phase 8: RAG (Ask)
+
+- An Ask page and endpoint that answer from the user's own notes
+- Links from each answer to the notes it used
+- A clear reply when the notes do not contain the answer
+- Tests for sources, for a question with no answer and for a second user
+
+**Done when** Ask answers with sources, and a test shows it never uses another user's notes.
+
+## Phase 9: Deployment and CI/CD
+
+- Terraform for the hosting
+- Automatic deployment of every merge to `main`, followed by a health check
+- The digest and Ask working against the live app, and the MCP server connected to it
+
+**Done when** Terraform creates the hosting, CI tests every pull request and deploys every merge, and the live URL works.
+
+## Phase 10: Final polish
+
+- README with the live URL and steps to run the app, run the tests and connect the MCP server
+- A full check of every feature on the live app, with fixes for what it finds
+
+**Done when** the README is complete, all checks are green and there are no known bugs.
