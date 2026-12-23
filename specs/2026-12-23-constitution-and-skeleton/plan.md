@@ -56,5 +56,5 @@ Approving this spec approves these. The lock files record the exact versions.
 | Backend, development | Ruff | Code style |
 | Frontend | React, React DOM | The app |
 | Frontend, development | Vite and its React plugin | Running and building the app |
-| Frontend, development | Vitest, jsdom, React Testing Library, jest-dom | Tests |
-| Frontend, development | ESLint with its React plugins | Code style |
+| Frontend, development | Vitest, jsdom, Testing Library (React, DOM and jest-dom) | Tests |
+| Frontend, development | ESLint with its rule sets, `globals` and React plugins | Code style |

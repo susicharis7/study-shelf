@@ -96,7 +96,7 @@ Alembic migrations make every schema change. The app never creates tables on its
 - Node 24 runs the frontend tools.
 - DBeaver is used to look at the data, never to change the schema.
 - `uv` manages Python and the backend packages. `npm` manages the frontend packages.
-- `backend/.env.example` and `frontend/.env.example` list every setting, with placeholder values only.
+- `backend/.env.example` and `frontend/.env.example` list every setting and contain no secrets. The local database has no password.
 
 ## Secrets
 
