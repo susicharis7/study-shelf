@@ -7,6 +7,9 @@ DB_USER=study_shelf
 DATA_DIR="$HOME/.study-shelf/postgres"
 LOG_FILE="$HOME/.study-shelf/postgres.log"
 
+# PostgreSQL does not start on a Mac when the terminal has no valid locale.
+export LC_ALL=en_US.UTF-8
+
 if command -v brew >/dev/null && BREW_DIR=$(brew --prefix postgresql@17 2>/dev/null) && [ -x "$BREW_DIR/bin/pg_ctl" ]; then
   export PATH="$BREW_DIR/bin:$PATH"
 fi
@@ -15,7 +18,12 @@ if ! pg_ctl --version 2>/dev/null | grep -q ' 17\.'; then
   exit 1
 fi
 
-is_running() { pg_ctl -D "$DATA_DIR" status >/dev/null 2>&1; }
+# After a crash, the saved process ID can belong to another program, so check its name too.
+is_running() {
+  local pid
+  pid=$(head -n 1 "$DATA_DIR/postmaster.pid" 2>/dev/null) || return 1
+  [[ "$(ps -p "$pid" -o comm= 2>/dev/null)" == *postgres* ]]
+}
 
 start() {
   if [ ! -f "$DATA_DIR/PG_VERSION" ]; then
