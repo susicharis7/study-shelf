@@ -2,11 +2,10 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine, make_url
-from sqlalchemy.orm import Session
+from sqlalchemy import Engine, make_url
 
 from app.config import settings
-from app.database import get_db
+from app.database import SessionLocal, make_engine
 from app.main import app
 
 
@@ -19,18 +18,18 @@ def require_test_database(url: str | None) -> str:
 
 @pytest.fixture(scope="session")
 def engine() -> Iterator[Engine]:
-    engine = create_engine(require_test_database(settings.test_database_url))
+    engine = make_engine(require_test_database(settings.test_database_url))
     yield engine
     engine.dispose()
 
 
-@pytest.fixture
-def client(engine: Engine) -> Iterator[TestClient]:
-    def get_test_db() -> Iterator[Session]:
-        with Session(engine) as session:
-            yield session
+@pytest.fixture(autouse=True)
+def use_test_database(engine: Engine) -> None:
+    """Point the app at the test database before every test."""
+    SessionLocal.configure(bind=engine)
 
-    app.dependency_overrides[get_db] = get_test_db
+
+@pytest.fixture
+def client() -> Iterator[TestClient]:
     with TestClient(app) as test_client:
         yield test_client
-    app.dependency_overrides.clear()
