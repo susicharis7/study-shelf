@@ -142,3 +142,4 @@ Alembic migrations make every schema change. The app never creates tables on its
 | 2026-12-23 | A separate PostgreSQL server for this project | Keeps other projects' databases untouched |
 | 2026-12-23 | Makefile for local commands | One short command for each task |
 | 2026-12-23 | Ruff and ESLint in CI | Catch simple mistakes before the review |
+| 2026-12-23 | Separate database settings, such as `DB_HOST` and `DB_NAME` | No connection string is ever in git |

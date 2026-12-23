@@ -1,12 +1,12 @@
 from collections.abc import Iterator
 
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import URL, Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import settings
 
 
-def make_engine(url: str) -> Engine:
+def make_engine(url: URL) -> Engine:
     return create_engine(
         url,
         # Replaces connections that broke, for example after a database restart.

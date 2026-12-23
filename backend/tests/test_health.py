@@ -5,6 +5,7 @@ import time
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
+from app.config import settings
 from app.database import SessionLocal, make_engine
 
 UNAVAILABLE = {"status": "error", "database": "unavailable"}
@@ -19,7 +20,7 @@ def test_health_is_ok_when_the_database_answers(client: TestClient) -> None:
 
 def test_health_is_503_when_the_database_is_stopped(client: TestClient) -> None:
     # Nothing listens on port 1, so this connection really fails.
-    SessionLocal.configure(bind=make_engine("postgresql+psycopg://nobody@127.0.0.1:1/missing"))
+    SessionLocal.configure(bind=make_engine(settings.database_url.set(host="127.0.0.1", port=1)))
 
     response = client.get("/api/health")
 
@@ -35,7 +36,7 @@ def test_health_does_not_wait_long_for_a_silent_database(client: TestClient) -> 
         closer = threading.Timer(6, server.close)
         closer.start()
         port = server.getsockname()[1]
-        url = f"postgresql+psycopg://nobody@127.0.0.1:{port}/missing"
+        url = settings.database_url.set(host="127.0.0.1", port=port)
         SessionLocal.configure(bind=make_engine(url))
 
         started = time.monotonic()
@@ -54,7 +55,7 @@ def test_health_recovers_when_the_database_drops_the_connection(
     assert client.get("/api/health").status_code == 200
 
     # A separate engine ends every other connection, as a database restart does.
-    admin = make_engine(engine.url.render_as_string(hide_password=False))
+    admin = make_engine(engine.url)
     with admin.connect() as connection:
         connection.execute(
             text(
