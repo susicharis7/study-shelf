@@ -34,7 +34,7 @@ Phases 1 to 5 need no new course material. Phases 6 to 9 start when their course
 
 ---
 
-## Phase 1: Constitution and skeleton
+## Phase 1: Constitution and skeleton ✅
 
 **Pull request 1: constitution**
 - Mission, tech stack, roadmap and `CLAUDE.md`
