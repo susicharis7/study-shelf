@@ -29,7 +29,7 @@ Commit locally, on the current phase or fix branch, never on `main`. Do not add 
 
 One phase has one spec folder and normally one branch and one pull request. If it is split, each part gets its own branch from an up-to-date `main`, named `feature/phase-<N>-<part>`, and all parts share the one spec folder. Two phases are never combined.
 
-Pull requests follow `.github/pull_request_template.md`. When handing over, give the user the text to fill it in.
+Pull requests follow `.github/pull_request_template.md`. Titles are `Phase <N>: <What it delivers>` or `Fix: <What was wrong>`. When handing over, give the user the title and the text to fill in.
 
 ## Bugs and changes
 
