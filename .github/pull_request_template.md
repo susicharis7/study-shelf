@@ -1,7 +1,6 @@
 <!--
-Title: "Phase <N>: <What it delivers>", for example "Phase 2: Database schema".
-Part of a split phase: "Phase 1: Constitution", then "Phase 1: Skeleton".
-Bug: "Fix: <What was wrong>", for example "Fix: Delete button hidden on the last note".
+Title for a phase: "Feature: Phase <N> - <What it delivers>", for example "Feature: Phase 2 - Database schema".
+Title for a bug: "Fix: <What was wrong>", for example "Fix: Delete button hidden on the last note".
 -->
 
 ## Summary
