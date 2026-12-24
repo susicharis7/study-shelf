@@ -116,7 +116,7 @@ The colors start from Google's red, blue, green and yellow on a warm cream backg
 | Green | `#137333` | Courses |
 | `#EA4335`, `#4285F4`, `#34A853`, `#FBBC05` | | The drawn books |
 
-- The colors are CSS variables in one file. Pages never use a color code directly.
+- Styles are Tailwind classes in the JSX. The colors are named in `src/index.css`, the only CSS file, and pages never use a color code directly.
 - Text uses the computer's own font. Icons come from Lucide.
 - Text has a contrast of at least 4.5 to 1. Buttons, links in the sidebar and fields are at least 44 pixels high.
 - Everything works with a keyboard, and movement is off for people who ask their computer for less motion.
@@ -161,6 +161,6 @@ The preview also shows the agreed notes page. Its details go into the Phase 5 sp
 | At least 12 characters, no other rules | Length makes a password hard to guess, and a sentence is easy to remember |
 | At most 128 characters | Stops very long passwords from keeping the server busy |
 | No limit on login attempts yet | The course doesn't ask for it. Argon2 already makes every guess slow |
-| Plain CSS with variables | Enough for a small app, without another library |
+| Tailwind CSS, with only our own colors | The styles are next to the elements they belong to, and a color outside the design can't be used by mistake |
 
 Because the cookie is `SameSite=Lax`, the web app and the API must be on the **same site** when they are deployed, for example under one domain. Phase 9 has to choose the hosting with this in mind.

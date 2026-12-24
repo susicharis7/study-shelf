@@ -6,7 +6,7 @@ This is the course project for IT 502 AI-Driven Software Engineering at Internat
 
 **Status:** Phase 3, authentication. The API can register users, log them in and log them out. The web app is still only a status page. See the [roadmap](specs/roadmap.md).
 
-**Built with:** FastAPI, React with Vite, and PostgreSQL.
+**Built with:** FastAPI, React with Vite, Tailwind CSS, and PostgreSQL.
 
 ## What you need
 
