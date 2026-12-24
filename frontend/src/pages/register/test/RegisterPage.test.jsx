@@ -8,6 +8,12 @@ beforeEach(async () => {
   await registerPage()
 })
 
+test('hides the password and says how long it must be', () => {
+  const password = screen.getByLabelText('Password')
+  expect(password).toHaveAttribute('type', 'password')
+  expect(password).toHaveAccessibleDescription('Use at least 12 characters.')
+})
+
 test('explains the refused fields and selects the first one', async () => {
   answers({ 'POST /auth/register': refused('email', 'password') })
   submitForm('Create account')

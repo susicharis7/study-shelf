@@ -37,4 +37,6 @@ test.each([
   expect(menuButton()).toHaveAttribute('aria-expanded', 'false')
   expect(menuButton()).toHaveFocus()
   expect(screen.getByRole('main')).not.toHaveAttribute('inert')
+  // `invisible` keeps the keyboard out of the closed menu.
+  expect(screen.getByRole('complementary')).toHaveClass('invisible')
 })

@@ -22,11 +22,16 @@ test('a reload keeps the user logged in, and the request carries the cookie', as
   openApp('/')
 
   expect(await notesPage()).toBeInTheDocument()
-  expect(requests('GET /auth/me')[0].credentials).toBe('include')
+  expect(screen.getByText('Your shelf is empty')).toBeInTheDocument()
+  const [{ credentials, signal }] = requests('GET /auth/me')
+  expect(credentials).toBe('include')
+  // Without it, a request that hangs would never end.
+  expect(signal).toBeInstanceOf(AbortSignal)
 })
 
 test('a visitor goes to the login page, then back to the page they wanted', async () => {
   answers({ 'POST /auth/login': [200, USER] })
+  const pagesBefore = window.history.length
   openApp('/?from=a-link')
   await loginPage()
   expect(window.location.pathname).toBe('/login')
@@ -39,11 +44,17 @@ test('a visitor goes to the login page, then back to the page they wanted', asyn
     email: USER.email,
     password: PASSWORD,
   })
+  // The Back button must not lead to a page that sends the user forward again.
+  expect(window.history.length).toBe(pagesBefore)
 })
 
-test('registering through the link logs in and also returns to the wanted page', async () => {
+test('the wanted page is kept on the way between login and register', async () => {
   answers({ 'POST /auth/register': [201, USER] })
   openApp('/?from=a-link')
+  await loginPage()
+  fireEvent.click(screen.getByRole('link', { name: 'Create an account' }))
+  await registerPage()
+  fireEvent.click(screen.getByRole('link', { name: 'Log in' }))
   await loginPage()
   fireEvent.click(screen.getByRole('link', { name: 'Create an account' }))
   await registerPage()
