@@ -1,10 +1,9 @@
 .PHONY: setup db db-stop migrate seed api web test test-api test-web lint lint-api lint-web
 
-setup: ## Install packages and create missing .env files
+setup: ## Install packages and add missing settings
 	cd backend && uv sync
 	cd frontend && npm ci
-	@test -f backend/.env || cp backend/.env.example backend/.env
-	@test -f frontend/.env || cp frontend/.env.example frontend/.env
+	@scripts/env.sh
 
 db: ## Start the local database
 	@scripts/db.sh start
