@@ -50,4 +50,4 @@ Approving this spec approves these.
 
 ## Size
 
-About 800 lines without lock files, so one pull request.
+About 1,400 lines without lock files, so one pull request.

@@ -51,7 +51,12 @@ erDiagram
 - **One-to-many:** a user has many courses and tags, and a course has many notes.
 - **Many-to-many:** a note has many tags, and a tag is on many notes, through `note_tags`.
 
-Every column is required unless the table says "optional". Times are stored with their time zone.
+For all tables:
+
+- Every column is required unless the table says "optional".
+- Times are stored with their time zone.
+- "Not blank" means at least one character that is not a space, tab or line break.
+- The database sets `created_at`. It also sets the first `updated_at`, and the app's models change it on every edit. Editing a row by hand in DBeaver does not.
 
 ### `users`
 
@@ -69,7 +74,7 @@ Every column is required unless the table says "optional". Times are stored with
 | `id` | integer | Primary key, numbered by the database |
 | `user_id` | uuid | The owner, from `users` |
 | `name` | varchar(100) | Not blank, unique for each user, ignoring capital letters |
-| `created_at`, `updated_at` | timestamptz | Set automatically |
+| `created_at`, `updated_at` | timestamptz | Set automatically, see above |
 
 ### `tags`
 
@@ -91,7 +96,7 @@ Every column is required unless the table says "optional". Times are stored with
 | `body` | text | Plain text, may be empty, at most 50,000 characters |
 | `status` | varchar(20) | `to_study` (default), `in_progress` or `done` |
 | `review_due_date` | date | Optional |
-| `created_at`, `updated_at` | timestamptz | Set automatically |
+| `created_at`, `updated_at` | timestamptz | Set automatically, see above |
 
 ### `note_tags`
 
@@ -118,6 +123,7 @@ Phase 3 starts using this table.
 - A note's course must belong to the same user as the note.
 - A note and its tag must belong to the same user.
 - The foreign keys include `user_id`, so the database refuses anything else, even if the code has a bug.
+- PostgreSQL needs a unique rule on the columns a foreign key points to, so `courses`, `tags` and `notes` each have one on `id` and `user_id` together.
 
 ### Deleting
 
@@ -127,6 +133,15 @@ Phase 3 starts using this table.
 | A course | Its notes |
 | A note | Its links to tags, but not the tags |
 | A tag | Its links to notes, but not the notes |
+
+## Indexes
+
+Primary keys and unique rules already have an index. PostgreSQL does not add one for foreign keys, so there are two more:
+
+| Table | Columns | Makes this fast |
+|---|---|---|
+| `notes` | `user_id`, `course_id` | Listing a user's notes, filtering by course, and deleting a course |
+| `note_tags` | `tag_id`, `user_id` | Finding the notes with a tag, and deleting a tag |
 
 ## Also in scope
 
