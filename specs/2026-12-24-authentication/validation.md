@@ -43,6 +43,8 @@ Run `make seed` and `make api`, then open <http://localhost:8000/docs>. The docu
 
 ## Pull request 2: login pages
 
+Run `make setup` and `make migrate` first. They install the new packages and prepare the database.
+
 ### Automated checks
 
 - [ ] `make lint` reports no problems
@@ -57,6 +59,7 @@ Run `make api` and `make web`, then open <http://localhost:5173>.
 - [ ] Registering opens the empty notes page, with the right email in the sidebar
 - [ ] Reloading keeps the login
 - [ ] **Log out** returns to the login page, and the browser's Back button does not show the notes page again
+- [ ] With two tabs open, logging out in one also ends the other when you go back to it
 - [ ] A wrong password shows a clear error and keeps the email
 - [ ] With the API stopped, reloading shows an error, and **Try again** works after it starts
 

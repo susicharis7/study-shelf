@@ -78,16 +78,18 @@ The user in an answer is only `id` and `email`.
 - Opening a protected page without a login goes to `/login`, then back to that page after logging in.
 - A logged-in user who opens `/login` or `/register` goes to `/`. An unknown address also goes to `/`.
 - Reloading the page keeps the user logged in.
-- When the login expires, the next request that gets `401` returns the user to `/login`.
+- When the login expires, the next request that gets `401` returns the user to `/login`. A late `401` from before a new login is ignored.
+- Coming back to an open tab checks the login again, because another tab can log out or change the user. The tab then shows the right user or `/login`. If the API doesn't answer, nothing changes.
 - While the app checks the login, it says so. If the API can't be reached, it shows an error with a **Try again** button.
 - Forms show errors in plain words, keep the email that was typed, and can't be sent twice.
-- If logging out fails, the user stays logged in and sees an error.
+- If the API doesn't confirm the logout, the user stays on the page and sees an error.
 - The Phase 1 status page is removed. `GET /api/health` stays.
 
 ### The empty notes page
 - The sidebar has the logo, **All notes**, and the account with a **Log out** button at the bottom.
-- The page says that the shelf is empty. It has no buttons that do nothing: courses, tags, note cards and **Add note** come in Phase 5.
+- The page says that the shelf is empty. It has no buttons that do nothing: courses, tags, note cards and **Add note** come in Phase 5. Only then can it say what to do next.
 - On a phone, the sidebar is a menu that slides in and closes with a button, a click outside it or `Esc`.
+- With very large text or on a low screen, the whole sidebar scrolls, so **Log out** can always be reached.
 
 ## Design
 
@@ -127,6 +129,8 @@ The preview also shows the agreed notes page. Its details go into the Phase 5 sp
 - Every note card has the same height, with the course on its spine.
 - **Expand** appears only when something does not fit, and opens the whole note in a window that scrolls.
 
+The Phase 5 spec also decides whether **Log out** forgets the open page. Now the next person who logs in goes to that page.
+
 ## Tests
 
 **API**
@@ -142,6 +146,7 @@ The preview also shows the agreed notes page. Its details go into the Phase 5 sp
 **Pages**
 - Register, log in and log out, and the error messages of each form
 - Going to `/login` and back, reloading, an expired login and an API that can't be reached
+- Coming back to a tab after another tab logged out or changed the user
 
 ## Out of scope
 
