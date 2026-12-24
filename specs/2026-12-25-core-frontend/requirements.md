@@ -59,6 +59,7 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 
 ### Courses in the sidebar
 - The courses are a pile of books, sorted by name, each with its number of notes. **All notes** shows the number of all notes.
+- All books have the same height. A name that needs more than two lines is cut off with "…". The whole name shows under the mouse and on the course page.
 - The first course a student creates is red, the second blue, the third green, and then again from red. Deleting a course can change the colors of the newer ones.
 - The open course has an outline.
 - **+** opens a small window for the name. The new course then opens.
