@@ -10,7 +10,18 @@ import { useLogin } from './stores/login'
 /** Sends visitors to the login page and remembers where they wanted to go. */
 function LoggedInOnly() {
   const user = useLogin((login) => login.user)
+  const refresh = useLogin((login) => login.refresh)
   const location = useLocation()
+
+  // Coming back to this tab or window: another one may have changed the login.
+  useEffect(() => {
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [refresh])
 
   return user ? <Outlet /> : <Navigate to="/login" state={{ from: location }} replace />
 }

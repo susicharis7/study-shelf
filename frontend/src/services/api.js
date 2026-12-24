@@ -3,11 +3,11 @@ const TIMEOUT_MS = 10_000
 
 export const UNREACHABLE = "Study Shelf isn't answering. Check your connection and try again."
 
-let handleLoggedOut = () => {}
+let startRequest = () => () => {}
 
-/** Sets what happens when the API answers that the user is not logged in. */
-export function onLoggedOut(handler) {
-  handleLoggedOut = handler
+/** `start` runs before every request and returns what to do if the answer is `401`. */
+export function onRequest(start) {
+  startRequest = start
 }
 
 /** An answer from the API that reports a problem. `fields` names the inputs it refused. */
@@ -21,6 +21,7 @@ export class ApiError extends Error {
 
 /** Throws an ApiError for a refused request, and another error when the API does not answer. */
 async function request(path, { method = 'GET', body } = {}) {
+  const handleLoggedOut = startRequest()
   const response = await fetch(`${API_URL}${path}`, {
     method,
     // Sends and saves the login cookie, which JavaScript can't read.

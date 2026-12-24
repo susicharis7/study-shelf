@@ -37,11 +37,11 @@ test('logging out tells the API and returns to the login page', async () => {
 test.each([
   ['no answer', undefined],
   ['a server error', [500, 'Internal Server Error']],
-])('with %s, the user stays logged in, sees an error and can try again', async (_, answer) => {
+])('with %s, the user stays on the page, sees an error and can try again', async (_, answer) => {
   answers({ 'POST /auth/logout': answer })
   fireEvent.click(logOutButton())
 
-  expect(await screen.findByRole('alert')).toHaveTextContent('You are still logged in')
+  expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't confirm that you are logged out")
   expect(await notesPage()).toBeInTheDocument()
 
   answers({ 'POST /auth/logout': [204, null] })

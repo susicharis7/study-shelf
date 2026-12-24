@@ -35,7 +35,7 @@ function Account() {
       </div>
       {failed && (
         <p role="alert" className="text-sm font-semibold text-red">
-          Logging out didn&apos;t work. You are still logged in, so please try again.
+          We couldn&apos;t confirm that you are logged out. Please try again.
         </p>
       )}
       <Button onClick={handleLogOut} aria-disabled={busy}>
@@ -49,12 +49,12 @@ function Account() {
 /** `closeButton` is only for the phone menu. `onNavigate` runs after a click on a link. */
 export default function Sidebar({ closeButton, onNavigate }) {
   return (
-    <div className="flex h-full flex-col bg-sand px-3.5 pt-5 pb-3.5">
-      <div className="flex min-h-11 items-center justify-between pb-3 pl-2.5">
+    <div className="flex h-full flex-col overflow-y-auto bg-sand px-3.5 pt-5 pb-3.5">
+      <div className="flex min-h-11 items-center justify-between pb-4 pl-2.5">
         <Logo />
         {closeButton}
       </div>
-      <nav aria-label="Main" className="-mx-1 flex-1 overflow-y-auto p-1">
+      <nav aria-label="Main" className="shrink-0 grow pb-4">
         <NavLink
           to="/"
           end

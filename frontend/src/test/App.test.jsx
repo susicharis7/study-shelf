@@ -1,6 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/react'
 import { beforeEach, expect, test } from 'vitest'
 import { getMe } from '../services/api'
+import { useLogin } from '../stores/login'
 import {
   answers,
   loginPage,
@@ -78,6 +79,62 @@ test('a visitor at an unknown address goes to the login page', async () => {
 
   expect(await loginPage()).toBeInTheDocument()
   expect(window.location.pathname).toBe('/login')
+})
+
+test('coming back to the tab shows the login page after another tab logged out', async () => {
+  answers({ 'GET /auth/me': [200, USER] })
+  openApp('/')
+  await notesPage()
+
+  answers({ 'GET /auth/me': NOT_LOGGED_IN })
+  fireEvent.focus(window)
+
+  expect(await loginPage()).toBeInTheDocument()
+})
+
+test('coming back to the tab shows the user who logged in on another tab', async () => {
+  answers({ 'GET /auth/me': [200, USER] })
+  openApp('/')
+  await notesPage()
+
+  answers({ 'GET /auth/me': [200, { id: 'another-id', email: 'second@example.com' }] })
+  fireEvent(document, new Event('visibilitychange'))
+
+  expect(await screen.findByText('second@example.com')).toBeInTheDocument()
+  expect(screen.queryByText(USER.email)).not.toBeInTheDocument()
+})
+
+test('coming back to the tab changes nothing when the API does not answer', async () => {
+  answers({ 'GET /auth/me': [200, USER] })
+  openApp('/')
+  await notesPage()
+
+  answers({ 'GET /auth/me': undefined })
+  await act(() => useLogin.getState().refresh())
+
+  expect(screen.getByText(USER.email)).toBeInTheDocument()
+})
+
+test.each([
+  ['401', NOT_LOGGED_IN],
+  ['200', [200, { id: 'a-third-id', email: 'third@example.com' }]],
+])('a late %s answer does not change a newer login', async (_, lateAnswer) => {
+  const email = 'second@example.com'
+  let answerLate
+  answers({ 'GET /auth/me': [200, USER] })
+  openApp('/')
+  await notesPage()
+  answers({
+    'GET /auth/me': new Promise((resolve) => (answerLate = resolve)),
+    'POST /auth/login': [200, { id: 'another-id', email }],
+  })
+  const refresh = useLogin.getState().refresh()
+  await act(() => useLogin.getState().logIn(email, PASSWORD))
+
+  answerLate(lateAnswer)
+  await act(() => refresh)
+
+  expect(screen.getByText(email)).toBeInTheDocument()
 })
 
 test('an expired login returns to the login page', async () => {
