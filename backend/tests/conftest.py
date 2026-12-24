@@ -42,13 +42,13 @@ def engine() -> Iterator[Engine]:
 
 
 @pytest.fixture(autouse=True)
-def use_test_database(engine: Engine) -> Iterator[None]:
+def connection(engine: Engine) -> Iterator[Connection]:
     """Point the app at the test database, and undo everything each test writes."""
     with engine.connect() as connection:
         transaction = connection.begin()
         # Savepoints let the app commit as usual inside the outer transaction.
         SessionLocal.configure(bind=connection, join_transaction_mode="create_savepoint")
-        yield
+        yield connection
         transaction.rollback()
 
 
