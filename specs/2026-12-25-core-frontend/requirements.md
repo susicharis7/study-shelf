@@ -21,7 +21,7 @@ All of them need a login.
 | `/notes/12/edit` | Change or delete a note | 2 |
 
 - A course or note that doesn't exist, or belongs to someone else, shows "not found" and a link to **All notes**.
-- **Log out** forgets the open page, so the next person starts at `/`. After an expired login, the student returns to the page they were on.
+- **Log out** forgets the open page, so the next person starts at `/`. After an expired login, the student returns to the page they were on. If another student logs in instead, they also start at `/`.
 - Nothing from one student is ever shown to the next one who logs in, even if an answer arrives late.
 
 ## Design
@@ -77,7 +77,8 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 
 ### Names
 - A name that is already used shows "You already have a course with this name" next to the field. An empty or too long name also gets a clear message.
-- The window stays open with the typed name until the name is saved.
+- The window stays open with the typed name until the name is saved. `Esc` can't close it while it is saving. If the login expires, the name has to be typed again.
+- Closing a window returns the keyboard to the button that opened it, or to the start of the page if that button is gone.
 
 ## Pull request 2: notes and filters
 
@@ -131,7 +132,7 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 | Saving or deleting fails | An error in the form or window. What was typed stays |
 
 - Every form and button works only once until its answer arrives.
-- **Something changed in another tab:** coming back to a tab loads the courses and tags again. If a course, tag or note was deleted while it was in use, the page says so in plain words.
+- **Something changed in another tab:** coming back to a tab checks the login, then loads the courses and tags again. If a course, tag or note was deleted while it was in use, the page says so in plain words.
 
 ## Tests
 

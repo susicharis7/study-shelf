@@ -105,4 +105,4 @@ Approving this spec approves this one.
 
 ## Size
 
-About 1,700 lines for pull request 1, of which about 450 are this spec and the design preview, and about 1,900 for pull request 2. Half of the code is tests.
+About 2,200 lines for pull request 1, of which about 500 are this spec and the design preview, and about 1,900 for pull request 2. Half of the code is tests.
