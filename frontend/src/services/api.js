@@ -29,6 +29,7 @@ async function request(path, { method = 'GET', body } = {}) {
     body: body && JSON.stringify(body),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   })
+  if (response.status === 204) return null
   if (response.ok) return response.json()
 
   if (response.status === 401) handleLoggedOut()
@@ -51,4 +52,8 @@ export function logIn(email, password) {
 
 export function register(email, password) {
   return request('/auth/register', { method: 'POST', body: { email, password } })
+}
+
+export function logOut() {
+  return request('/auth/logout', { method: 'POST' })
 }

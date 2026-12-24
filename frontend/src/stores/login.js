@@ -24,6 +24,12 @@ export const useLogin = create((set) => ({
   async register(email, password) {
     set({ status: 'loggedIn', user: await api.register(email, password) })
   },
+
+  /** Throws when it fails. The user is then still logged in. */
+  async logOut() {
+    await api.logOut()
+    set(LOGGED_OUT)
+  },
 }))
 
 // An expired login can show up in any request, so every 401 ends up here.

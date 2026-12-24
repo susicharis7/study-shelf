@@ -24,7 +24,7 @@ export function resetApi() {
       const answer = await api[nameOf(url, method)]
       if (!answer) throw new TypeError('Failed to fetch')
       const [status, body] = answer
-      return new Response(JSON.stringify(body), { status })
+      return new Response(body && JSON.stringify(body), { status })
     }),
   )
 }

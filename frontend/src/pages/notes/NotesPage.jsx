@@ -1,8 +1,14 @@
+import PageHeader from '../../components/page-header/PageHeader'
+
 export default function NotesPage() {
   return (
-    <main className="px-5 py-8">
-      <h1 className="text-3xl font-bold tracking-tight">All notes</h1>
-      <p>Your shelf is empty.</p>
-    </main>
+    <>
+      <PageHeader title="All notes" />
+      <div className="mx-auto max-w-90 pt-20 text-center">
+        <p className="text-lg font-semibold">Your shelf is empty</p>
+        <p className="mb-6 text-muted">Your notes will appear here.</p>
+        <div className="h-2.5 rounded-b-[3px] bg-wood" />
+      </div>
+    </>
   )
 }

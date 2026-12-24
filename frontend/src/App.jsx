@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
+import AppLayout from './components/app-layout/AppLayout'
 import ConnectionPage from './pages/connection/ConnectionPage'
 import LoginPage from './pages/login/LoginPage'
 import NotesPage from './pages/notes/NotesPage'
@@ -42,7 +43,9 @@ export default function App() {
           <Route path="/register" element={<RegisterPage />} />
         </Route>
         <Route element={<LoggedInOnly />}>
-          <Route path="/" element={<NotesPage />} />
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<NotesPage />} />
+          </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
