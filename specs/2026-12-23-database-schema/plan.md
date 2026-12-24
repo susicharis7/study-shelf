@@ -27,9 +27,10 @@ Each group ends in one commit, with its tests. Work pauses after each group for 
 ## 3. Seed data
 
 - Add `backend/app/seed.py` and `make seed`.
-- Test that it can run twice, leaves other users alone and refuses a database that is not local.
+- Add the optional `SEED_PASSWORD` setting.
+- Test the example data, that it can run twice, leaves other users alone and refuses a database that is not local.
 
-**Look in DBeaver:** the rows of two students.
+**Look in DBeaver:** the rows of two users.
 
 **Commit:** Add seed data
 

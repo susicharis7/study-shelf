@@ -148,15 +148,25 @@ Primary keys and unique rules already have an index. PostgreSQL does not add one
 - SQLAlchemy models for all six tables
 - Alembic migrations that can be applied and undone
 - `make migrate` to bring the development database up to date
-- `make seed` to load two example students with courses, notes and tags
+- `make seed` to load two example users with courses, notes and tags
 - Tests for the relationships and for every rule above
 
 ### Seed data
-- Two students, so privacy can be checked by hand. Both have a course and a tag with the same name.
-- Notes with every status, with and without a review date.
-- No password is in git. `make seed` creates a random one and shows it in the terminal. To choose it, set `SEED_PASSWORD` in `backend/.env`.
-- Running it again replaces only the two example students.
-- It runs only on a local database.
+- Two users, so privacy can be checked by hand:
+
+| User | Email |
+|---|---|
+| Haris Susic | `haris.susic@stu.ibu.edu.ba` |
+| Becir Isakovic | `becir.isakovic@ibu.edu.ba` |
+
+- Only the email is stored, because `users` has no name column.
+- Each user has 2 courses, 3 tags and 4 notes. Both have a course called "Databases" and a tag called "Exam".
+- Each user has notes with every status, with and without a review date.
+- Review dates are counted from the day `make seed` runs, so some notes are always due in the next few days.
+- `make seed` runs `make migrate` first, so the tables always exist.
+- No password is in git. `make seed` creates a random one for both users and shows it in the terminal. To choose it, set `SEED_PASSWORD` in `backend/.env`. A chosen password is not shown.
+- Running it again deletes the accounts with these two emails, with all their data, and creates them again. Other users are not touched.
+- It runs only when the database host is `localhost` or `127.0.0.1`.
 
 ## Out of scope
 

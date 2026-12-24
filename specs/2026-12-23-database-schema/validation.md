@@ -23,7 +23,7 @@ uv run alembic upgrade head
 
 ## Seed data
 
-- [ ] `make seed` finishes and shows the password for the two example students
+- [ ] `make seed` finishes and shows the password for the two example users
 - [ ] Running it again leaves the same number of rows
 
 ## In DBeaver
@@ -33,18 +33,18 @@ Refresh the `public` schema, then check:
 - [ ] There are six tables, plus `alembic_version`
 - [ ] The ER diagram matches the one in [requirements.md](requirements.md)
 - [ ] `users.password_hash` starts with `$argon2id$`
-- [ ] Both students have a course and a tag with the same name
+- [ ] Both users have a course and a tag with the same name
 
 ### Privacy rule
 
-This tries to put a note from one student into the other student's course:
+This tries to put a note from one user into the other user's course:
 
 ```sql
 INSERT INTO notes (user_id, course_id, title, body)
-SELECT emir.id, course.id, 'Should fail', ''
-FROM users emir, users amina
-JOIN courses course ON course.user_id = amina.id
-WHERE emir.email = 'emir@example.com' AND amina.email = 'amina@example.com'
+SELECT becir.id, course.id, 'Should fail', ''
+FROM users becir, users haris
+JOIN courses course ON course.user_id = haris.id
+WHERE becir.email = 'becir.isakovic@ibu.edu.ba' AND haris.email = 'haris.susic@stu.ibu.edu.ba'
 LIMIT 1;
 ```
 
