@@ -10,7 +10,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, query_expression, relationship
 
 from app.models.base import Base
 from app.models.tag import Tag
@@ -39,7 +39,13 @@ class Note(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
-    tags: Mapped[list[Tag]] = relationship(secondary="note_tags")
+    # Not columns. Only the list of notes fills them in, so it never loads the whole text.
+    preview: Mapped[str | None] = query_expression()
+    has_more: Mapped[bool | None] = query_expression()
+
+    tags: Mapped[list[Tag]] = relationship(
+        secondary="note_tags", order_by=lambda: func.lower(Tag.name)
+    )
 
 
 class NoteTag(Base):

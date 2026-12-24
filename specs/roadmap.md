@@ -58,7 +58,7 @@ Phases 1 to 5 need no new course material. Phases 6 to 9 start when their course
 
 **Done when** migrations create every table in an empty database, the seed data loads and the tests pass.
 
-## Phase 3: Authentication
+## Phase 3: Authentication ✅
 
 **Pull request 1: login API**
 - Register, log in and log out in the API, with hashed passwords

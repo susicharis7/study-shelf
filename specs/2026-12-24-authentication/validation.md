@@ -49,7 +49,7 @@ Run `make setup` and `make migrate` first. They install the new packages and pre
 
 - [x] `make lint` reports no problems
 - [x] `make test` passes, including the tests from earlier phases
-- [ ] Both CI jobs are green on the pull request
+- [x] Both CI jobs are green on the pull request
 
 ### In the browser
 
@@ -65,7 +65,7 @@ Run `make api` and `make web`, then open <http://localhost:5173>.
 
 ### Design
 
-- [ ] The login page, sidebar and phone menu match the images in [requirements.md](requirements.md)
+- [x] The login page, sidebar and phone menu match the images in [requirements.md](requirements.md)
 - [x] At 390 pixels wide, nothing is cut off and the page does not scroll sideways
 - [x] Every form and button works with only the keyboard
 
