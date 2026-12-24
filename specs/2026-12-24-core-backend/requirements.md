@@ -77,7 +77,7 @@ For example, `GET /api/notes/12` sends back:
 | Note `review_due_date` | A date such as `2026-12-31`, or `null` for no date. Dates in the past are allowed |
 | Note `tag_ids` | At most 20 of the student's own tags. The same tag twice counts once. No tags if it is left out |
 
-- **Names and titles are one line.** Spaces around them are removed, and line breaks or several spaces inside them become one space. The length is checked after that. At least one character must be visible.
+- **Names and titles are one line.** Spaces around them are removed, and line breaks or several spaces inside them become one space. The length is checked after that. At least one character must be visible. Invisible letters and an accent alone don't count.
 - **The text of a note is saved exactly as it was sent.**
 - **Course and tag names are unique for each student, ignoring capital letters.** A second one gets `409`. Changing only the capital letters of a name is allowed. Two students can use the same name.
 - **Unknown fields and filters get `422`,** so a typing mistake is never ignored. This also means nobody can send an owner's ID.
@@ -125,6 +125,7 @@ All changes of one student run one after the other, so they can't block each oth
 - If a course or tag is deleted while a note is being saved with it, the note gets the usual `422`.
 - If an item is deleted while it is being changed, the change gets `404`.
 - Deleting a course and a tag that share many notes works for both.
+- If an item is deleted right after it is saved, the one who saved it still gets the normal answer.
 - None of these may answer `500`.
 
 ## Tests

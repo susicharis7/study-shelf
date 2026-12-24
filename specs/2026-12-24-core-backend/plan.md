@@ -50,7 +50,7 @@ Branch: `feature/phase-4-core-backend`, one pull request
 | `backend/app/routers/` | `courses.py`, `tags.py`, `notes.py` |
 | `backend/app/services/` | `courses.py`, `tags.py`, `notes.py`, `errors.py`, `locking.py` |
 | `backend/app/schemas/` | `courses.py`, `tags.py`, `notes.py`, `common.py` |
-| `backend/tests/` | `test_courses.py`, `test_tags.py`, `test_notes.py`, `test_note_list.py`, `test_same_moment.py` |
+| `backend/tests/` | `test_courses.py`, `test_tags.py`, `test_notes.py`, `test_note_list.py`, `test_same_moment.py`, `test_shared_rules.py` |
 
 These files change: `app/main.py` for the new addresses and errors, `app/models/note.py` for the order of the tags and the preview, and `tests/conftest.py` for the two logged-in students.
 
@@ -60,4 +60,4 @@ None. Everything needed is already in the project.
 
 ## Size
 
-About 2,200 lines, of which about 250 are this spec and more than half are tests. It stays one pull request, because the parts only make sense together.
+About 2,300 lines, of which about 270 are this spec and more than half are tests. It stays one pull request, because the parts only make sense together.
