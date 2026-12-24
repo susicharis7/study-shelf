@@ -1,0 +1,72 @@
+# Phase 3: Authentication – Validation
+
+A pull request can be merged when every check in its section passes.
+
+## Pull request 1: login API
+
+### Automated checks
+
+- [ ] `make lint` reports no problems
+- [ ] `make test` passes, including the tests from earlier phases, with backend coverage of at least 50%
+- [ ] Both CI jobs are green on the pull request
+
+### Settings
+
+- [ ] `make setup` finishes, and running it again changes nothing in `backend/.env`
+- [ ] The API refuses to start with a short secret. This command, run in `backend`, ends with an error about `JWT_SECRET`:
+
+```bash
+JWT_SECRET=short uv run python -c "import app.main"
+```
+
+### In the browser
+
+Run `make seed` and `make api`, then open <http://localhost:8000/docs>. The documentation page keeps the cookie by itself.
+
+- [ ] `GET /api/auth/me` answers `401` before logging in
+- [ ] Registering a new email answers `201`, and `me` then shows that email
+- [ ] Registering the same email again answers `409`
+- [ ] A password with 11 characters answers `422`, and the answer does not contain the password
+- [ ] Logging in with a wrong password and with an unknown email give the same `401` answer
+- [ ] Logging out answers `204`, and `me` answers `401` again
+- [ ] In the browser's developer tools, the cookie is marked `HttpOnly` and `SameSite=Lax`
+
+### In DBeaver
+
+- [ ] The new user is in `users`, with a `password_hash` that starts with `$argon2id$`
+- [ ] The logout added a row to `revoked_tokens`
+
+### Safety
+
+- [ ] No secret, password or token is in git
+- [ ] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
+
+## Pull request 2: login pages
+
+### Automated checks
+
+- [ ] `make lint` reports no problems
+- [ ] `make test` passes, including the tests from earlier phases
+- [ ] Both CI jobs are green on the pull request
+
+### In the browser
+
+Run `make api` and `make web`, then open <http://localhost:5173>.
+
+- [ ] Without a login, `/` goes to the login page
+- [ ] Registering opens the empty notes page, with the right email in the sidebar
+- [ ] Reloading keeps the login
+- [ ] **Log out** returns to the login page, and the browser's Back button does not show the notes page again
+- [ ] A wrong password shows a clear error and keeps the email
+- [ ] With the API stopped, reloading shows an error, and **Try again** works after it starts
+
+### Design
+
+- [ ] The login page, sidebar and phone menu match the images in [requirements.md](requirements.md)
+- [ ] At 390 pixels wide, nothing is cut off and the page does not scroll sideways
+- [ ] Every form and button works with only the keyboard
+
+### Safety
+
+- [ ] The token is not in the browser's local storage or session storage
+- [ ] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)

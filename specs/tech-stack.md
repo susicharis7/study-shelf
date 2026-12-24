@@ -9,9 +9,10 @@ This stack is fixed. To change it, record the decision in [Decisions](#decisions
 | Backend | Python 3.12, FastAPI, Pydantic |
 | Database access | SQLAlchemy 2, with Alembic for migrations |
 | Database | PostgreSQL 17 |
-| Login | Email and password, short-lived JWT with server-side logout |
+| Login | Email and password, 8-hour JWT in an httpOnly cookie, with server-side logout |
 | Frontend | React with Vite, in JavaScript |
 | Frontend state and pages | Zustand, React Router |
+| Styles and icons | Plain CSS with variables, Lucide icons |
 | Tests | pytest for the backend, Vitest for the frontend |
 | Code style | Ruff for the backend, ESLint for the frontend |
 | CI/CD | GitHub Actions |
@@ -51,7 +52,7 @@ study-shelf/
 ### Login and logout
 
 - Passwords are stored only as Argon2 hashes.
-- Login returns a short-lived signed JWT with a unique token ID (`jti`).
+- Login sets a signed JWT with a unique token ID (`jti`) in an httpOnly, `SameSite=Lax` cookie. It lasts 8 hours and is never in the body of an answer.
 - Logout saves that `jti` in PostgreSQL until the token expires. Protected endpoints reject a saved `jti` with `401`.
 - A test confirms that the same token is rejected immediately after logout.
 - There are no refresh tokens. When a token expires, the user logs in again.
@@ -80,6 +81,7 @@ Alembic migrations make every schema change. The app never creates tables on its
 - `src/services/api.js` is the only file that calls the API.
 - Zustand holds the login state.
 - Every request shows a loading state and a readable error. Empty lists say what to do next.
+- Colors are CSS variables in one file. The design is in the [Phase 3 spec](2026-12-24-authentication/requirements.md#design).
 - Styles start from small screens and scale up.
 - Pages that need a login redirect to the login page.
 
@@ -114,14 +116,12 @@ Alembic migrations make every schema change. The app never creates tables on its
 
 | Question | Decided in |
 |---|---|
-| Token lifetime, and where the browser keeps the token | Phase 3 spec |
-| Styling approach | Phase 3 spec, with the first real pages |
 | What counts as "due soon", and whether overdue notes are included | Phase 6 spec |
 | Whose notes one digest covers, without breaking the privacy rules | Phase 6 spec |
 | How n8n logs in to the app, and how the digest is delivered | Phase 6 spec |
 | How the MCP server knows which user it acts for | Phase 7 spec |
 | Search method and AI model for Ask | Phase 8 spec |
-| Hosting for the app, the database and n8n | Phase 9 spec |
+| Hosting for the app, the database and n8n, with the web app and the API on the same site so the login cookie works | Phase 9 spec |
 
 ## Not used
 
@@ -142,3 +142,5 @@ Alembic migrations make every schema change. The app never creates tables on its
 | 2026-12-23 | Ruff and ESLint in CI | Catch simple mistakes before the review |
 | 2026-12-23 | Separate database settings, such as `DB_HOST` and `DB_NAME` | No connection string is ever in git |
 | 2026-12-24 | UUIDs for users, numbers for all other IDs, unique names for each user, and privacy enforced in the database | Set in the Phase 2 spec |
+| 2026-12-24 | One 8-hour token in an httpOnly cookie | JavaScript can't read it, and it needs no refresh token |
+| 2026-12-24 | Plain CSS with Google's colors on cream, and Lucide icons | Set in the Phase 3 spec |
