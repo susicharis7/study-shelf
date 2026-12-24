@@ -14,6 +14,11 @@ export const COURSES = [
   { id: 12, name: 'Networks', note_count: 0 },
   { id: 9, name: 'Software Architecture', note_count: 1 },
 ]
+export const TAGS = [
+  { id: 3, name: 'Exam', note_count: 4 },
+  { id: 7, name: 'Practice', note_count: 1 },
+  { id: 4, name: 'Reading', note_count: 0 },
+]
 export const NOT_LOGGED_IN = [401, { detail: 'Not logged in' }]
 
 let api

@@ -1,4 +1,4 @@
-import { Library, LogOut, UserRound } from 'lucide-react'
+import { Library, LogOut, Tag, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink } from 'react-router'
 import { useLogin } from '../../stores/login'
@@ -7,6 +7,9 @@ import Button from '../button/Button'
 import CoursePile from '../course-pile/CoursePile'
 import Logo from '../logo/Logo'
 import NoteCount from '../note-count/NoteCount'
+
+const LINK =
+  'flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-white/50 aria-[current=page]:bg-white aria-[current=page]:font-semibold'
 
 function Account() {
   const email = useLogin((login) => login.user.email)
@@ -62,15 +65,14 @@ export default function Sidebar({ closeButton, onNavigate }) {
         {closeButton}
       </div>
       <nav aria-label="Main" className="shrink-0 grow pb-4">
-        <NavLink
-          to="/"
-          end
-          onClick={onNavigate}
-          className="flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-white/50 aria-[current=page]:bg-white aria-[current=page]:font-semibold"
-        >
+        <NavLink to="/" end onClick={onNavigate} className={LINK}>
           <Library size={20} />
           <span className="flex-1">All notes</span>
           {ready && <NoteCount count={noteCount} />}
+        </NavLink>
+        <NavLink to="/tags" onClick={onNavigate} className={LINK}>
+          <Tag size={20} />
+          Tags
         </NavLink>
         <CoursePile onNavigate={onNavigate} />
       </nav>

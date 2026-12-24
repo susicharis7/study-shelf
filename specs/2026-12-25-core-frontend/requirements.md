@@ -71,6 +71,7 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 
 ### Tags page
 - A list of all tags, sorted by name, with buttons to rename and delete each one.
+- All rows have the same height. A name that needs more than two lines is cut off with "…". The whole name shows under the mouse and in the window for renaming.
 - The number of notes is a link to the notes with this tag. It is only text until pull request 2.
 - Deleting asks first, and says how many notes lose the tag. The notes stay.
 

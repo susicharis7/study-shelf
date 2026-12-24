@@ -78,3 +78,15 @@ export function deleteCourse(id) {
 export function getTags() {
   return request('/tags')
 }
+
+export function createTag(name) {
+  return request('/tags', { method: 'POST', body: { name } })
+}
+
+export function renameTag(id, name) {
+  return request(`/tags/${id}`, { method: 'PATCH', body: { name } })
+}
+
+export function deleteTag(id) {
+  return request(`/tags/${id}`, { method: 'DELETE' })
+}

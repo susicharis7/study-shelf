@@ -6,6 +6,7 @@ import CoursePage from './pages/course/CoursePage'
 import LoginPage from './pages/login/LoginPage'
 import NotesPage from './pages/notes/NotesPage'
 import RegisterPage from './pages/register/RegisterPage'
+import TagsPage from './pages/tags/TagsPage'
 import { useLogin } from './stores/login'
 import { useShelf } from './stores/shelf'
 
@@ -72,6 +73,7 @@ export default function App() {
           <Route element={<AppLayout />}>
             <Route path="/" element={<NotesPage />} />
             <Route path="/courses/:id" element={<CoursePage />} />
+            <Route path="/tags" element={<TagsPage />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -2,12 +2,15 @@ import { Menu } from 'lucide-react'
 import { useOutletContext } from 'react-router'
 import IconButton from '../icon-button/IconButton'
 
-/** The title of a page, with the button for the phone menu. `children` are buttons for the page. */
-export default function PageHeader({ title, children }) {
+/**
+ * The title of a page, with the button for the phone menu. `children` are small buttons next to
+ * the title. `action` is the main button of the page, which is as wide as the page on a phone.
+ */
+export default function PageHeader({ title, children, action }) {
   const { menuOpen, openMenu } = useOutletContext()
 
   return (
-    <header className="mb-5.5 flex min-h-11 items-start gap-3">
+    <header className="mb-5.5 flex min-h-11 items-start gap-3 max-md:flex-wrap">
       <IconButton
         label="Open menu"
         aria-expanded={menuOpen}
@@ -20,6 +23,7 @@ export default function PageHeader({ title, children }) {
         {title}
       </h1>
       {children && <div className="flex flex-none">{children}</div>}
+      {action && <div className="grid flex-none max-md:w-full md:ml-auto">{action}</div>}
     </header>
   )
 }

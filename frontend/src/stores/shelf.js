@@ -3,6 +3,7 @@ import * as api from '../services/api'
 import { useLogin } from './login'
 
 export const COURSE_NAME_LENGTH = 100
+export const TAG_NAME_LENGTH = 50
 
 const COLORS = ['bg-red', 'bg-blue', 'bg-green']
 const EMPTY = { status: 'loading', courses: [], tags: [] }
@@ -18,7 +19,9 @@ function withColors(courses) {
   }))
 }
 
-const byName = (a, b) => a.name.localeCompare(b.name)
+const add = (items, item) =>
+  [...items, item].sort((a, b) => a.name.localeCompare(b.name))
+const remove = (items, id) => items.filter((item) => item.id !== id)
 
 /** The student's courses and tags. `status` is loading, failed or ready. */
 export const useShelf = create((set, get) => ({
@@ -36,26 +39,34 @@ export const useShelf = create((set, get) => ({
     }
   },
 
-  async createCourse(name) {
+  createCourse(name) {
     return change(api.createCourse(name), (course) => ({
-      courses: withColors([...get().courses, course].sort(byName)),
+      courses: withColors(add(get().courses, course)),
     }))
   },
 
-  async renameCourse(id, name) {
+  renameCourse(id, name) {
     return change(api.renameCourse(id, name), (course) => ({
-      courses: withColors(
-        get()
-          .courses.map((one) => (one.id === id ? course : one))
-          .sort(byName),
-      ),
+      courses: withColors(add(remove(get().courses, id), course)),
     }))
   },
 
-  async deleteCourse(id) {
+  deleteCourse(id) {
     return change(gone(api.deleteCourse(id)), () => ({
-      courses: withColors(get().courses.filter((one) => one.id !== id)),
+      courses: withColors(remove(get().courses, id)),
     }))
+  },
+
+  createTag(name) {
+    return change(api.createTag(name), (tag) => ({ tags: add(get().tags, tag) }))
+  },
+
+  renameTag(id, name) {
+    return change(api.renameTag(id, name), (tag) => ({ tags: add(remove(get().tags, id), tag) }))
+  },
+
+  deleteTag(id) {
+    return change(gone(api.deleteTag(id)), () => ({ tags: remove(get().tags, id) }))
   },
 }))
 
