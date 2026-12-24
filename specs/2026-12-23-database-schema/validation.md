@@ -31,7 +31,7 @@ uv run alembic upgrade head
 Refresh the `public` schema, then check:
 
 - [x] There are six tables, plus `alembic_version`
-- [ ] The ER diagram matches the one in [requirements.md](requirements.md)
+- [x] The ER diagram matches the one in [requirements.md](requirements.md)
 - [x] `users.password_hash` starts with `$argon2id$`
 - [x] Both users have a course and a tag with the same name
 
