@@ -50,7 +50,7 @@ Phases 1 to 5 need no new course material. Phases 6 to 9 start when their course
 
 **Done when** the constitution is merged, the backend, React app and PostgreSQL run locally, and the health endpoint answers.
 
-## Phase 2: Database schema
+## Phase 2: Database schema ✅
 
 - Models and Alembic migrations for `users`, `courses`, `notes`, `tags`, `note_tags` and `revoked_tokens`
 - Seed data with two users, so privacy can be checked by hand
@@ -60,8 +60,12 @@ Phases 1 to 5 need no new course material. Phases 6 to 9 start when their course
 
 ## Phase 3: Authentication
 
+**Pull request 1: login API**
 - Register, log in and log out in the API, with hashed passwords
 - Protected endpoints that reject missing, expired and revoked tokens
+
+**Pull request 2: login pages**
+- The look of the app: colors, bookshelf and sidebar
 - Register and login pages, a log out button and protected pages
 
 **Done when** a user can register, log in and log out in the browser, and a test shows the same token is rejected right after logout.

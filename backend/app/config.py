@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -8,7 +8,8 @@ ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
+    # Errors name the wrong setting but never show its value.
+    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore", hide_input_in_errors=True)
 
     db_host: str
     db_port: int = 5432
@@ -17,6 +18,8 @@ class Settings(BaseSettings):
     db_name: str
     test_db_name: str = ""
     cors_origins: str
+    jwt_secret: SecretStr = Field(min_length=32)
+    cookie_secure: bool = True
     seed_password: SecretStr = SecretStr("")
 
     @property

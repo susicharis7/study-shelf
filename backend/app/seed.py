@@ -4,13 +4,13 @@ import secrets
 import sys
 from datetime import date, timedelta
 
-from argon2 import PasswordHasher
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import SessionLocal
 from app.models import Course, Note, Tag, User
+from app.services.passwords import hash_password
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1"}
 
@@ -104,7 +104,7 @@ def seed(db: Session, password: str, today: date) -> None:
     db.execute(delete(User).where(User.email.in_(SEED_DATA)))
 
     for email, courses in SEED_DATA.items():
-        user = User(email=email, password_hash=PasswordHasher().hash(password))
+        user = User(email=email, password_hash=hash_password(password))
         db.add(user)
         db.flush()
 

@@ -1,7 +1,10 @@
+import pytest
+from pydantic import ValidationError
+
 from app.config import Settings
 
 
-def make_settings(password: str) -> Settings:
+def make_settings(password: str = "", jwt_secret: str = "x" * 32) -> Settings:
     return Settings(
         db_host="db.test",
         db_port=5433,
@@ -9,6 +12,7 @@ def make_settings(password: str) -> Settings:
         db_password=password,
         db_name="shelf",
         cors_origins="http://one.test, http://two.test",
+        jwt_secret=jwt_secret,
     )
 
 
@@ -26,3 +30,14 @@ def test_the_password_is_optional_and_never_shown() -> None:
 
 def test_cors_origins_are_split_on_commas() -> None:
     assert make_settings("").cors_origin_list == ["http://one.test", "http://two.test"]
+
+
+def test_a_short_secret_is_refused_without_showing_it() -> None:
+    with pytest.raises(ValidationError, match="jwt_secret") as error:
+        make_settings(jwt_secret="s" * 31)
+
+    assert "sss" not in str(error.value)
+
+
+def test_the_cookie_is_secure_unless_a_setting_turns_it_off() -> None:
+    assert Settings.model_fields["cookie_secure"].default is True

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Shelf design preview</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--r:#ea4335;--b:#4285f4;--g:#34a853;--y:#fbbc05;--red:#c5221f;--blue:#1967d2;--green:#137333;
+--bg:#fff8f1;--ink:#3c3633;--mute:#6b5d54;--line:#eadbc8;--strong:#cdb89f;--wood:#8a5a34;--focus:#1967d2}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;color:var(--ink);background:var(--bg)}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}[hidden]{display:none!important}button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--red)}
+svg{width:20px;height:20px;flex:none}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sw{position:sticky;top:0;z-index:20;height:52px;display:flex;gap:4px 18px;justify-content:center;align-items:center;background:#202124;color:#fff;font-size:14px}
+.sw div{display:flex;gap:4px}.sw button{min-height:36px;padding:0 12px;border:0;border-radius:6px;background:none;color:#dadce0;white-space:nowrap}
+.sw button[aria-pressed=true]{background:#fff;color:#202124;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--red);color:#fff;font-weight:600}.btn:hover{background:#a81b18}
+.books{display:flex;align-items:flex-end;gap:3px}.books i{display:block;border-radius:3px 3px 0 0;position:relative}
+.books i::after{content:"";position:absolute;left:0;right:0;top:14%;height:6%;background:#ffffff8c}.books i.t{transform:rotate(-9deg);transform-origin:bottom left;margin-right:16px}
+/* login and register */
+.login{max-width:400px;margin:0 auto;padding:52px 20px}.shelf{display:flex;justify-content:center;border-bottom:10px solid var(--wood);border-radius:0 0 3px 3px}
+.login h1{font-size:30px;letter-spacing:-.02em;margin:26px 0 4px}.lead{color:var(--mute);margin-bottom:26px}.f{margin-bottom:18px}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}input{width:100%;min-height:46px;padding:0 12px;border:1px solid #a08c78;border-radius:8px;background:#fff}
+.hint{font-size:14px;color:var(--mute);margin-top:6px}.login .btn{width:100%;min-height:46px}.alt{margin-top:20px}
+/* app */
+.app{display:grid;grid-template-columns:264px 1fr;min-height:calc(100vh - 52px)}
+aside{position:sticky;top:52px;height:calc(100vh - 52px);display:flex;flex-direction:column;padding:20px 14px 14px;overflow:hidden}
+.logo{display:flex;align-items:flex-end;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.01em;padding:0 10px 20px}
+.scroll{flex:1;overflow-y:auto;margin:0 -4px;padding:0 4px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:8px 10px;border:0;border-radius:8px;background:none;text-align:left;line-height:1.25}
+.nav span{flex:1;min-width:0;overflow-wrap:anywhere}.nav small{font-size:13px;opacity:.8;font-variant-numeric:tabular-nums}
+.sec{display:flex;align-items:center;justify-content:space-between;padding:18px 4px 6px 10px;font-weight:600;font-size:14px}
+.ib{display:inline-grid;place-items:center;width:36px;height:36px;border:0;border-radius:8px;background:none}.ib svg{width:18px;height:18px}.ib:hover{background:#0000000f}
+.acct{margin-top:12px;padding-top:14px}.who{display:flex;align-items:center;gap:10px;min-width:0;font-size:14px}.who em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.face{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;flex:none}
+.out{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border-radius:8px;font-weight:600;margin-top:12px}
+main{padding:26px 32px 48px;min-width:0}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}.top h2{font-size:28px;letter-spacing:-.02em}
+.menu{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:24px 18px}
+/* every card has the same height */
+.note{display:flex;flex-direction:column;height:272px;min-width:0}
+.tab{align-self:flex-start;max-width:calc(100% - 24px);margin-left:12px;padding:6px 14px 4px;border-radius:7px 7px 0 0;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1f1b18}
+.paper{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;background:#fff;border-radius:8px;padding:10px 8px 8px 16px;box-shadow:0 1px 2px #78502812,0 4px 14px #78502814}
+.hd{display:flex;align-items:center;gap:4px;margin-right:0}.hd h3{flex:1;min-width:0;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rule{height:2px;background:var(--r);margin:4px 8px 10px 0;flex:none}
+.body{color:var(--mute);margin-right:8px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;white-space:pre-line}
+.meta{display:flex;align-items:center;gap:6px 12px;font-size:14px;margin-top:auto;white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:5px;padding:2px 10px 2px 7px;border-radius:99px;font-weight:600;font-size:13px}.st svg,.due svg,.tag svg{width:15px;height:15px}
+.to{background:#fef0c3;color:#5c3b00}.pr{background:#e3edfd;color:#174ea6}.do{background:#dcf2e2;color:#0d652d}
+.due,.tag{display:inline-flex;align-items:center;gap:5px}
+.ft{display:flex;align-items:center;gap:10px;min-height:40px;margin-top:4px;font-size:14px}.tags{flex:1;min-width:0;display:flex;gap:12px;overflow:hidden;color:var(--mute);white-space:nowrap}
+.exp{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border:1px solid var(--strong);border-radius:8px;background:#fff;font-weight:600;font-size:14px}.exp svg{width:16px;height:16px}.exp:hover{background:var(--bg)}
+/* the expanded note */
+dialog{border:0;padding:0;width:min(680px,calc(100vw - 32px));max-height:min(760px,calc(100dvh - 48px));border-radius:12px;color:inherit;background:#fff;box-shadow:0 20px 60px #3c281466;overflow:hidden}dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#3c281480}.mh{display:flex;align-items:flex-start;gap:12px;padding:20px 14px 14px 24px;border-bottom:2px solid var(--r)}.mh div{flex:1;min-width:0}.mh h2{font-size:24px;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere}.mh small{font-size:14px;color:var(--mute)}
+.mb:focus-visible{outline-offset:-3px}.mb{padding:18px 24px;overflow-y:auto;white-space:pre-line;max-width:68ch;overflow-wrap:anywhere}.mf{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 14px 12px 24px;border-top:1px solid var(--line);font-size:14px}.mf .exp{margin-left:auto;min-height:40px}
+/* courses are a pile of books, cards have a spine */
+.v3 aside{background:#f8ead8}.v3 .nav:hover{background:#ffffff80}.v3 .nav[aria-current]{background:#fff;font-weight:600}
+.v3 .pile{border-bottom:8px solid var(--wood);border-radius:0 0 3px 3px;padding:0 10px 0 0}.v3 .pile .nav{position:relative;min-height:46px;border-radius:4px 2px 2px 4px;margin-top:3px;padding-left:26px;color:#fff;font-weight:600;font-size:15px}
+.v3 .pile .nav::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:6px;background:#ffffff8c}.v3 .pile .nav:hover{filter:brightness(.92)}.v3 .pile li:nth-child(2) .nav{width:94%}.v3 .pile li:nth-child(3) .nav{width:98%}
+.v3 .acct{background:#fff;border-radius:12px;padding:12px}.v3 .face{background:#f8ead8}.v3 .out{background:var(--red);border:0;color:#fff}.v3 .out:hover{background:#a81b18}
+.v3 .note{flex-direction:row}.v3 .tab{writing-mode:vertical-rl;transform:rotate(180deg);align-self:stretch;max-width:none;max-height:none;margin:0;padding:12px 7px;border-radius:0 8px 8px 0;color:#fff;font-size:13px;text-align:right}.v3 .paper{border-radius:0 8px 8px 0}.v3 .rule{display:none}.v3 .body{-webkit-line-clamp:4}
+@media(max-width:760px){.sw{height:auto;flex-wrap:wrap;padding:6px}.sw button{padding:0 9px}.app{display:block}.menu{display:inline-grid;width:44px;height:44px}aside{position:fixed;inset:0 auto 0 0;width:284px;height:100dvh;z-index:30;transform:translateX(-101%);visibility:hidden;transition:transform .2s,visibility .2s}
+aside.open{transform:none;visibility:visible;box-shadow:0 0 0 100vmax #3c281480}main{padding:16px 16px 40px}.top{justify-content:flex-start}.top h2{flex:1;font-size:24px}.login{padding:32px 20px}.grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+</style></head><body>
+<!-- The black bar only switches between the preview pages. Icons: Lucide, ISC License. -->
+<div class="sw"><div id="ps"></div></div><div id="v"></div><dialog id="m" aria-labelledby="mt"></dialog>
+<script>
+const I={"circle": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"10\" /> </svg>", "library": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m16 6 4 14\" /> <path d=\"M12 6v14\" /> <path d=\"M8 8v12\" /> <path d=\"M4 4v16\" /> </svg>", "tag": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\" /> <circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" /> </svg>", "x": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" /> </svg>", "log-out": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m16 17 5-5-5-5\" /> <path d=\"M21 12H9\" /> <path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" /> </svg>", "circle-check": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" /> </svg>", "plus": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M5 12h14\" /> <path d=\"M12 5v14\" /> </svg>", "maximize-2": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M15 3h6v6\" /> <path d=\"m21 3-7 7\" /> <path d=\"m3 21 7-7\" /> <path d=\"M9 21H3v-6\" /> </svg>", "user-round": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"8\" r=\"5\" /> <path d=\"M20 21a8 8 0 0 0-16 0\" /> </svg>", "pencil": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" /> </svg>", "circle-dashed": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\" /> <path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\" /> <path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\" /> <path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\" /> <path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\" /> <path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\" /> <path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\" /> <path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\" /> </svg>", "calendar-clock": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M16 2v3\" /> <path d=\"M17 15.5v1.7l1 .625\" /> <path d=\"M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935\" /> <path d=\"M3 9h9.873\" /> <path d=\"M8 2v3\" /> <circle cx=\"17\" cy=\"17\" r=\"5\" /> </svg>", "menu": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M4 5h16\" /> <path d=\"M4 12h16\" /> <path d=\"M4 19h16\" /> </svg>"};const ic=n=>I[n]
+const books=[['r',22,92],['y',16,76],['b',28,100],['g',18,84],['b',14,70],['r',26,96],['g',24,78],['y',20,98,1],['b',22,88],['r',15,72],['g',26,94]]
+const B=(s,l)=>`<span class="books" aria-hidden="true">${l.map(([c,w,h,t])=>`<i class="${t?'t':''}" style="background:var(--${c});width:${w*s}px;height:${h*s}px"></i>`).join('')}</span>`
+const C=[['Databases','r','#f6aea9','var(--red)'],['AI-Driven Software Engineering','b','#aecbfa','var(--blue)'],['Software Architecture','g','#a8dab5','var(--green)']]
+const long=`An inner join keeps only the rows that match in both tables. If a course has no notes, it does not appear in the result at all.
+
+A left join keeps every row from the left table. When nothing matches on the right, the missing columns are filled with NULL. This is the one to use for "show every course, even the empty ones".
+
+A right join does the same from the other side. In practice, most people swap the tables and write a left join instead, because it is easier to read.
+
+A full join keeps everything from both sides and fills the gaps on either side with NULL.
+
+A cross join pairs every row with every other row. Ten courses and twenty tags give two hundred rows, so it is rarely what you want.
+
+Common mistake: putting a condition on the right table in WHERE after a left join. Rows with NULL fail the condition and disappear, so the left join quietly turns into an inner join. Put the condition in ON instead.
+
+For the exam:
+1. Draw both tables with three rows each.
+2. Mark which rows match.
+3. Write down what each join returns.
+4. Check the NULL rows last.
+
+Many-to-many needs two joins: notes to note_tags, then note_tags to tags. The table in the middle only holds the pairs.`
+const N=[['Joins',long,'to','To study','26 Dec',['Exam','Practice'],0],['Normal forms','One value per cell, then every column depends on the whole key and nothing but the key.','pr','In progress','29 Dec',['Exam'],0],['Spec-driven development','Write the requirements, plan and validation first. Build only after the spec is approved.','do','Done','',['Important'],1],['MCP servers','An MCP server gives an AI agent tools it can call, such as reading or adding notes.','to','To study','',[],1],['Layered architecture and why every layer talks only to the one below it','Router, service, database. The router reads the request, the service holds the rules and the database stores the result. When a rule lives in the service, the API, the MCP server and Ask all follow it, and nobody has to write it three times. Skipping a layer feels faster today and costs more later.','pr','In progress','28 Dec',['Reading','Important','Exam','Practice'],2],['Transactions','A transaction either finishes completely or changes nothing.','do','Done','',['Exam'],0]]
+const SI={to:'circle',pr:'circle-dashed',do:'circle-check'}
+const st=n=>`<span class="st ${n[2]}">${ic(SI[n[2]])}${n[3]}</span>${n[4]?`<span class="due">${ic('calendar-clock')}${n[4]}</span>`:''}`
+const tags=(n,max=99)=>(n[5].length>max?[...n[5].slice(0,max-1),'+'+(n[5].length-max+1)+' more']:n[5]).map(t=>`<span class="tag">${t[0]=='+'?'':ic('tag')}${t}</span>`).join('')
+const auth=reg=>`<div class="login"><div class="shelf">${B(1,books)}</div><h1>${reg?'Create your account':'Study Shelf'}</h1><p class="lead">${reg?'Start your own shelf of notes.':'Your notes for every course, in one place.'}</p><div class="f"><label for="e">Email</label><input id="e" type="email" autocomplete="email"></div><div class="f"><label for="p">Password</label><input id="p" type="password">${reg?'<p class="hint">Use at least 12 characters.</p>':''}</div><button class="btn" onclick="p='notes';go()">${reg?'Create account':'Log in'}</button><p class="alt">${reg?'Already have an account? <a href="#" data-p="login">Log in</a>':'New here? <a href="#" data-p="register">Create an account</a>'}</p></div>`
+const app=()=>`<div class="app v${d}"><aside id="side"><div class="logo">${B(.26,books.slice(0,4))}Study Shelf</div><div class="scroll"><button class="nav" aria-current="page">${ic('library')}<span>All notes</span><small>6</small></button><button class="nav">${ic('tag')}<span>Tags</span></button><div class="sec">Courses<button class="ib lt" aria-label="Add course">${ic('plus')}</button></div><ul class="pile">${C.map((c,i)=>`<li><button class="nav" ${d==3?`style="background:${c[3]}"`:''}>${d==3?'':`<b style="background:var(--${c[1]})"></b>`}<span>${c[0]}</span><small>${N.filter(n=>n[6]==i).length}</small></button></li>`).join('')}</ul></div>
+<div class="acct"><div class="who"><span class="face">${ic('user-round')}</span><em title="haris.susic@stu.ibu.edu.ba">haris.susic@stu.ibu.edu.ba</em></div><button class="out" onclick="p='login';go()">${ic('log-out')}Log out</button></div></aside>
+<main><div class="top"><button class="ib menu" aria-label="Open menu" onclick="event.stopPropagation();side.classList.add('open')">${ic('menu')}</button><h2>All notes</h2><button class="btn">${ic('plus')}Add note</button></div><ul class="grid">${N.map((n,i)=>`<li class="note"><span class="tab" style="background:${d==3?C[n[6]][3]:C[n[6]][2]}">${C[n[6]][0]}</span><div class="paper"><div class="hd"><h3 title="${n[0]}">${n[0]}</h3><button class="ib" aria-label="Edit ${n[0]}">${ic('pencil')}</button></div><div class="rule"></div><p class="body">${n[1]}</p><div class="meta">${st(n)}</div><div class="ft"><div class="tags">${tags(n,2)}</div><button class="exp" hidden onclick="show(${i})">${ic('maximize-2')}Expand</button></div></div></li>`).join('')}</ul></main></div>`
+function show(i){const n=N[i];m.innerHTML=`<div class="mh"><div><small>${C[n[6]][0]}</small><h2 id="mt">${n[0]}</h2></div><button class="ib" aria-label="Close" onclick="m.close()">${ic('x')}</button></div><div class="mb" tabindex="0" autofocus>${n[1]}</div><div class="mf">${st(n)}${tags(n)}<button class="exp">${ic('pencil')}Edit</button></div>`;m.showModal()}
+m.addEventListener('click',e=>{if(e.target==m)m.close()})
+function fit(){document.querySelectorAll('.note').forEach(c=>{const b=c.querySelector('.body'),h=c.querySelector('h3');c.querySelector('.exp').hidden=b.scrollHeight<=b.clientHeight+1&&h.scrollWidth<=h.clientWidth})}
+let d=3,[p,x]=(location.hash.slice(1)||'login').split('-')
+function go(){ps.innerHTML=[['login','Login'],['register','Register'],['notes','Notes']].map(([k,t])=>`<button aria-pressed="${k==p}" onclick="p='${k}';go()">${t}</button>`).join('');v.innerHTML=p=='notes'?app():auth(p=='register');fit();history.replaceState(0,'','#'+p)}
+v.addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();p=a.dataset.p;go()}const s=document.getElementById('side');if(s&&!s.contains(e.target))s.classList.remove('open')})
+addEventListener('keydown',e=>{if(e.key=='Escape')document.getElementById('side')?.classList.remove('open')});addEventListener('resize',()=>p=='notes'&&fit());go();if(x=='modal')show(0);if(x=='menu')side.classList.add('open')
+</script></body></html>

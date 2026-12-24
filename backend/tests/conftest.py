@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
@@ -59,6 +59,13 @@ def db() -> Iterator[Session]:
 
 
 @pytest.fixture
-def client() -> Iterator[TestClient]:
-    with TestClient(app) as test_client:
+def new_client() -> Callable[[], TestClient]:
+    """Create browsers that don't share cookies."""
+    # Cookies marked as secure are sent only over HTTPS.
+    return lambda: TestClient(app, base_url="https://testserver")
+
+
+@pytest.fixture
+def client(new_client: Callable[[], TestClient]) -> Iterator[TestClient]:
+    with new_client() as test_client:
         yield test_client

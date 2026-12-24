@@ -4,7 +4,7 @@ A personal study library for students. Keep notes for each course, organize them
 
 This is the course project for IT 502 AI-Driven Software Engineering at International Burch University. It is built phase by phase from written specs.
 
-**Status:** Phase 2, the database. The tables and example data are ready, but the web app is still only a status page. See the [roadmap](specs/roadmap.md).
+**Status:** Phase 3, authentication. The API can register users, log them in and log them out. The web app is still only a status page. See the [roadmap](specs/roadmap.md).
 
 **Built with:** FastAPI, React with Vite, and PostgreSQL.
 
@@ -28,7 +28,7 @@ git clone https://github.com/susicharis7/study-shelf.git
 cd study-shelf
 ```
 
-**2. Install the packages.** This also creates `backend/.env` and `frontend/.env` from the examples, unless you already have them.
+**2. Install the packages.** This also creates `backend/.env` and `frontend/.env` from the examples and adds a random `JWT_SECRET`, which signs the login tokens. If you already have these files, it only adds missing settings.
 
 ```bash
 make setup
@@ -65,6 +65,16 @@ make web
 | <http://localhost:5173> | The web app |
 | <http://localhost:8000/api/health> | The health check |
 | <http://localhost:8000/docs> | The API documentation |
+
+### Try the login
+
+The API documentation at <http://localhost:8000/docs> can send requests. Open an endpoint, choose **Try it out**, then **Execute**:
+
+1. `POST /api/auth/login` with an example user and the password from `make seed`, or `POST /api/auth/register` with a new email and a password of at least 12 characters.
+2. `GET /api/auth/me` shows who is logged in. The browser keeps the login in a cookie for 8 hours.
+3. `POST /api/auth/logout` ends the login. `GET /api/auth/me` then answers `401`.
+
+### Update and stop
 
 After getting new code, run `make setup` and `make migrate` to update the packages and tables.
 
@@ -104,7 +114,7 @@ The tables are under **Schemas → public**. The local database accepts connecti
 
 | Command | What it runs |
 |---|---|
-| `make setup` | `uv sync` in `backend/`, `npm ci` in `frontend/`, and copies missing `.env` files |
+| `make setup` | `uv sync` in `backend/`, `npm ci` in `frontend/`, then `scripts/env.sh`, which adds missing settings |
 | `make db`, `make db-stop` | `scripts/db.sh start`, `scripts/db.sh stop` |
 | `make migrate` | Starts the database, then `uv run alembic upgrade head` in `backend/` |
 | `make seed` | Checks that the database is local, then `make migrate`, then `uv run python -m app.seed` in `backend/` |
@@ -119,5 +129,5 @@ The tables are under **Schemas → public**. The local database accepts connecti
 |---|---|
 | [backend](backend) | The API, database migrations and tests |
 | [frontend](frontend) | The web app and its tests |
-| [scripts](scripts) | The local database script |
+| [scripts](scripts) | The scripts for the local database and settings |
 | [specs](specs) | The mission, tech stack, roadmap and one spec for each phase |
