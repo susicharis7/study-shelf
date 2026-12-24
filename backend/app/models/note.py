@@ -13,7 +13,6 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
-from app.models.course import Course
 from app.models.tag import Tag
 
 
@@ -40,7 +39,6 @@ class Note(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
-    course: Mapped[Course] = relationship()
     tags: Mapped[list[Tag]] = relationship(secondary="note_tags")
 
 

@@ -14,6 +14,11 @@ def save(db: Session, *rows: Any) -> None:
     db.flush()
 
 
+def new_note(course: Course, **values: Any) -> Note:
+    defaults = {"user_id": course.user_id, "course_id": course.id, "title": "Joins", "body": ""}
+    return Note(**{**defaults, **values})
+
+
 def count(db: Session, model: type[Base]) -> int:
     return db.scalar(select(func.count()).select_from(model))
 
@@ -54,7 +59,7 @@ def tag(db: Session, amina: User) -> Tag:
 
 @pytest.fixture
 def note(db: Session, course: Course, tag: Tag) -> Note:
-    note = Note(course=course, title="Joins", body="", tags=[tag])
+    note = new_note(course, tags=[tag])
     save(db, note)
     return note
 
@@ -63,9 +68,7 @@ def note(db: Session, course: Course, tag: Tag) -> Note:
 
 
 def test_a_course_has_many_notes(db: Session, course: Course) -> None:
-    save(
-        db, Note(course=course, title="Joins", body=""), Note(course=course, title="Keys", body="")
-    )
+    save(db, new_note(course), new_note(course, title="Keys"))
 
     titles = db.scalars(select(Note.title).where(Note.course_id == course.id))
 
@@ -74,8 +77,8 @@ def test_a_course_has_many_notes(db: Session, course: Course) -> None:
 
 def test_notes_and_tags_are_many_to_many(db: Session, course: Course, tag: Tag) -> None:
     second_tag = Tag(user_id=course.user_id, name="Hard")
-    joins = Note(course=course, title="Joins", body="", tags=[tag, second_tag])
-    keys = Note(course=course, title="Keys", body="", tags=[tag])
+    joins = new_note(course, tags=[tag, second_tag])
+    keys = new_note(course, title="Keys", tags=[tag])
     save(db, joins, keys)
     db.expire_all()
 
@@ -141,7 +144,7 @@ def test_a_new_note_starts_as_to_study_without_a_review_date(db: Session, note: 
 
 @pytest.mark.parametrize("status", ["to_study", "in_progress", "done"])
 def test_every_listed_status_is_accepted(db: Session, course: Course, status: str) -> None:
-    save(db, Note(course=course, title="Joins", body="", status=status))
+    save(db, new_note(course, status=status))
 
 
 @pytest.mark.parametrize(
@@ -158,14 +161,14 @@ def test_an_invalid_note_is_refused(
     db: Session, course: Course, values: dict[str, Any], rule: str
 ) -> None:
     with pytest.raises(IntegrityError, match=rule):
-        save(db, Note(**{"course": course, "title": "Joins", "body": "", **values}))
+        save(db, new_note(course, **values))
 
 
 def test_a_note_can_be_exactly_as_long_as_the_limits(db: Session, course: Course) -> None:
-    save(db, Note(course=course, title="a" * 200, body="a" * 50_000))
+    save(db, new_note(course, title="a" * 200, body="a" * 50_000))
 
     with pytest.raises(DataError, match="too long"):
-        save(db, Note(course=course, title="a" * 201, body=""))
+        save(db, new_note(course, title="a" * 201))
 
 
 @pytest.mark.parametrize("row", ["course", "note"])
@@ -189,7 +192,7 @@ def test_a_change_updates_updated_at(db: Session, row: str, request: pytest.Fixt
 
 def test_a_note_cannot_use_another_users_course(db: Session, course: Course, emir: User) -> None:
     with pytest.raises(IntegrityError, match="fk_notes_course_id_user_id"):
-        save(db, Note(user_id=emir.id, course_id=course.id, title="Joins", body=""))
+        save(db, new_note(course, user_id=emir.id))
 
 
 @pytest.mark.parametrize(
@@ -208,6 +211,26 @@ def test_a_note_cannot_use_another_users_tag(
         save(db, NoteTag(note_id=note.id, tag_id=emirs_tag.id, user_id=user.id))
 
 
+def test_a_note_cannot_move_to_another_users_course(db: Session, note: Note, emir: User) -> None:
+    emirs_course = Course(user_id=emir.id, name="Databases")
+    save(db, emirs_course)
+
+    note.course_id = emirs_course.id
+
+    with pytest.raises(IntegrityError, match="fk_notes_course_id_user_id"):
+        db.flush()
+
+
+def test_adding_another_users_tag_to_a_note_is_refused(db: Session, note: Note, emir: User) -> None:
+    emirs_tag = Tag(user_id=emir.id, name="Hard")
+    save(db, emirs_tag)
+
+    note.tags.append(emirs_tag)
+
+    with pytest.raises(IntegrityError, match="fk_note_tags"):
+        db.flush()
+
+
 # Deleting
 
 
@@ -216,7 +239,8 @@ def test_deleting_a_user_deletes_only_their_data(
 ) -> None:
     emirs_course = Course(user_id=emir.id, name="Databases")
     emirs_tag = Tag(user_id=emir.id, name="Exam")
-    save(db, Note(course=emirs_course, title="Joins", body="", tags=[emirs_tag]))
+    save(db, emirs_course)
+    save(db, new_note(emirs_course, tags=[emirs_tag]))
 
     delete(db, amina)
 

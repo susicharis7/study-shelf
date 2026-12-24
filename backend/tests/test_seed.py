@@ -49,7 +49,10 @@ def test_running_it_again_replaces_only_the_example_users(db: Session) -> None:
     other = User(email="other@example.com", password_hash="hash")
     db.add(other)
     db.flush()
-    db.add(Note(course=Course(user_id=other.id, name="Databases"), title="Mine", body=""))
+    course = Course(user_id=other.id, name="Databases")
+    db.add(course)
+    db.flush()
+    db.add(Note(user_id=other.id, course_id=course.id, title="Mine", body=""))
     seed(db, "a password", TODAY)
     models = (User, Course, Tag, Note, NoteTag)
     before = [count(db, model) for model in models]

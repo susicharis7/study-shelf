@@ -111,12 +111,15 @@ def seed(db: Session, password: str, today: date) -> None:
         tags: dict[str, Tag] = {}
         for course_name, notes in courses.items():
             course = Course(user_id=user.id, name=course_name)
+            db.add(course)
+            db.flush()
             for title, body, status, days, tag_names in notes:
                 for name in tag_names:
                     tags.setdefault(name, Tag(user_id=user.id, name=name))
                 db.add(
                     Note(
-                        course=course,
+                        user_id=user.id,
+                        course_id=course.id,
                         title=title,
                         body=body,
                         status=status,
