@@ -1,6 +1,7 @@
 """Loads example data into the local database. Run it with: make seed"""
 
 import secrets
+import sys
 from datetime import date, timedelta
 
 from argon2 import PasswordHasher
@@ -126,8 +127,11 @@ def seed(db: Session, password: str, today: date) -> None:
     db.commit()
 
 
-def main() -> None:
+def main(check_only: bool = False) -> None:
     require_local_database(settings.db_host)
+    if check_only:
+        return
+
     chosen = settings.seed_password.get_secret_value()
     password = chosen or secrets.token_urlsafe(12)
 
@@ -141,4 +145,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    # "make seed" uses --check to stop before it migrates a database that is not local.
+    main(check_only="--check" in sys.argv)

@@ -107,7 +107,7 @@ The tables are under **Schemas → public**. The local database accepts connecti
 | `make setup` | `uv sync` in `backend/`, `npm ci` in `frontend/`, and copies missing `.env` files |
 | `make db`, `make db-stop` | `scripts/db.sh start`, `scripts/db.sh stop` |
 | `make migrate` | Starts the database, then `uv run alembic upgrade head` in `backend/` |
-| `make seed` | `make migrate`, then `uv run python -m app.seed` in `backend/` |
+| `make seed` | Checks that the database is local, then `make migrate`, then `uv run python -m app.seed` in `backend/` |
 | `make api` | `uv run uvicorn app.main:app --reload --port 8000` in `backend/` |
 | `make web` | `npm run dev` in `frontend/` |
 | `make test` | `uv run pytest` in `backend/`, `npm test` in `frontend/` |

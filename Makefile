@@ -15,7 +15,9 @@ db-stop: ## Stop the local database
 migrate: db ## Bring the database tables up to date
 	cd backend && uv run alembic upgrade head
 
-seed: migrate ## Load the example data
+seed: db ## Load the example data, only into a local database
+	cd backend && uv run python -m app.seed --check
+	@$(MAKE) migrate
 	cd backend && uv run python -m app.seed
 
 api: ## Run the API on port 8000

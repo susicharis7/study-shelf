@@ -65,13 +65,20 @@ def test_a_local_database_is_accepted(host: str) -> None:
     require_local_database(host)
 
 
+@pytest.mark.parametrize("check_only", [True, False])
 def test_another_database_is_refused_before_anything_changes(
-    db: Session, monkeypatch: pytest.MonkeyPatch
+    db: Session, monkeypatch: pytest.MonkeyPatch, check_only: bool
 ) -> None:
     monkeypatch.setattr(settings, "db_host", "db.example.com")
 
     with pytest.raises(SystemExit, match="local database"):
-        main()
+        main(check_only=check_only)
+
+    assert count(db, User) == 0
+
+
+def test_the_check_loads_nothing(db: Session) -> None:
+    main(check_only=True)
 
     assert count(db, User) == 0
 
