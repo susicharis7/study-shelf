@@ -70,7 +70,7 @@ Phases 1 to 5 need no new course material. Phases 6 to 9 start when their course
 
 **Done when** a user can register, log in and log out in the browser, and a test shows the same token is rejected right after logout.
 
-## Phase 4: Core backend
+## Phase 4: Core backend ✅
 
 - Create, read, update and delete endpoints for courses, tags and notes
 - Tags, status and review due date on notes
