@@ -1,11 +1,11 @@
 import re
-from datetime import date, datetime
+from datetime import date
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field
 from pydantic_core import PydanticCustomError
 
-from app.schemas.common import MAX_ID, BodyId, FilterId, Input, OneLine, Text
+from app.schemas.common import MAX_ID, BodyId, FilterId, Input, OneLine, Text, Time
 
 MAX_TAGS = 20
 MAX_NOTES = 100
@@ -85,8 +85,8 @@ class NoteBase(BaseModel):
     status: Status
     review_due_date: date | None
     tags: list[NoteTagResponse]
-    created_at: datetime
-    updated_at: datetime
+    created_at: Time
+    updated_at: Time
 
 
 class NoteResponse(NoteBase):

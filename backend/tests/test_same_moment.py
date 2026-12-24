@@ -7,10 +7,13 @@ from concurrent.futures import Future, ThreadPoolExecutor
 import pytest
 from fastapi.testclient import TestClient
 from httpx2 import Response
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine, event, text
+from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
 
+# Every change of a student starts by locking the student's row.
+TAKE_THE_TURN = text("SELECT id FROM users WHERE email = 'amina@example.com' FOR NO KEY UPDATE")
 WAITING = text(
     "SELECT count(*) FROM pg_stat_activity"
     " WHERE datname = current_database() AND wait_event_type = 'Lock'"
@@ -32,6 +35,7 @@ def during(engine: Engine) -> Iterator[Callable[[str, Callable[[], Response]], R
 
     def run(sql: str, send: Callable[[], Response]) -> Response:
         with engine.connect() as other, engine.connect() as watcher:
+            other.execute(TAKE_THE_TURN)
             other.execute(text(sql))
             answer: Future[Response] = pool.submit(send)
             deadline = time.monotonic() + 5
@@ -57,6 +61,84 @@ def shelf(student: TestClient) -> dict[str, int]:
     return {"courses": course, "tags": tag, "notes": note}
 
 
+@pytest.mark.parametrize("table", ["courses", "tags", "notes"])
+@pytest.mark.parametrize("method", ["POST", "PATCH", "DELETE"])
+def test_every_change_waits_for_the_one_before_it(
+    student: TestClient, shelf: dict[str, int], during: Callable, method: str, table: str
+) -> None:
+    path = f"/api/{table}" if method == "POST" else f"/api/{table}/{shelf[table]}"
+    body = {"course_id": shelf["courses"], "title": "New"} if table == "notes" else {"name": "New"}
+
+    response = during(
+        "SELECT 1", lambda: student.request(method, path, json=None if method == "DELETE" else body)
+    )
+
+    assert response.status_code == {"POST": 201, "PATCH": 200, "DELETE": 204}[method]
+
+
+def test_reading_and_other_students_never_wait(
+    student: TestClient, other_student: TestClient, shelf: dict[str, int], engine: Engine
+) -> None:
+    paths = [f"/api/{table}{end}" for table in shelf for end in ("", f"/{shelf[table]}")]
+    paths.remove(f"/api/tags/{shelf['tags']}")  # Reading one tag has no address.
+
+    with ThreadPoolExecutor() as pool, engine.connect() as other:
+        other.execute(TAKE_THE_TURN)
+        requests = [pool.submit(student.get, path) for path in paths]
+        requests.append(pool.submit(other_student.post, "/api/tags", json={"name": "Exam"}))
+        answers = [request.result(timeout=5).status_code for request in requests]
+
+    assert answers == [200] * len(paths) + [201]
+
+
+@pytest.mark.parametrize("table", ["courses", "tags", "notes"])
+@pytest.mark.parametrize("method", ["POST", "PATCH"])
+def test_an_item_is_deleted_right_after_it_is_saved(
+    student: TestClient, shelf: dict[str, int], engine: Engine, method: str, table: str
+) -> None:
+    path = f"/api/{table}" if method == "POST" else f"/api/{table}/{shelf[table]}"
+    name = "title" if table == "notes" else "name"
+    body = {name: "New"} | ({"tag_ids": [shelf["tags"]]} if table == "notes" else {})
+    if (method, table) == ("POST", "notes"):
+        body["course_id"] = shelf["courses"]
+
+    def delete_everything(_: Session) -> None:
+        with engine.begin() as other:
+            other.execute(text("DELETE FROM courses"))
+            other.execute(text("DELETE FROM tags"))
+
+    event.listen(SessionLocal, "after_commit", delete_everything)
+    try:
+        response = student.request(method, path, json=body)
+    finally:
+        event.remove(SessionLocal, "after_commit", delete_everything)
+
+    assert response.status_code == (201 if method == "POST" else 200)
+    assert response.json()[name] == "New"
+    assert student.get(f"/api/{table}").json() in ([], {"items": [], "total": 0})
+
+
+def test_a_course_and_a_tag_with_many_shared_notes_are_deleted_at_once(
+    student: TestClient, shelf: dict[str, int], engine: Engine
+) -> None:
+    with engine.begin() as other:
+        other.execute(
+            text(
+                "WITH added AS (INSERT INTO notes (user_id, course_id, title, body)"
+                " SELECT user_id, id, 'Joins', '' FROM courses, generate_series(1, 2000)"
+                " RETURNING id, user_id)"
+                " INSERT INTO note_tags (note_id, tag_id, user_id)"
+                " SELECT added.id, tags.id, added.user_id FROM added, tags"
+            )
+        )
+
+    with ThreadPoolExecutor() as pool:
+        paths = [f"/api/{table}/{shelf[table]}" for table in ("courses", "tags")]
+        answers = list(pool.map(student.delete, paths))
+
+    assert [answer.status_code for answer in answers] == [204, 204]
+
+
 @pytest.mark.parametrize(("table", "field"), [("courses", "course_id"), ("tags", "tag_ids")])
 def test_a_course_or_tag_is_deleted_while_a_note_is_saved_with_it(
     student: TestClient, shelf: dict[str, int], during: Callable, table: str, field: str
@@ -70,13 +152,15 @@ def test_a_course_or_tag_is_deleted_while_a_note_is_saved_with_it(
 
 
 @pytest.mark.parametrize(("table", "field"), [("courses", "course_id"), ("tags", "tag_ids")])
-def test_a_course_or_tag_is_deleted_while_its_note_is_changed(
+def test_a_course_or_tag_is_deleted_while_a_note_moves_to_it(
     student: TestClient, shelf: dict[str, int], during: Callable, table: str, field: str
 ) -> None:
-    body = {"course_id": shelf["courses"], "title": "New", "tag_ids": [shelf["tags"]]}
+    new = student.post(f"/api/{table}", json={"name": "New"}).json()["id"]
+    body = {field: new if table == "courses" else [new]}
 
     response = during(
-        f"DELETE FROM {table}", lambda: student.patch(f"/api/notes/{shelf['notes']}", json=body)
+        f"DELETE FROM {table} WHERE name = 'New'",
+        lambda: student.patch(f"/api/notes/{shelf['notes']}", json=body),
     )
 
     assert response.status_code == 422

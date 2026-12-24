@@ -5,14 +5,18 @@ from sqlalchemy import Row, Select, delete, func, select
 from sqlalchemy.orm import Session
 
 from app.models import Course, Note
-from app.services.errors import NotFoundError, commit_name
+from app.services.errors import NotFoundError, save_name
+from app.services.locking import wait_for_turn
 
 UNIQUE_NAME = "uq_courses_user_id_name"
 
 
 def _with_note_count(user_id: UUID) -> Select:
     note_count = (
-        select(func.count()).where(Note.course_id == Course.id).correlate(Course).scalar_subquery()
+        select(func.count())
+        .where(Note.user_id == Course.user_id, Note.course_id == Course.id)
+        .correlate(Course)
+        .scalar_subquery()
     )
     return select(
         Course.id,
@@ -35,26 +39,30 @@ def get_course(db: Session, user_id: UUID, course_id: int) -> Row:
 
 
 def create_course(db: Session, user_id: UUID, name: str) -> Row:
+    wait_for_turn(db, user_id)
     course = Course(user_id=user_id, name=name)
     db.add(course)
-    commit_name(db, "course", UNIQUE_NAME)
-    return get_course(db, user_id, course.id)
+    save_name(db, "course", UNIQUE_NAME)
+    created = get_course(db, user_id, course.id)
+    db.commit()
+    return created
 
 
 def rename_course(db: Session, user_id: UUID, course_id: int, name: str) -> Row:
-    # The lock makes a delete at the same moment wait, so the course can't disappear halfway.
-    course = db.scalar(
-        select(Course).where(Course.id == course_id, Course.user_id == user_id).with_for_update()
-    )
+    wait_for_turn(db, user_id)
+    course = db.scalar(select(Course).where(Course.id == course_id, Course.user_id == user_id))
     if course is None:
         raise NotFoundError("course")
     course.name = name
-    commit_name(db, "course", UNIQUE_NAME)
-    return get_course(db, user_id, course_id)
+    save_name(db, "course", UNIQUE_NAME)
+    renamed = get_course(db, user_id, course_id)
+    db.commit()
+    return renamed
 
 
 def delete_course(db: Session, user_id: UUID, course_id: int) -> None:
     """The database deletes the notes of the course too."""
+    wait_for_turn(db, user_id)
     deleted = db.execute(delete(Course).where(Course.id == course_id, Course.user_id == user_id))
     if deleted.rowcount == 0:
         raise NotFoundError("course")

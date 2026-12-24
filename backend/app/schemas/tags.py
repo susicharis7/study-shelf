@@ -1,9 +1,8 @@
-from datetime import datetime
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.common import Input, OneLine
+from app.schemas.common import Input, OneLine, Time
 
 
 class TagInput(Input):
@@ -16,4 +15,4 @@ class TagResponse(BaseModel):
     id: int
     name: str
     note_count: int
-    created_at: datetime
+    created_at: Time

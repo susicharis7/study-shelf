@@ -24,10 +24,10 @@ class UnusableError(Exception):
         self.field = field
 
 
-def commit_name(db: Session, item: str, unique_rule: str) -> None:
-    """Save a new or changed name. The database decides if it is free, so requests can't race."""
+def save_name(db: Session, item: str, unique_rule: str) -> None:
+    """Write a new or changed name, without a commit. The database decides if it is free."""
     try:
-        db.commit()
+        db.flush()
     except IntegrityError as error:
         db.rollback()
         if error.orig.diag.constraint_name == unique_rule:

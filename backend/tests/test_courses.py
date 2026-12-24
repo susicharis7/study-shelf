@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -6,6 +7,8 @@ from sqlalchemy import Connection, func, select, text
 from sqlalchemy.orm import Session
 
 from app.models import Course, Note, User
+
+LONG_AGO = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 def create(client: TestClient, name: str = "Databases") -> dict:
@@ -113,7 +116,8 @@ def test_a_name_can_be_used_once_by_each_student(
 def test_renaming_a_course(student: TestClient, db: Session, connection: Connection) -> None:
     course = create(student)
     add_notes(db, course, 1)
-    connection.execute(text("UPDATE courses SET updated_at = '2026-01-01'"))
+    for table in ("courses", "notes"):
+        connection.execute(text(f"UPDATE {table} SET updated_at = :time"), {"time": LONG_AGO})
 
     renamed = student.patch(f"/api/courses/{course['id']}", json={"name": "SQL"})
 
@@ -121,6 +125,8 @@ def test_renaming_a_course(student: TestClient, db: Session, connection: Connect
     # The test runs in one transaction, so the database clock stands still.
     assert renamed.json() == course | {"name": "SQL", "note_count": 1}
     assert student.get(f"/api/courses/{course['id']}").json() == renamed.json()
+    # A new course name is not an edit of its notes.
+    assert db.scalar(select(Note.updated_at)) == LONG_AGO
 
 
 def test_only_the_capital_letters_of_a_name_can_change(student: TestClient) -> None:

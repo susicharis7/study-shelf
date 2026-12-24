@@ -20,8 +20,7 @@ def make_engine(url: URL) -> Engine:
         pool_pre_ping=True,
         # Keeps emails and password hashes out of error messages and logs.
         hide_parameters=True,
-        # Times leave the database in UTC, on every computer.
-        connect_args={"connect_timeout": 2, "options": "-c timezone=utc"},
+        connect_args={"connect_timeout": 2},
     )
 
 
