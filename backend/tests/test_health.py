@@ -52,17 +52,14 @@ def test_health_does_not_wait_long_for_a_silent_database(client: TestClient) -> 
 def test_health_recovers_when_the_database_drops_the_connection(
     client: TestClient, engine: Engine
 ) -> None:
-    assert client.get("/api/health").status_code == 200
+    own_engine = make_engine(engine.url)
+    SessionLocal.configure(bind=own_engine)
+    with SessionLocal() as session:
+        pid = session.scalar(text("SELECT pg_backend_pid()"))
 
-    # A separate engine ends every other connection, as a database restart does.
-    admin = make_engine(engine.url)
-    with admin.connect() as connection:
-        connection.execute(
-            text(
-                "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
-                "WHERE datname = current_database() AND pid <> pg_backend_pid()"
-            )
-        )
-    admin.dispose()
+    # Ends the connection the app would use next, as a database restart does.
+    with engine.connect() as admin:
+        assert admin.scalar(text("SELECT pg_terminate_backend(:pid)"), {"pid": pid})
 
     assert client.get("/api/health").status_code == 200
+    own_engine.dispose()
