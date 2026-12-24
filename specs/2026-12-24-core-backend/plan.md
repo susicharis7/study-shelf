@@ -23,7 +23,7 @@ Branch: `feature/phase-4-core-backend`, one pull request
 
 - Add creating, reading, changing and deleting a note, with its tags, status and review date.
 - Update `updated_at` when only the tags change.
-- Save changes to the same note one after the other.
+- Run all changes of one student one after the other.
 
 **Look:** create a note with two tags, and see its rows in `notes` and `note_tags` in DBeaver.
 
@@ -48,9 +48,11 @@ Branch: `feature/phase-4-core-backend`, one pull request
 | Folder | New files |
 |---|---|
 | `backend/app/routers/` | `courses.py`, `tags.py`, `notes.py` |
-| `backend/app/services/` | `courses.py`, `tags.py`, `notes.py`, `errors.py` |
+| `backend/app/services/` | `courses.py`, `tags.py`, `notes.py`, `errors.py`, `locking.py` |
 | `backend/app/schemas/` | `courses.py`, `tags.py`, `notes.py`, `common.py` |
 | `backend/tests/` | `test_courses.py`, `test_tags.py`, `test_notes.py`, `test_note_list.py`, `test_same_moment.py` |
+
+These files change: `app/main.py` for the new addresses and errors, `app/models/note.py` for the order of the tags and the preview, and `tests/conftest.py` for the two logged-in students.
 
 ## Libraries
 

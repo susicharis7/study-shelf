@@ -81,7 +81,7 @@ For example, `GET /api/notes/12` sends back:
 - **The text of a note is saved exactly as it was sent.**
 - **Course and tag names are unique for each student, ignoring capital letters.** A second one gets `409`. Changing only the capital letters of a name is allowed. Two students can use the same name.
 - **Unknown fields and filters get `422`,** so a typing mistake is never ignored. This also means nobody can send an owner's ID.
-- Text with a NUL character, which PostgreSQL can't store, gets `422`.
+- Text that PostgreSQL can't store gets `422`: a NUL character, or half of an emoji.
 - A `422` answer has the same form as in Phase 3: it names the field and never repeats what was typed.
 
 ### Changing something
@@ -91,7 +91,7 @@ For example, `GET /api/notes/12` sends back:
 - A note can move to another course of the same student.
 - Every real change to a note updates its `updated_at`, also when only the tags change. Sending the same values again does not.
 - Renaming or deleting a tag, or renaming a course, does not count as an edit of its notes.
-- When two changes to the same note arrive together, they run one after the other, and the last one wins.
+- When two changes to the same note arrive together, the last one wins. Fields that only the first one changed keep their new value.
 
 ## The list of notes
 
@@ -119,9 +119,12 @@ For example, `GET /api/notes/12` sends back:
 
 ## When things happen at the same moment
 
+All changes of one student run one after the other, so they can't block each other or meet halfway. Reading never waits, and students never wait for each other.
+
 - Two requests that create the same name give one item and one `409`.
 - If a course or tag is deleted while a note is being saved with it, the note gets the usual `422`.
 - If an item is deleted while it is being changed, the change gets `404`.
+- Deleting a course and a tag that share many notes works for both.
 - None of these may answer `500`.
 
 ## Tests
