@@ -4,8 +4,8 @@ The branch can be merged when every box is ticked.
 
 ## Automated checks
 
-- [ ] `make lint` reports no problems
-- [ ] `make test` passes, including the tests from earlier phases
+- [x] `make lint` reports no problems
+- [x] `make test` passes, including the tests from earlier phases
 - [ ] Both CI jobs are green on the pull request
 
 ## In the API documentation
@@ -33,6 +33,6 @@ Write down the ID of one course, tag and note. Then log out, and log in as the o
 
 ## Safety
 
-- [ ] The pull request has no database migration
-- [ ] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
-- [ ] The pull request contains no keys, passwords or connection strings
+- [x] The pull request has no database migration
+- [x] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
+- [x] The pull request contains no keys, passwords or connection strings
