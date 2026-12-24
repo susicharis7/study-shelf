@@ -34,9 +34,9 @@ def test_cors_origins_are_split_on_commas() -> None:
 
 def test_a_short_secret_is_refused_without_showing_it() -> None:
     with pytest.raises(ValidationError, match="jwt_secret") as error:
-        make_settings(jwt_secret="too-short-to-be-safe")
+        make_settings(jwt_secret="s" * 31)
 
-    assert "too-short-to-be-safe" not in str(error.value)
+    assert "sss" not in str(error.value)
 
 
 def test_the_cookie_is_secure_unless_a_setting_turns_it_off() -> None:

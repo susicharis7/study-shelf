@@ -1,15 +1,20 @@
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
+from argon2 import extract_parameters
 from fastapi.testclient import TestClient
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.dependencies import COOKIE_NAME
 from app.models import RevokedToken, User
+from app.services import passwords
+from app.services.auth import register as create_user
 from app.services.tokens import create_token, read_token
 
 EMAIL = "amina@example.com"
@@ -67,6 +72,24 @@ def test_an_email_can_be_registered_only_once(client: TestClient, db: Session) -
     assert len(db.scalars(select(User)).all()) == 1
     # The first password still works, so nothing was replaced.
     assert log_in(client).status_code == 200
+
+
+def test_the_database_decides_when_two_people_register_at_once(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    register(client)
+    # The second request looks for the email before the first one is saved, and finds nothing.
+    monkeypatch.setattr(Session, "scalar", lambda *args, **kwargs: None)
+
+    assert register(client).status_code == 409
+
+
+def test_another_database_error_is_not_called_a_taken_email(db: Session) -> None:
+    # The database refuses capital letters. The API removes them before this point.
+    with pytest.raises(IntegrityError, match="ck_users_email_lowercase") as error:
+        create_user(db, "Amina@example.com", PASSWORD)
+
+    assert "[SQL parameters hidden" in str(error.value)
 
 
 @pytest.mark.parametrize("length", [12, 128])
@@ -151,6 +174,33 @@ def test_a_wrong_password_and_an_unknown_email_get_the_same_answer(client: TestC
     assert me(client).status_code == 401
 
 
+def test_an_unknown_email_takes_as_much_work_as_a_wrong_password(client: TestClient) -> None:
+    with patch.object(passwords, "hasher", wraps=passwords.hasher) as hasher:
+        assert log_in(client, email="nobody@example.com").status_code == 401
+
+    hasher.verify.assert_called_once()
+    checked_hash = hasher.verify.call_args.args[0]
+    real_hash = passwords.hash_password(PASSWORD)
+    assert extract_parameters(checked_hash) == extract_parameters(real_hash)
+
+
+@pytest.mark.parametrize(
+    ("email", "password", "field"),
+    [
+        ("not an email", PASSWORD, "email"),
+        (EMAIL, "", "password"),
+        (EMAIL, "z" * 129, "password"),
+    ],
+)
+def test_an_invalid_login_is_refused(
+    client: TestClient, email: str, password: str, field: str
+) -> None:
+    response = log_in(client, email=email, password=password)
+
+    assert response.status_code == 422
+    assert [problem["loc"] for problem in response.json()["detail"]] == [["body", field]]
+
+
 # The cookie
 
 
@@ -165,7 +215,7 @@ def test_the_cookie_settings(
 
     name_and_token, *flags = action(client).headers["set-cookie"].split("; ")
 
-    assert name_and_token.startswith(f"{COOKIE_NAME}=")
+    assert name_and_token.startswith("study_shelf_login=")
     expected = {"HttpOnly", "Max-Age=28800", "Path=/api", "SameSite=lax"}
     assert set(flags) == expected | ({"Secure"} if secure else set())
 
@@ -180,6 +230,22 @@ def test_no_answer_contains_a_password_hash_or_token(client: TestClient, db: Ses
         assert set(answer.json()) == {"id", "email"}
         for secret in (PASSWORD, password_hash, token):
             assert secret not in answer.text
+
+
+def test_nothing_secret_is_logged(
+    client: TestClient, db: Session, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level("DEBUG")
+
+    register(client)
+    token = client.cookies[COOKIE_NAME]
+    log_in(client)
+    log_in(client, password="wrong horse battery")
+    log_out(client)
+
+    password_hash = db.scalar(select(User.password_hash))
+    for secret in (PASSWORD, "wrong horse battery", password_hash, token):
+        assert secret not in caplog.text
 
 
 # Protected endpoints
