@@ -43,6 +43,7 @@ An ID in the address that can't exist, such as `0`, `abc` or a number above 2,14
 - `tags` is a list of `id` and `name`, sorted by name.
 - `preview` is the first 500 characters of the text. `has_more` says whether the text is longer.
 - No answer contains the owner's ID.
+- Times are always in UTC, which the `Z` at the end shows. The web app turns them into local time.
 
 For example, `GET /api/notes/12` sends back:
 

@@ -50,7 +50,7 @@ Branch: `feature/phase-4-core-backend`, one pull request
 | `backend/app/routers/` | `courses.py`, `tags.py`, `notes.py` |
 | `backend/app/services/` | `courses.py`, `tags.py`, `notes.py`, `errors.py` |
 | `backend/app/schemas/` | `courses.py`, `tags.py`, `notes.py`, `common.py` |
-| `backend/tests/` | `test_courses.py`, `test_tags.py`, `test_notes.py`, `test_note_list.py` |
+| `backend/tests/` | `test_courses.py`, `test_tags.py`, `test_notes.py`, `test_note_list.py`, `test_same_moment.py` |
 
 ## Libraries
 
