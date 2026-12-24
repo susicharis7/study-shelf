@@ -9,7 +9,13 @@ from app.models import Base
 
 
 def run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=Base.metadata)
+    context.configure(
+        connection=connection,
+        target_metadata=Base.metadata,
+        # Alembic ignores default values and check rules unless asked.
+        compare_server_default=True,
+        autogenerate_plugins=["alembic.autogenerate.*", "alembic.ext.checkconstraint_byname"],
+    )
     with context.begin_transaction():
         context.run_migrations()
 
