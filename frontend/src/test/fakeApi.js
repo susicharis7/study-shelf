@@ -60,6 +60,14 @@ export function openApp(address) {
   return render(createElement(App))
 }
 
+export const click = (role, name) => fireEvent.click(screen.getByRole(role, { name }))
+
+/** Types a name into the open window and saves it. */
+export function saveName(name) {
+  fireEvent.change(screen.getByLabelText('Name'), { target: { value: name } })
+  fireEvent.submit(screen.getByLabelText('Name').form)
+}
+
 export function submitForm(button) {
   fireEvent.change(screen.getByLabelText('Email'), { target: { value: USER.email } })
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: PASSWORD } })

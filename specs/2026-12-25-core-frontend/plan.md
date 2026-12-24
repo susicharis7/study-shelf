@@ -89,7 +89,7 @@ Every component and page gets its own folder, with its tests in `test/`.
 
 | Folder in `frontend/src/` | Pull request 1 | Pull request 2 |
 |---|---|---|
-| `components/` | `course-pile`, `note-count`, `message`, `shelf-status`, `window`, `name-window`, `delete-window` | `note-list`, `note-card`, `note-window`, `note-filters`, `note-form`, `select`, `date-field`, `tag-picker` |
+| `components/` | `course-pile`, `note-count`, `message`, `shelf-status`, `window`, `name-window`, `delete-window`, `add-course-window`, `icon-button` | `note-list`, `note-card`, `note-window`, `note-filters`, `note-form`, `select`, `date-field`, `tag-picker` |
 | `pages/` | `course`, `tags` | `note-form` |
 | `stores/` | `shelf.js` for the courses and tags | `drafts.js` for unsaved text |
 

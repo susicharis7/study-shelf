@@ -1,5 +1,9 @@
+import { Plus } from 'lucide-react'
+import { useState } from 'react'
 import { NavLink } from 'react-router'
 import { useShelf } from '../../stores/shelf'
+import AddCourseWindow from '../add-course-window/AddCourseWindow'
+import IconButton from '../icon-button/IconButton'
 import NoteCount from '../note-count/NoteCount'
 
 // `before:` draws the light stripe on the spine.
@@ -18,12 +22,21 @@ const HINTS = {
 export default function CoursePile({ onNavigate }) {
   const courses = useShelf((shelf) => shelf.courses)
   const status = useShelf((shelf) => shelf.status)
+  const [adding, setAdding] = useState(false)
 
   return (
     <section aria-labelledby="courses" className="pt-3">
-      <h2 id="courses" className="flex min-h-11 items-center pl-2.5 text-sm font-semibold">
-        Courses
-      </h2>
+      <div className="flex items-center justify-between pl-2.5">
+        <h2 id="courses" className="text-sm font-semibold">
+          Courses
+        </h2>
+        <IconButton label="Add course" onClick={() => setAdding(true)}>
+          <Plus size={20} />
+        </IconButton>
+      </div>
+      {adding && (
+        <AddCourseWindow onClose={() => setAdding(false)} onAdded={onNavigate} />
+      )}
       {courses.length === 0 && (
         <p className="px-2.5 pb-3 text-sm text-muted">{HINTS[status]}</p>
       )}

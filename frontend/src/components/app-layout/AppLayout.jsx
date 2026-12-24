@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Outlet } from 'react-router'
+import IconButton from '../icon-button/IconButton'
 import Sidebar from '../sidebar/Sidebar'
 
 /** The sidebar next to every page. On a phone, it is a menu that slides in. */
@@ -39,15 +40,9 @@ export default function AppLayout() {
         <Sidebar
           onNavigate={close}
           closeButton={
-            <button
-              ref={closeButton}
-              type="button"
-              aria-label="Close menu"
-              onClick={close}
-              className="grid size-11 cursor-pointer place-items-center rounded-lg hover:bg-white/50 md:hidden"
-            >
+            <IconButton ref={closeButton} label="Close menu" onClick={close} className="md:hidden">
               <X size={20} />
-            </button>
+            </IconButton>
           }
         />
       </aside>

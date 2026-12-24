@@ -63,6 +63,18 @@ export function getCourses() {
   return request('/courses')
 }
 
+export function createCourse(name) {
+  return request('/courses', { method: 'POST', body: { name } })
+}
+
+export function renameCourse(id, name) {
+  return request(`/courses/${id}`, { method: 'PATCH', body: { name } })
+}
+
+export function deleteCourse(id) {
+  return request(`/courses/${id}`, { method: 'DELETE' })
+}
+
 export function getTags() {
   return request('/tags')
 }

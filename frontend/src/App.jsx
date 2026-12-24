@@ -36,7 +36,8 @@ function LoggedInOnly() {
     }
   }, [refresh, loadShelf])
 
-  if (user) return <Outlet />
+  // `key` starts everything afresh when another tab changed the user.
+  if (user) return <Outlet key={userId} />
   return <Navigate to="/login" state={forgetPage ? null : { from: location }} replace />
 }
 
