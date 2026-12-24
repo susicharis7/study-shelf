@@ -1,0 +1,117 @@
+"""Creating, reading, changing and deleting notes.
+
+Every change locks rows in the same order: the course, the tags, then the note. Requests at the
+same moment wait for each other, and can't block each other forever.
+"""
+
+from collections.abc import Sequence
+from datetime import date
+from uuid import UUID
+
+from sqlalchemy import Select, delete, func, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session, selectinload
+
+from app.models import Course, Note, NoteTag, Tag
+from app.services.errors import NotFoundError, UnusableError
+
+
+def _own_note(user_id: UUID, note_id: int) -> Select:
+    return select(Note).where(Note.id == note_id, Note.user_id == user_id)
+
+
+def _use_course(db: Session, user_id: UUID, course_id: int) -> None:
+    """Check that the student has this course, and keep it from being deleted until the commit."""
+    course = select(Course.id).where(Course.id == course_id, Course.user_id == user_id)
+    if db.scalar(course.with_for_update(read=True, key_share=True)) is None:
+        raise UnusableError("course_id", "course")
+
+
+def _use_tags(db: Session, user_id: UUID, tag_ids: Sequence[int]) -> None:
+    """The same for tags."""
+    tags = select(Tag.id).where(Tag.id.in_(tag_ids), Tag.user_id == user_id).order_by(Tag.id)
+    if len(db.scalars(tags.with_for_update(read=True, key_share=True)).all()) < len(tag_ids):
+        raise UnusableError("tag_ids", "tag")
+
+
+def _replace_tags(db: Session, note: Note, tag_ids: Sequence[int]) -> bool:
+    """Return whether the note's tags are different now."""
+    removed = db.execute(
+        delete(NoteTag).where(NoteTag.note_id == note.id, NoteTag.tag_id.not_in(tag_ids))
+    ).rowcount
+    if not tag_ids:
+        return removed > 0
+    rows = [{"note_id": note.id, "tag_id": tag_id, "user_id": note.user_id} for tag_id in tag_ids]
+    added = db.scalars(
+        insert(NoteTag).values(rows).on_conflict_do_nothing().returning(NoteTag.tag_id)
+    ).all()
+    return removed > 0 or len(added) > 0
+
+
+def get_note(db: Session, user_id: UUID, note_id: int) -> Note:
+    note = db.scalar(_own_note(user_id, note_id).options(selectinload(Note.tags)))
+    if note is None:
+        raise NotFoundError("note")
+    return note
+
+
+def create_note(
+    db: Session,
+    user_id: UUID,
+    *,
+    course_id: int,
+    title: str,
+    body: str = "",
+    status: str = "to_study",
+    review_due_date: date | None = None,
+    tag_ids: Sequence[int] = (),
+) -> Note:
+    _use_course(db, user_id, course_id)
+    _use_tags(db, user_id, tag_ids)
+    note = Note(
+        user_id=user_id,
+        course_id=course_id,
+        title=title,
+        body=body,
+        status=status,
+        review_due_date=review_due_date,
+    )
+    db.add(note)
+    db.flush()
+    _replace_tags(db, note, tag_ids)
+    note_id = note.id
+    db.commit()
+    return get_note(db, user_id, note_id)
+
+
+def change_note(db: Session, user_id: UUID, note_id: int, changes: dict) -> Note:
+    """Change only the given fields. `changes` uses the same names as `create_note`."""
+    changes = dict(changes)
+    tag_ids = changes.pop("tag_ids", None)
+
+    # Someone else's note is "not found", whatever else is wrong with the request.
+    if db.scalar(_own_note(user_id, note_id).with_only_columns(Note.id)) is None:
+        raise NotFoundError("note")
+    if "course_id" in changes:
+        _use_course(db, user_id, changes["course_id"])
+    if tag_ids:
+        _use_tags(db, user_id, tag_ids)
+
+    # A second change waits here, then continues with the result of the first one.
+    note = db.scalar(_own_note(user_id, note_id).with_for_update())
+    if note is None:
+        raise NotFoundError("note")
+    for field, value in changes.items():
+        setattr(note, field, value)
+    if tag_ids is not None and _replace_tags(db, note, tag_ids):
+        # The tags are in another table, so the note doesn't notice on its own.
+        note.updated_at = func.now()
+    db.commit()
+    return get_note(db, user_id, note_id)
+
+
+def delete_note(db: Session, user_id: UUID, note_id: int) -> None:
+    deleted = db.execute(delete(Note).where(Note.id == note_id, Note.user_id == user_id))
+    if deleted.rowcount == 0:
+        raise NotFoundError("note")
+    db.commit()

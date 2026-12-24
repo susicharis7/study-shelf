@@ -39,7 +39,9 @@ class Note(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
-    tags: Mapped[list[Tag]] = relationship(secondary="note_tags")
+    tags: Mapped[list[Tag]] = relationship(
+        secondary="note_tags", order_by=lambda: func.lower(Tag.name)
+    )
 
 
 class NoteTag(Base):

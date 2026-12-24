@@ -16,6 +16,14 @@ class NameTakenError(Exception):
         super().__init__(f"You already have a {item} with this name")
 
 
+class UnusableError(Exception):
+    """A field points to a course or tag that does not exist or belongs to someone else."""
+
+    def __init__(self, field: str, item: str) -> None:
+        super().__init__(f"{item.capitalize()} not found")
+        self.field = field
+
+
 def commit_name(db: Session, item: str, unique_rule: str) -> None:
     """Save a new or changed name. The database decides if it is free, so requests can't race."""
     try:
