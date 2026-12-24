@@ -123,6 +123,7 @@ Phase 3 starts using this table.
 - A note's course must belong to the same user as the note.
 - A note and its tag must belong to the same user.
 - The foreign keys include `user_id`, so the database refuses anything else, even if the code has a bug.
+- Code always sets a note's `user_id` and `course_id` itself. The `Note` model has no `course` shortcut, because SQLAlchemy would copy the course's owner into the note and hide the mistake.
 - PostgreSQL needs a unique rule on the columns a foreign key points to, so `courses`, `tags` and `notes` each have one on `id` and `user_id` together.
 
 ### Deleting
@@ -163,7 +164,7 @@ Primary keys and unique rules already have an index. PostgreSQL does not add one
 - Each user has 2 courses, 3 tags and 4 notes. Both have a course called "Databases" and a tag called "Exam".
 - Each user has notes with every status, with and without a review date.
 - Review dates are counted from the day `make seed` runs, so some notes are always due in the next few days.
-- `make seed` runs `make migrate` first, so the tables always exist.
+- `make seed` first checks that the database is local, then runs `make migrate`, then loads the data.
 - No password is in git. `make seed` creates a random one for both users and shows it in the terminal. To choose it, set `SEED_PASSWORD` in `backend/.env`. A chosen password is not shown.
 - Running it again deletes the accounts with these two emails, with all their data, and creates them again. Other users are not touched.
 - It runs only when the database host is `localhost` or `127.0.0.1`.

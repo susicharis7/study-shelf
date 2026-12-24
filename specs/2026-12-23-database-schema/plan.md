@@ -19,6 +19,7 @@ Each group ends in one commit, with its tests. Work pauses after each group for 
 - Add the `courses`, `tags`, `notes` and `note_tags` models and the second migration.
 - Test names, status, required fields, the privacy rules and every delete rule.
 - Test that the migrations can be undone and applied again, and that they match the models.
+- Test which columns are optional, and that the two extra indexes exist.
 
 **Look in DBeaver:** all six tables, and the ER diagram of the `public` schema.
 
