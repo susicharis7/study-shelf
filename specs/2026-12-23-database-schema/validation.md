@@ -6,7 +6,7 @@ The branch can be merged when every check passes.
 
 - [x] `make lint` reports no problems
 - [x] `make test` passes, including the Phase 1 tests, with backend coverage of at least 50%
-- [ ] Both CI jobs are green on the pull request
+- [x] Both CI jobs are green on the pull request
 
 ## Migrations
 
