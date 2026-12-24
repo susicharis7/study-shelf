@@ -1,14 +1,22 @@
+import Message from '../../components/message/Message'
 import PageHeader from '../../components/page-header/PageHeader'
+import ShelfStatus from '../../components/shelf-status/ShelfStatus'
+import { useShelf } from '../../stores/shelf'
 
 export default function NotesPage() {
+  const status = useShelf((shelf) => shelf.status)
+  const empty = useShelf((shelf) => shelf.courses.length === 0)
+
   return (
     <>
       <PageHeader title="All notes" />
-      <div className="mx-auto max-w-90 pt-20 text-center">
-        <p className="text-lg font-semibold">Your shelf is empty</p>
-        <p className="mb-6 text-muted">Your notes will appear here.</p>
-        <div className="h-2.5 rounded-b-[3px] bg-wood" />
-      </div>
+      {status !== 'ready' ? (
+        <ShelfStatus />
+      ) : empty ? (
+        <Message title="Your shelf is empty" text="Your courses and notes will appear here." />
+      ) : (
+        <Message title="Notes are coming soon" text="The notes of all courses will appear here." />
+      )}
     </>
   )
 }

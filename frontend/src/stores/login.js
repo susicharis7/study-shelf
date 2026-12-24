@@ -3,10 +3,14 @@ import * as api from '../services/api'
 
 const LOGGED_OUT = { status: 'loggedOut', user: null }
 
-/** Who is logged in. `status` is checking, unreachable, loggedOut or loggedIn. */
+/**
+ * Who is logged in. `status` is checking, unreachable, loggedOut or loggedIn.
+ * `forgetPage` is true after **Log out**: the next login must not open the page that was open.
+ */
 export const useLogin = create((set, get) => ({
   status: 'checking',
   user: null,
+  forgetPage: false,
 
   async check() {
     set({ status: 'checking' })
@@ -25,17 +29,17 @@ export const useLogin = create((set, get) => ({
   },
 
   async logIn(email, password) {
-    set({ status: 'loggedIn', user: await api.logIn(email, password) })
+    set({ status: 'loggedIn', user: await api.logIn(email, password), forgetPage: false })
   },
 
   async register(email, password) {
-    set({ status: 'loggedIn', user: await api.register(email, password) })
+    set({ status: 'loggedIn', user: await api.register(email, password), forgetPage: false })
   },
 
   /** Throws when the API doesn't confirm it. */
   async logOut() {
     await api.logOut()
-    set(LOGGED_OUT)
+    set({ ...LOGGED_OUT, forgetPage: true })
   },
 }))
 

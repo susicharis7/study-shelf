@@ -4,7 +4,9 @@ import { getMe } from '../services/api'
 import { useLogin } from '../stores/login'
 import {
   answers,
+  COURSES,
   loginPage,
+  logOut,
   NOT_LOGGED_IN,
   notesPage,
   openApp,
@@ -146,4 +148,54 @@ test('an expired login returns to the login page', async () => {
   await act(() => getMe().catch(() => {}))
 
   expect(await loginPage()).toBeInTheDocument()
+})
+
+test('an expired login returns to the open page, but logging out forgets it', async () => {
+  const course = () => screen.findByRole('heading', { name: 'Databases' })
+  answers({
+    'GET /auth/me': [200, USER],
+    'GET /courses': [200, COURSES],
+    'POST /auth/login': [200, USER],
+    'POST /auth/logout': [204, null],
+  })
+  openApp('/courses/5')
+  await course()
+
+  answers({ 'GET /auth/me': NOT_LOGGED_IN })
+  await act(() => getMe().catch(() => {}))
+  await loginPage()
+  submitForm('Log in')
+  expect(await course()).toBeInTheDocument()
+
+  logOut()
+  await loginPage()
+  submitForm('Log in')
+  expect(await notesPage()).toBeInTheDocument()
+  expect(window.location.pathname).toBe('/')
+})
+
+test('the next user never sees the courses of the one before, even in a late answer', async () => {
+  let answerLate
+  answers({
+    'GET /auth/me': [200, USER],
+    'GET /courses': [200, COURSES],
+    'POST /auth/login': [200, { id: 'another-id', email: 'second@example.com' }],
+    'POST /auth/logout': [204, null],
+  })
+  openApp('/')
+  await screen.findByRole('link', { name: /Databases/ })
+  answers({ 'GET /courses': new Promise((resolve) => (answerLate = resolve)) })
+  fireEvent.focus(window)
+  logOut()
+  await loginPage()
+
+  // The second user's own courses are still loading when the old answer arrives.
+  answers({ 'GET /courses': new Promise(() => {}) })
+  submitForm('Log in')
+  await notesPage()
+  expect(screen.queryByText('Databases')).not.toBeInTheDocument()
+  await act(async () => answerLate([200, COURSES]))
+
+  expect(screen.queryByText('Databases')).not.toBeInTheDocument()
+  expect(screen.getByText('Loading your shelf…')).toBeInTheDocument()
 })

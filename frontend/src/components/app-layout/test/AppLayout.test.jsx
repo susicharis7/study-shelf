@@ -29,7 +29,7 @@ test.each([
   ['its button', () => fireEvent.click(screen.getByLabelText('Close menu'))],
   ['a click outside it', () => fireEvent.click(screen.getByTestId('outside-menu'))],
   ['Esc', () => fireEvent.keyDown(document.activeElement, { key: 'Escape' })],
-  ['a click on a link', () => fireEvent.click(screen.getByRole('link', { name: 'All notes' }))],
+  ['a click on a link', () => fireEvent.click(screen.getByRole('link', { name: /All notes/ }))],
   ['a screen that becomes wide', () => act(() => screenBecomesWide())],
 ])('%s closes the menu and returns to the page', (_, close) => {
   close()

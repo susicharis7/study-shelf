@@ -58,3 +58,11 @@ export function register(email, password) {
 export function logOut() {
   return request('/auth/logout', { method: 'POST' })
 }
+
+export function getCourses() {
+  return request('/courses')
+}
+
+export function getTags() {
+  return request('/tags')
+}

@@ -12,7 +12,7 @@ export default function Field({ label, hint, error, ...props }) {
       </label>
       <input
         id={id}
-        className="min-h-11.5 w-full rounded-lg border border-border bg-white px-3 aria-invalid:border-red"
+        className="min-h-11 w-full rounded-lg border border-border bg-white px-3 aria-invalid:border-red"
         aria-invalid={Boolean(error)}
         aria-describedby={note && `${id}-note`}
         {...props}

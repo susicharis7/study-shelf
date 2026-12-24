@@ -2,28 +2,42 @@ import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import AppLayout from './components/app-layout/AppLayout'
 import ConnectionPage from './pages/connection/ConnectionPage'
+import CoursePage from './pages/course/CoursePage'
 import LoginPage from './pages/login/LoginPage'
 import NotesPage from './pages/notes/NotesPage'
 import RegisterPage from './pages/register/RegisterPage'
 import { useLogin } from './stores/login'
+import { useShelf } from './stores/shelf'
 
 /** Sends visitors to the login page and remembers where they wanted to go. */
 function LoggedInOnly() {
   const user = useLogin((login) => login.user)
+  const forgetPage = useLogin((login) => login.forgetPage)
   const refresh = useLogin((login) => login.refresh)
+  const loadShelf = useShelf((shelf) => shelf.load)
   const location = useLocation()
+  const userId = user?.id
 
-  // Coming back to this tab or window: another one may have changed the login.
   useEffect(() => {
-    window.addEventListener('focus', refresh)
-    document.addEventListener('visibilitychange', refresh)
-    return () => {
-      window.removeEventListener('focus', refresh)
-      document.removeEventListener('visibilitychange', refresh)
-    }
-  }, [refresh])
+    if (userId) loadShelf()
+  }, [userId, loadShelf])
 
-  return user ? <Outlet /> : <Navigate to="/login" state={{ from: location }} replace />
+  // Coming back to this tab or window: another one may have changed the login or the shelf.
+  useEffect(() => {
+    const comeBack = () => {
+      refresh()
+      loadShelf()
+    }
+    window.addEventListener('focus', comeBack)
+    document.addEventListener('visibilitychange', comeBack)
+    return () => {
+      window.removeEventListener('focus', comeBack)
+      document.removeEventListener('visibilitychange', comeBack)
+    }
+  }, [refresh, loadShelf])
+
+  if (user) return <Outlet />
+  return <Navigate to="/login" state={forgetPage ? null : { from: location }} replace />
 }
 
 /** Sends logged-in users to the page they wanted. This also runs right after logging in. */
@@ -56,6 +70,7 @@ export default function App() {
         <Route element={<LoggedInOnly />}>
           <Route element={<AppLayout />}>
             <Route path="/" element={<NotesPage />} />
+            <Route path="/courses/:id" element={<CoursePage />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
