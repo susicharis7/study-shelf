@@ -39,6 +39,7 @@ study-shelf/
 - All endpoints live under `/api`. Request and response bodies are JSON.
 - Pydantic validates all input. Status codes are meaningful: `201` created, `204` deleted, `401` not logged in, `404` not found, `409` conflict, `422` invalid input.
 - Routers stay thin. Logic lives in `services/`, so the API, MCP server and Ask share the same rules.
+- Endpoints get their database session from `get_db`, which lets at most 15 requests in at a time. The others wait their turn.
 - `GET /api/health` reports whether the API can reach the database.
 - CORS allows only the frontend addresses set in the configuration.
 

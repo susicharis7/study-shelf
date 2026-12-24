@@ -44,6 +44,7 @@ The user in an answer is only `id` and `email`.
 - The token's `jti` is saved in `revoked_tokens` and the cookie is removed.
 - Only this login ends. The same user stays logged in on other devices.
 - Logging out always answers `204`, even when the login has already expired.
+- The cookie is removed only when the request contains it. Browsers leave it out of a form sent by another website, so another website can't log the user out.
 - Each logout also deletes the rows in `revoked_tokens` that have expired.
 
 ### Protected endpoints
@@ -54,6 +55,7 @@ The user in an answer is only `id` and `email`.
 - A `422` answer never repeats what the user typed. FastAPI does this by default, which would send the password back.
 - Passwords, password hashes and tokens are never written to a log. Database errors leave out the values that were sent.
 - A body that is not readable text gets FastAPI's own `400` answer. Browsers don't send one.
+- At most 15 requests use the database at the same time. The others wait their turn, so many requests at once can't freeze the API.
 - CORS allows the cookie, and only from the addresses in the settings.
 
 ### Settings
@@ -130,6 +132,8 @@ The preview also shows the agreed notes page. Its details go into the Phase 5 sp
 - Logging out in one place keeps the user's other login working
 - A missing, changed, expired and revoked token, a token signed with another secret, and a token of a deleted user
 - Two users each get only their own account from `/api/auth/me`
+- Another website can't log a user out
+- 100 requests at once all get an answer
 - The cookie settings, and that no answer contains a password, a hash or a token
 
 **Pages**
