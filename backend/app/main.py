@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.routers import auth, courses, health
+from app.routers import auth, courses, health, tags
 from app.services.errors import NameTakenError, NotFoundError
 
 app = FastAPI(title="Study Shelf API")
@@ -39,3 +39,4 @@ def name_taken(request: Request, error: NameTakenError) -> JSONResponse:
 app.include_router(health.router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
 app.include_router(courses.router, prefix="/api")
+app.include_router(tags.router, prefix="/api")
