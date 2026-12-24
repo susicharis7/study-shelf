@@ -108,7 +108,10 @@ The colors start from Google's red, blue, green and yellow on a warm cream backg
 | Ink | `#3C3633` | Text |
 | Muted | `#6B5D54` | Less important text |
 | Wood | `#8A5A34` | The shelf |
+| White | `#FFFFFF` | Fields, cards and text on buttons |
+| Border | `#A08C78` | The outline of a field |
 | Red | `#C5221F` | Main buttons, links and errors |
+| Dark red | `#A81B18` | A main button under the mouse |
 | Blue | `#1967D2` | Courses, and the outline of the selected element |
 | Green | `#137333` | Courses |
 | `#EA4335`, `#4285F4`, `#34A853`, `#FBBC05` | | The drawn books |
