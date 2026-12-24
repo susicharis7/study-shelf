@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Response, status
+from fastapi import APIRouter, HTTPException, Request, Response, status
 
 from app.config import settings
 from app.dependencies import COOKIE_NAME, CurrentUser, Database
@@ -48,6 +48,14 @@ def log_in(body: LoginRequest, response: Response, db: Database) -> User:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password")
     set_login_cookie(response, user)
     return user
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def log_out(request: Request, response: Response, db: Database) -> None:
+    auth.log_out(db, request.cookies.get(COOKIE_NAME, ""))
+    response.delete_cookie(
+        COOKIE_NAME, path="/api", secure=settings.cookie_secure, httponly=True, samesite="lax"
+    )
 
 
 @router.get("/me", response_model=UserResponse, responses={401: {"description": "Not logged in"}})

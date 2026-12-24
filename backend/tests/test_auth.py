@@ -9,8 +9,8 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.dependencies import COOKIE_NAME
-from app.models import User
-from app.services.tokens import create_token
+from app.models import RevokedToken, User
+from app.services.tokens import create_token, read_token
 
 EMAIL = "amina@example.com"
 PASSWORD = "correct horse battery"
@@ -26,6 +26,16 @@ def log_in(client: TestClient, email: str = EMAIL, password: str = PASSWORD):
 
 def me(client: TestClient):
     return client.get("/api/auth/me")
+
+
+def log_out(client: TestClient):
+    return client.post("/api/auth/logout")
+
+
+def send_token(client: TestClient, method: str, path: str, token: str):
+    """Send a token by hand, as someone who copied it could."""
+    client.cookies.clear()
+    return client.request(method, path, headers={"cookie": f"{COOKIE_NAME}={token}"})
 
 
 # Register
@@ -211,3 +221,80 @@ def test_the_token_of_a_deleted_user_is_refused(client: TestClient, db: Session)
     db.commit()
 
     assert me(client).status_code == 401
+
+
+# Log out
+
+
+def test_the_same_token_is_refused_right_after_logout(client: TestClient) -> None:
+    register(client)
+    token = client.cookies[COOKIE_NAME]
+    assert send_token(client, "GET", "/api/auth/me", token).status_code == 200
+
+    response = send_token(client, "POST", "/api/auth/logout", token)
+
+    assert response.status_code == 204
+    assert response.content == b""
+    assert send_token(client, "GET", "/api/auth/me", token).status_code == 401
+
+
+def test_logging_out_removes_the_cookie(client: TestClient) -> None:
+    register(client)
+
+    response = log_out(client)
+
+    assert "Max-Age=0" in response.headers["set-cookie"]
+    assert COOKIE_NAME not in client.cookies
+    assert me(client).status_code == 401
+
+
+def test_logging_out_saves_the_token_id_until_it_expires(client: TestClient, db: Session) -> None:
+    register(client)
+    token = read_token(client.cookies[COOKIE_NAME])
+
+    log_out(client)
+
+    row = db.scalars(select(RevokedToken)).one()
+    assert (row.jti, row.expires_at) == (token.jti, token.expires_at)
+
+
+def test_logging_out_ends_only_this_login(new_client: Callable[[], TestClient]) -> None:
+    laptop, phone, emir = new_client(), new_client(), new_client()
+    register(laptop)
+    log_in(phone)
+    register(emir, email="emir@example.com")
+
+    log_out(laptop)
+
+    assert me(laptop).status_code == 401
+    assert me(phone).status_code == 200
+    assert me(emir).status_code == 200
+    assert log_in(laptop).status_code == 200
+    assert me(laptop).status_code == 200
+
+
+def test_logging_out_without_a_working_login_is_fine(client: TestClient, db: Session) -> None:
+    register(client)
+    token = client.cookies[COOKIE_NAME]
+    expired = create_token(db.scalar(select(User.id)), datetime.now(UTC) - timedelta(hours=9))
+    client.cookies.clear()
+
+    assert log_out(client).status_code == 204
+    assert send_token(client, "POST", "/api/auth/logout", expired).status_code == 204
+    assert db.scalars(select(RevokedToken)).all() == []
+
+    for _ in range(2):
+        assert send_token(client, "POST", "/api/auth/logout", token).status_code == 204
+    assert len(db.scalars(select(RevokedToken)).all()) == 1
+
+
+def test_each_logout_deletes_only_expired_rows(client: TestClient, db: Session) -> None:
+    now = datetime.now(UTC)
+    old, current = uuid4(), uuid4()
+    db.add(RevokedToken(jti=old, expires_at=now - timedelta(minutes=1)))
+    db.add(RevokedToken(jti=current, expires_at=now + timedelta(hours=1)))
+    db.commit()
+
+    log_out(client)
+
+    assert db.scalars(select(RevokedToken.jti)).all() == [current]

@@ -1,8 +1,9 @@
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import User
+from app.models import RevokedToken, User
 from app.services.passwords import hash_password, password_is_correct
 from app.services.tokens import read_token
 
@@ -34,6 +35,18 @@ def find_by_login(db: Session, email: str, password: str) -> User | None:
 
 def find_by_token(db: Session, raw_token: str) -> User | None:
     token = read_token(raw_token)
-    if token is None:
+    if token is None or db.get(RevokedToken, token.jti) is not None:
         return None
     return db.get(User, token.user_id)
+
+
+def log_out(db: Session, raw_token: str) -> None:
+    """Make a token stop working at once. Other logins of the same user keep working."""
+    # Expired tokens are refused anyway, so their rows are no longer needed.
+    db.execute(delete(RevokedToken).where(RevokedToken.expires_at < func.now()))
+    token = read_token(raw_token)
+    if token is not None:
+        row = insert(RevokedToken).values(jti=token.jti, expires_at=token.expires_at)
+        # Logging out twice with the same token is not an error.
+        db.execute(row.on_conflict_do_nothing())
+    db.commit()
