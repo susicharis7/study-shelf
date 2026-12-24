@@ -12,7 +12,7 @@ This stack is fixed. To change it, record the decision in [Decisions](#decisions
 | Login | Email and password, 8-hour JWT in an httpOnly cookie, with server-side logout |
 | Frontend | React with Vite, in JavaScript |
 | Frontend state and pages | Zustand, React Router |
-| Styles and icons | Tailwind CSS, Lucide icons |
+| Styles and icons | Tailwind CSS, Lucide icons, React DayPicker for the calendar |
 | Tests | pytest for the backend, Vitest for the frontend |
 | Code style | Ruff for the backend, ESLint for the frontend |
 | CI/CD | GitHub Actions |
@@ -80,7 +80,7 @@ Alembic migrations make every schema change. The app never creates tables on its
 ## Frontend rules
 
 - `src/services/api.js` is the only file that calls the API.
-- Zustand holds the login state.
+- Zustand holds the login state, the courses and tags, and unsaved text.
 - Every request shows a loading state and a readable error. Empty lists say what to do next.
 - Styles are Tailwind classes in the JSX. `src/index.css` is the only CSS file: it loads Tailwind and names the colors.
 - Only the colors in `src/index.css` exist. Tailwind's own colors are turned off. The design is in the [Phase 3 spec](2026-12-24-authentication/requirements.md#design).
@@ -168,3 +168,4 @@ frontend/src/
 | 2026-12-24 | One 8-hour token in an httpOnly cookie | JavaScript can't read it, and it needs no refresh token |
 | 2026-12-24 | Google's colors on cream, and Lucide icons | Set in the Phase 3 spec |
 | 2026-12-24 | Tailwind CSS instead of plain CSS files | The styles are next to the elements they belong to |
+| 2026-12-25 | React DayPicker for the review date | Set in the Phase 5 spec |

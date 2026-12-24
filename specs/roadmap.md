@@ -82,10 +82,16 @@ Phases 1 to 5 need no new course material. Phases 6 to 9 start when their course
 
 ## Phase 5: Core frontend
 
-- Pages to create, view, edit and delete courses, notes and tags
+**Pull request 1: courses and tags**
+- Courses in the sidebar, with a page for each one
+- Create, rename and delete courses and tags
+
+**Pull request 2: notes and filters**
+- Create, view, edit and delete notes
 - Tags, status and review due date on the note form
 - Filters for course, tag and status
-- Loading, empty and error states, on phone and computer screens
+
+Both have loading, empty and error states, on phone and computer screens.
 
 **Done when** a student can do everything from Phase 4 in the browser.
 

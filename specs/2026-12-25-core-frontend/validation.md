@@ -1,0 +1,68 @@
+# Phase 5: Core frontend – Validation
+
+A pull request can be merged when every check in its section passes.
+
+Run `make setup` and `make seed`, then `make api` and `make web`. Open <http://localhost:5173> and log in with one of the example emails and the password that `make seed` showed.
+
+## Pull request 1: courses and tags
+
+### Automated checks
+
+- [ ] `make lint` reports no problems
+- [ ] `make test` passes, including the tests from earlier phases
+- [ ] Both CI jobs are green on the pull request
+
+### In the browser
+
+- [ ] The sidebar shows the example courses, each with its number of notes
+- [ ] A new course opens after it is created. The same name in capital letters shows a clear message and keeps the name
+- [ ] Renaming a course changes it on the page and in the sidebar
+- [ ] Deleting a course says how many notes go with it. **Cancel** changes nothing
+- [ ] A tag can be created, renamed and deleted on the tags page
+- [ ] A course deleted in one tab is gone from the other when you go back to it
+- [ ] The address of the first user's course shows "not found" to the second user
+- [ ] After **Log out** on a course page, the next login starts at **All notes**
+- [ ] With the API stopped, the pages show an error, and **Try again** works after it starts
+
+### Design
+
+- [ ] The sidebar, tags page and windows match the images in [requirements.md](requirements.md)
+- [ ] At 390 pixels wide, nothing is cut off and the page does not scroll sideways
+- [ ] Everything works with only the keyboard, and `Esc` closes a window
+
+### Safety
+
+- [ ] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
+- [ ] The pull request contains no keys, passwords or connection strings
+
+## Pull request 2: notes and filters
+
+### Automated checks
+
+- [ ] `make lint` reports no problems
+- [ ] `make test` passes, including the tests from earlier phases
+- [ ] Both CI jobs are green on the pull request
+
+### In the browser
+
+- [ ] A note with two tags, one of them new, a status and a review date can be created. It is then first in the list
+- [ ] Editing changes only what was edited, and deleting asks first
+- [ ] **Expand** appears only when something does not fit, and shows the whole note
+- [ ] A course, two tags and a status together show only the notes that match all of them, also after a reload
+- [ ] With more than 24 notes, **Load more** adds the rest, and no note appears twice
+- [ ] A review date can be chosen in the calendar, with the mouse and with the keyboard, and removed with **Clear**
+- [ ] A title that is missing shows a message at the field, and the text stays
+- [ ] Leaving a half-written note and coming back shows the text again. **Cancel** removes it
+- [ ] The second user sees none of the first user's notes, and the address of one shows "not found"
+
+### Design
+
+- [ ] The notes, the form and the calendar match the images in [requirements.md](requirements.md)
+- [ ] All fields and buttons of the form have the same height, also on a phone
+- [ ] At 390 pixels wide, nothing is cut off and the page does not scroll sideways
+- [ ] Everything works with only the keyboard
+
+### Safety
+
+- [ ] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
+- [ ] The pull request contains no keys, passwords or connection strings
