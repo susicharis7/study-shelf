@@ -34,7 +34,7 @@ Phases 1 to 5 need no new course material. Phases 6 to 9 start when their course
 
 ---
 
-## Phase 1: Constitution and skeleton
+## Phase 1: Constitution and skeleton ✅
 
 **Pull request 1: constitution**
 - Mission, tech stack, roadmap and `CLAUDE.md`
@@ -70,6 +70,7 @@ Phases 1 to 5 need no new course material. Phases 6 to 9 start when their course
 
 - Create, read, update and delete endpoints for courses, tags and notes
 - Tags, status and review due date on notes
+- Changing a note's tags also updates its `updated_at`
 - Notes filtered by course, tag and status
 - Input validation, and tests that a second user gets `404`
 

@@ -1,12 +1,18 @@
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine
+from sqlalchemy import Connection, Engine, text
+from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import SessionLocal, make_engine
 from app.main import app
+
+ALEMBIC_INI = Path(__file__).resolve().parent.parent / "alembic.ini"
 
 
 def require_test_database(name: str) -> str:
@@ -16,18 +22,40 @@ def require_test_database(name: str) -> str:
     return name
 
 
+def alembic_config(connection: Connection) -> Config:
+    config = Config(ALEMBIC_INI)
+    config.attributes["connection"] = connection
+    return config
+
+
 @pytest.fixture(scope="session")
 def engine() -> Iterator[Engine]:
+    """Empty the test database, then build it with the migrations."""
     name = require_test_database(settings.test_db_name)
     engine = make_engine(settings.database_url.set(database=name))
+    with engine.begin() as connection:
+        connection.execute(text("DROP SCHEMA public CASCADE"))
+        connection.execute(text("CREATE SCHEMA public"))
+        command.upgrade(alembic_config(connection), "head")
     yield engine
     engine.dispose()
 
 
 @pytest.fixture(autouse=True)
-def use_test_database(engine: Engine) -> None:
-    """Point the app at the test database before every test."""
-    SessionLocal.configure(bind=engine)
+def connection(engine: Engine) -> Iterator[Connection]:
+    """Point the app at the test database, and undo everything each test writes."""
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        # Savepoints let the app commit as usual inside the outer transaction.
+        SessionLocal.configure(bind=connection, join_transaction_mode="create_savepoint")
+        yield connection
+        transaction.rollback()
+
+
+@pytest.fixture
+def db() -> Iterator[Session]:
+    with SessionLocal() as session:
+        yield session
 
 
 @pytest.fixture

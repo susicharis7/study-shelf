@@ -4,7 +4,7 @@ A personal study library for students. Keep notes for each course, organize them
 
 This is the course project for IT 502 AI-Driven Software Engineering at International Burch University. It is built phase by phase from written specs.
 
-**Status:** Phase 1, the app skeleton. It has a health check and a status page, and no accounts or notes yet. See the [roadmap](specs/roadmap.md).
+**Status:** Phase 2, the database. The tables and example data are ready, but the web app is still only a status page. See the [roadmap](specs/roadmap.md).
 
 **Built with:** FastAPI, React with Vite, and PostgreSQL.
 
@@ -40,7 +40,15 @@ make setup
 make db
 ```
 
-**4. Start the API and the web app**, each in its own terminal.
+**4. Create the tables and load the example data.**
+
+```bash
+make seed
+```
+
+This adds two example users with courses, notes and tags, and shows their password in the terminal. Running it again replaces only those two users. To choose the password yourself, set `SEED_PASSWORD` in `backend/.env`. To create the tables without example data, run `make migrate` instead.
+
+**5. Start the API and the web app**, each in its own terminal.
 
 ```bash
 make api
@@ -50,13 +58,15 @@ make api
 make web
 ```
 
-**5. Open the app** at <http://localhost:5173>. It should say "The API and database are connected."
+**6. Open the app** at <http://localhost:5173>. It should say "The API and database are connected."
 
 | Address | What it is |
 |---|---|
 | <http://localhost:5173> | The web app |
 | <http://localhost:8000/api/health> | The health check |
 | <http://localhost:8000/docs> | The API documentation |
+
+After getting new code, run `make setup` and `make migrate` to update the packages and tables.
 
 Press `Ctrl+C` to stop the API or the web app. Run `make db-stop` to stop the database.
 
@@ -88,7 +98,7 @@ In DBeaver, create a PostgreSQL connection with these settings:
 | Username | `study_shelf` |
 | Password | Leave empty |
 
-The local database accepts connections only from your own computer.
+The tables are under **Schemas → public**. The local database accepts connections only from your own computer.
 
 ## What each command runs
 
@@ -96,6 +106,8 @@ The local database accepts connections only from your own computer.
 |---|---|
 | `make setup` | `uv sync` in `backend/`, `npm ci` in `frontend/`, and copies missing `.env` files |
 | `make db`, `make db-stop` | `scripts/db.sh start`, `scripts/db.sh stop` |
+| `make migrate` | Starts the database, then `uv run alembic upgrade head` in `backend/` |
+| `make seed` | Checks that the database is local, then `make migrate`, then `uv run python -m app.seed` in `backend/` |
 | `make api` | `uv run uvicorn app.main:app --reload --port 8000` in `backend/` |
 | `make web` | `npm run dev` in `frontend/` |
 | `make test` | `uv run pytest` in `backend/`, `npm test` in `frontend/` |
@@ -105,7 +117,7 @@ The local database accepts connections only from your own computer.
 
 | Folder | What is in it |
 |---|---|
-| [backend](backend) | The API and its tests |
+| [backend](backend) | The API, database migrations and tests |
 | [frontend](frontend) | The web app and its tests |
 | [scripts](scripts) | The local database script |
 | [specs](specs) | The mission, tech stack, roadmap and one spec for each phase |

@@ -1,4 +1,4 @@
-.PHONY: setup db db-stop api web test test-api test-web lint lint-api lint-web
+.PHONY: setup db db-stop migrate seed api web test test-api test-web lint lint-api lint-web
 
 setup: ## Install packages and create missing .env files
 	cd backend && uv sync
@@ -11,6 +11,14 @@ db: ## Start the local database
 
 db-stop: ## Stop the local database
 	@scripts/db.sh stop
+
+migrate: db ## Bring the database tables up to date
+	cd backend && uv run alembic upgrade head
+
+seed: db ## Load the example data, only into a local database
+	cd backend && uv run python -m app.seed --check
+	@$(MAKE) migrate
+	cd backend && uv run python -m app.seed
 
 api: ## Run the API on port 8000
 	cd backend && uv run uvicorn app.main:app --reload --port 8000
