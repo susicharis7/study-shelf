@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
-import ConnectionPage from './pages/ConnectionPage'
-import LoginPage from './pages/LoginPage'
-import NotesPage from './pages/NotesPage'
-import RegisterPage from './pages/RegisterPage'
+import ConnectionPage from './pages/connection/ConnectionPage'
+import LoginPage from './pages/login/LoginPage'
+import NotesPage from './pages/notes/NotesPage'
+import RegisterPage from './pages/register/RegisterPage'
 import { useLogin } from './stores/login'
 
 /** Sends visitors to the login page and remembers where they wanted to go. */

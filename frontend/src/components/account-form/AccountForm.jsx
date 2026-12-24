@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { UNREACHABLE } from '../services/api'
-import Button from './Button'
-import Field from './Field'
-import './AccountForm.css'
+import { UNREACHABLE } from '../../services/api'
+import Button from '../button/Button'
+import Field from '../field/Field'
 
 /**
  * The email and password form of the login and register pages.
@@ -33,7 +32,7 @@ export default function AccountForm({ onSubmit, explain, button, busyButton, pas
   }
 
   return (
-    <form ref={form} className="account-form" onSubmit={submit} noValidate>
+    <form ref={form} className="mt-6.5 mb-5 grid gap-4.5" onSubmit={submit} noValidate>
       <Field label="Email" name="email" type="email" autoComplete="email" error={errors.email} />
       <Field
         label="Password"
@@ -43,7 +42,7 @@ export default function AccountForm({ onSubmit, explain, button, busyButton, pas
         {...password}
       />
       {errors.form && (
-        <p role="alert" className="form-error">
+        <p role="alert" className="font-semibold text-red">
           {errors.form}
         </p>
       )}

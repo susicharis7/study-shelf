@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import Field from './Field'
+import Field from '../Field'
 
 test('connects the label and the hint to the input', () => {
   render(<Field label="Password" hint="Use at least 12 characters." />)

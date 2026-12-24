@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router'
-import AccountForm from '../components/AccountForm'
-import NarrowPage from '../components/NarrowPage'
-import { useLogin } from '../stores/login'
+import AccountForm from '../../components/account-form/AccountForm'
+import NarrowPage from '../../components/narrow-page/NarrowPage'
+import { useLogin } from '../../stores/login'
 
 function explain({ status, fields }) {
   if (status === 409) return { email: 'This email is already registered.' }
@@ -18,9 +18,8 @@ export default function RegisterPage() {
   const { state } = useLocation()
 
   return (
-    <NarrowPage>
-      <h1>Create your account</h1>
-      <p className="muted">Start your own shelf of notes.</p>
+    <NarrowPage title="Create your account">
+      <p className="text-muted">Start your own shelf of notes.</p>
       <AccountForm
         onSubmit={register}
         explain={explain}
@@ -30,7 +29,7 @@ export default function RegisterPage() {
       />
       <p>
         Already have an account?{' '}
-        <Link to="/login" state={state}>
+        <Link to="/login" state={state} className="text-red underline">
           Log in
         </Link>
       </p>
