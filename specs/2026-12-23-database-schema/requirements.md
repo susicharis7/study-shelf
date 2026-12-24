@@ -1,0 +1,163 @@
+# Phase 2: Database schema – Requirements
+
+## Goal
+
+Migrations create every table the app needs, the database itself enforces the most important rules, and seed data makes it easy to look at.
+
+## Table design
+
+```mermaid
+erDiagram
+    users ||--o{ courses : has
+    users ||--o{ tags : has
+    courses ||--o{ notes : contains
+    notes ||--o{ note_tags : has
+    tags ||--o{ note_tags : "used in"
+    users {
+        uuid id PK
+        varchar email UK
+        varchar password_hash
+    }
+    courses {
+        int id PK
+        uuid user_id FK
+        varchar name
+    }
+    tags {
+        int id PK
+        uuid user_id FK
+        varchar name
+    }
+    notes {
+        int id PK
+        uuid user_id FK
+        int course_id FK
+        varchar title
+        text body
+        varchar status
+        date review_due_date
+    }
+    note_tags {
+        int note_id PK
+        int tag_id PK
+        uuid user_id FK
+    }
+    revoked_tokens {
+        uuid jti PK
+        timestamptz expires_at
+    }
+```
+
+- **One-to-many:** a user has many courses and tags, and a course has many notes.
+- **Many-to-many:** a note has many tags, and a tag is on many notes, through `note_tags`.
+
+Every column is required unless the table says "optional". Times are stored with their time zone.
+
+### `users`
+
+| Column | Type | Rules |
+|---|---|---|
+| `id` | uuid | Primary key, a random ID created by the database |
+| `email` | varchar(320) | Unique, stored in lowercase |
+| `password_hash` | varchar(255) | An Argon2 hash, never the password |
+| `created_at` | timestamptz | Set by the database |
+
+### `courses`
+
+| Column | Type | Rules |
+|---|---|---|
+| `id` | integer | Primary key, numbered by the database |
+| `user_id` | uuid | The owner, from `users` |
+| `name` | varchar(100) | Not blank, unique for each user, ignoring capital letters |
+| `created_at`, `updated_at` | timestamptz | Set automatically |
+
+### `tags`
+
+| Column | Type | Rules |
+|---|---|---|
+| `id` | integer | Primary key, numbered by the database |
+| `user_id` | uuid | The owner, from `users` |
+| `name` | varchar(50) | Not blank, unique for each user, ignoring capital letters |
+| `created_at` | timestamptz | Set by the database |
+
+### `notes`
+
+| Column | Type | Rules |
+|---|---|---|
+| `id` | integer | Primary key, numbered by the database |
+| `user_id` | uuid | The owner, always the same as the course's owner |
+| `course_id` | integer | From `courses` |
+| `title` | varchar(200) | Not blank |
+| `body` | text | Plain text, may be empty, at most 50,000 characters |
+| `status` | varchar(20) | `to_study` (default), `in_progress` or `done` |
+| `review_due_date` | date | Optional |
+| `created_at`, `updated_at` | timestamptz | Set automatically |
+
+### `note_tags`
+
+| Column | Type | Rules |
+|---|---|---|
+| `note_id` | integer | From `notes` |
+| `tag_id` | integer | From `tags` |
+| `user_id` | uuid | The owner of both the note and the tag |
+
+The primary key is `note_id` and `tag_id` together, so a tag can be on a note only once.
+
+### `revoked_tokens`
+
+| Column | Type | Rules |
+|---|---|---|
+| `jti` | uuid | Primary key, the ID of a logged-out token |
+| `expires_at` | timestamptz | When the row is no longer needed |
+
+Phase 3 starts using this table.
+
+## Rules the database enforces
+
+### Privacy
+- A note's course must belong to the same user as the note.
+- A note and its tag must belong to the same user.
+- The foreign keys include `user_id`, so the database refuses anything else, even if the code has a bug.
+
+### Deleting
+
+| When this is deleted | This goes too |
+|---|---|
+| A user | Their courses, notes and tags |
+| A course | Its notes |
+| A note | Its links to tags, but not the tags |
+| A tag | Its links to notes, but not the notes |
+
+## Also in scope
+
+- SQLAlchemy models for all six tables
+- Alembic migrations that can be applied and undone
+- `make migrate` to bring the development database up to date
+- `make seed` to load two example students with courses, notes and tags
+- Tests for the relationships and for every rule above
+
+### Seed data
+- Two students, so privacy can be checked by hand. Both have a course and a tag with the same name.
+- Notes with every status, with and without a review date.
+- No password is in git. `make seed` creates a random one and shows it in the terminal. To choose it, set `SEED_PASSWORD` in `backend/.env`.
+- Running it again replaces only the two example students.
+- It runs only on a local database.
+
+## Out of scope
+
+- API endpoints, input validation and services: Phases 3 and 4
+- Register, log in and log out: Phase 3
+- Deleting expired rows from `revoked_tokens`: Phase 3
+- Search indexes for Ask: Phase 8
+
+## Decisions
+
+| Decision | Why |
+|---|---|
+| Deleting a course deletes its notes | It is what "delete course" means. The app will warn first, in Phase 5 |
+| Course and tag names are unique for each user, ignoring capital letters | Lists and filters never show two identical names |
+| The API and the database both protect privacy | One missed check in later code can't mix up two students' data |
+| UUIDs for user IDs | They can't be guessed or counted. This is an extra layer: privacy comes from checking the owner |
+| Numbers for all other IDs | Easy to read and test, and short in URLs |
+| Status as text with a fixed list of values | Easier to change in a migration than a PostgreSQL enum |
+| No password in the seed data | The course rules say never to commit a password |

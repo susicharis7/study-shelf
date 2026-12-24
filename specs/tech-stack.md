@@ -64,15 +64,16 @@ Alembic migrations make every schema change. The app never creates tables on its
 |---|---|---|
 | `users` | Accounts | `id`, `email` (unique), `password_hash` |
 | `courses` | A user's courses | `id`, `user_id`, `name` |
-| `notes` | Notes in a course | `id`, `course_id`, `title`, `body`, `status`, `review_due_date` (optional) |
+| `notes` | Notes in a course | `id`, `user_id`, `course_id`, `title`, `body`, `status`, `review_due_date` (optional) |
 | `tags` | A user's tags | `id`, `user_id`, `name` |
-| `note_tags` | Which tags are on which notes | `note_id`, `tag_id` |
+| `note_tags` | Which tags are on which notes | `note_id`, `tag_id`, `user_id` |
 | `revoked_tokens` | Logged-out tokens | `jti`, `expires_at` |
 
 - **One-to-many:** a user has many courses and tags, and a course has many notes.
 - **Many-to-many:** notes and tags, through `note_tags`.
 - The first five tables are the main data model. `revoked_tokens` only supports logout.
-- Exact types, limits, indexes and delete rules are set and reviewed in the Phase 2 spec, before any migration is written.
+- Foreign keys include `user_id`, so the database refuses a note that uses another user's course or tag.
+- Exact types, limits and delete rules are in the [Phase 2 spec](2026-12-23-database-schema/requirements.md).
 
 ## Frontend rules
 
@@ -113,9 +114,6 @@ Alembic migrations make every schema change. The app never creates tables on its
 
 | Question | Decided in |
 |---|---|
-| What happens to notes when their course is deleted | Phase 2 spec |
-| Whether course and tag names are unique for each user | Phase 2 spec |
-| Whether the database, and not only the API, stops a note from using another user's tag | Phase 2 spec |
 | Token lifetime, and where the browser keeps the token | Phase 3 spec |
 | Styling approach | Phase 3 spec, with the first real pages |
 | What counts as "due soon", and whether overdue notes are included | Phase 6 spec |
@@ -143,3 +141,4 @@ Alembic migrations make every schema change. The app never creates tables on its
 | 2026-12-23 | Makefile for local commands | One short command for each task |
 | 2026-12-23 | Ruff and ESLint in CI | Catch simple mistakes before the review |
 | 2026-12-23 | Separate database settings, such as `DB_HOST` and `DB_NAME` | No connection string is ever in git |
+| 2026-12-24 | UUIDs for users, numbers for all other IDs, unique names for each user, and privacy enforced in the database | Set in the Phase 2 spec |
