@@ -1,12 +1,54 @@
 const API_URL = import.meta.env.VITE_API_URL
 const TIMEOUT_MS = 10_000
 
-/** Returns true when the database works and false when it does not. Throws when the API does not answer. */
-export async function isDatabaseConnected() {
-  const response = await fetch(`${API_URL}/health`, { signal: AbortSignal.timeout(TIMEOUT_MS) })
-  const { database } = await response.json()
+export const UNREACHABLE = "Study Shelf isn't answering. Check your connection and try again."
 
-  if (database === 'ok') return true
-  if (database === 'unavailable') return false
-  throw new Error('Unexpected answer from the API')
+let handleLoggedOut = () => {}
+
+/** Sets what happens when the API answers that the user is not logged in. */
+export function onLoggedOut(handler) {
+  handleLoggedOut = handler
+}
+
+/** An answer from the API that reports a problem. `fields` names the inputs it refused. */
+export class ApiError extends Error {
+  constructor(status, fields) {
+    super(`The API answered ${status}`)
+    this.status = status
+    this.fields = fields
+  }
+}
+
+/** Throws an ApiError for a refused request, and another error when the API does not answer. */
+async function request(path, { method = 'GET', body } = {}) {
+  const response = await fetch(`${API_URL}${path}`, {
+    method,
+    // Sends and saves the login cookie, which JavaScript can't read.
+    credentials: 'include',
+    headers: body && { 'Content-Type': 'application/json' },
+    body: body && JSON.stringify(body),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  })
+  if (response.ok) return response.json()
+
+  if (response.status === 401) handleLoggedOut()
+  const answer = await response.json().catch(() => null)
+  // Only a 422 answer has a list, with places such as ["body", "email"].
+  const problems = Array.isArray(answer?.detail) ? answer.detail : []
+  throw new ApiError(
+    response.status,
+    problems.map(({ loc }) => loc.at(-1)),
+  )
+}
+
+export function getMe() {
+  return request('/auth/me')
+}
+
+export function logIn(email, password) {
+  return request('/auth/login', { method: 'POST', body: { email, password } })
+}
+
+export function register(email, password) {
+  return request('/auth/register', { method: 'POST', body: { email, password } })
 }

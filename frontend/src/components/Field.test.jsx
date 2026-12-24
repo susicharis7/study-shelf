@@ -10,10 +10,10 @@ test('connects the label and the hint to the input', () => {
   expect(input).toBeValid()
 })
 
-test('marks the input as wrong and reads out the error', () => {
+test('marks the input as wrong and shows the error instead of the hint', () => {
   render(<Field label="Password" hint="Use at least 12 characters." error="Too short." />)
 
   const input = screen.getByLabelText('Password')
   expect(input).toBeInvalid()
-  expect(input).toHaveAccessibleDescription('Too short. Use at least 12 characters.')
+  expect(input).toHaveAccessibleDescription('Too short.')
 })

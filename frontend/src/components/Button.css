@@ -16,3 +16,7 @@
 .button:hover {
   background: var(--dark-red);
 }
+
+.button[aria-disabled='true'] {
+  cursor: progress;
+}

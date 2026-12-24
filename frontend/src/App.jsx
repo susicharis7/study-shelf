@@ -1,35 +1,51 @@
-import { useEffect, useState } from 'react'
-import { isDatabaseConnected } from './services/api'
+import { useEffect } from 'react'
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
+import ConnectionPage from './pages/ConnectionPage'
+import LoginPage from './pages/LoginPage'
+import NotesPage from './pages/NotesPage'
+import RegisterPage from './pages/RegisterPage'
+import { useLogin } from './stores/login'
 
-const MESSAGES = {
-  checking: 'Checking the connection…',
-  connected: 'The API and database are connected.',
-  databaseDown: "The API is running, but it can't reach the database.",
-  apiDown: "Can't reach the API.",
+/** Sends visitors to the login page and remembers where they wanted to go. */
+function LoggedInOnly() {
+  const user = useLogin((login) => login.user)
+  const location = useLocation()
+
+  return user ? <Outlet /> : <Navigate to="/login" state={{ from: location }} replace />
+}
+
+/** Sends logged-in users to the page they wanted. This also runs right after logging in. */
+function VisitorsOnly() {
+  const user = useLogin((login) => login.user)
+  const location = useLocation()
+
+  return user ? <Navigate to={location.state?.from ?? '/'} replace /> : <Outlet />
 }
 
 export default function App() {
-  const [status, setStatus] = useState('checking')
+  const status = useLogin((login) => login.status)
+  const check = useLogin((login) => login.check)
 
   useEffect(() => {
-    let active = true
+    check()
+  }, [check])
 
-    isDatabaseConnected()
-      .then((connected) => (connected ? 'connected' : 'databaseDown'))
-      .catch(() => 'apiDown')
-      .then((result) => {
-        if (active) setStatus(result)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [])
+  if (status === 'checking' || status === 'unreachable') {
+    return <ConnectionPage unreachable={status === 'unreachable'} onRetry={check} />
+  }
 
   return (
-    <main>
-      <h1>Study Shelf</h1>
-      <p role="status">{MESSAGES[status]}</p>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<VisitorsOnly />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
+        <Route element={<LoggedInOnly />}>
+          <Route path="/" element={<NotesPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   )
 }

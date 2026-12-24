@@ -1,0 +1,19 @@
+.narrow-page {
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+.narrow-page h1 {
+  margin: 26px 0 4px;
+}
+
+.narrow-page .button {
+  width: 100%;
+}
+
+@media (min-width: 761px) {
+  .narrow-page {
+    padding-top: 52px;
+  }
+}

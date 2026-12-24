@@ -1,0 +1,10 @@
+.account-form {
+  display: grid;
+  gap: 18px;
+  margin: 26px 0 20px;
+}
+
+.form-error {
+  color: var(--red);
+  font-weight: 600;
+}

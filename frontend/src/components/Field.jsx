@@ -1,11 +1,10 @@
 import { useId } from 'react'
 import './Field.css'
 
-/** A labelled input. Its hint and error are read out together with it. */
+/** A labelled input. Its hint, or the error in its place, is read out together with it. */
 export default function Field({ label, hint, error, ...props }) {
   const id = useId()
-  const hintId = hint && `${id}-hint`
-  const errorId = error && `${id}-error`
+  const note = error || hint
 
   return (
     <div className="field">
@@ -13,17 +12,12 @@ export default function Field({ label, hint, error, ...props }) {
       <input
         id={id}
         aria-invalid={Boolean(error)}
-        aria-describedby={[errorId, hintId].filter(Boolean).join(' ') || undefined}
+        aria-describedby={note && `${id}-note`}
         {...props}
       />
-      {error && (
-        <p id={errorId} className="field-error">
-          {error}
-        </p>
-      )}
-      {hint && (
-        <p id={hintId} className="field-hint">
-          {hint}
+      {note && (
+        <p id={`${id}-note`} className={error ? 'field-error' : 'field-hint'}>
+          {note}
         </p>
       )}
     </div>
