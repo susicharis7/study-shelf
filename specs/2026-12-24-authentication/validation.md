@@ -28,8 +28,8 @@ Run `make seed` and `make api`, then open <http://localhost:8000/docs>. The docu
 - [ ] Registering the same email again answers `409`
 - [ ] A password with 11 characters answers `422`, and the answer does not contain the password
 - [ ] Logging in with a wrong password and with an unknown email give the same `401` answer
-- [ ] Logging out answers `204`, and `me` answers `401` again
 - [ ] While logged in, open <http://localhost:8000/api/auth/me> in a tab. In its developer tools, under Application → Cookies, `study_shelf_login` is marked `HttpOnly` and `Lax`. The documentation page does not show it, because the cookie belongs only to `/api`
+- [ ] Logging out answers `204`, and `me` answers `401` again
 
 ### In DBeaver
 

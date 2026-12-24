@@ -52,7 +52,8 @@ The user in an answer is only `id` and `email`.
 
 ### Other rules
 - A `422` answer never repeats what the user typed. FastAPI does this by default, which would send the password back.
-- Passwords and tokens are never written to a log.
+- Passwords, password hashes and tokens are never written to a log. Database errors leave out the values that were sent.
+- A body that is not readable text gets FastAPI's own `400` answer. Browsers don't send one.
 - CORS allows the cookie, and only from the addresses in the settings.
 
 ### Settings
