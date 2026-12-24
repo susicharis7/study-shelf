@@ -69,3 +69,21 @@ def new_client() -> Callable[[], TestClient]:
 def client(new_client: Callable[[], TestClient]) -> Iterator[TestClient]:
     with new_client() as test_client:
         yield test_client
+
+
+def register(client: TestClient, email: str) -> TestClient:
+    body = {"email": email, "password": "correct horse battery"}
+    assert client.post("/api/auth/register", json=body).status_code == 201
+    return client
+
+
+@pytest.fixture
+def student(new_client: Callable[[], TestClient]) -> TestClient:
+    """A browser with a logged-in student."""
+    return register(new_client(), "amina@example.com")
+
+
+@pytest.fixture
+def other_student(new_client: Callable[[], TestClient]) -> TestClient:
+    """A second student, who must never reach the first one's data."""
+    return register(new_client(), "tarik@example.com")

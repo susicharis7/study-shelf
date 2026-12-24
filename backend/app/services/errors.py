@@ -1,0 +1,27 @@
+"""Problems that the services report. `app/main.py` turns them into answers."""
+
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+
+class NotFoundError(Exception):
+    """The item does not exist or belongs to someone else. Nobody can tell which."""
+
+    def __init__(self, item: str) -> None:
+        super().__init__(f"{item.capitalize()} not found")
+
+
+class NameTakenError(Exception):
+    def __init__(self, item: str) -> None:
+        super().__init__(f"You already have a {item} with this name")
+
+
+def commit_name(db: Session, item: str, unique_rule: str) -> None:
+    """Save a new or changed name. The database decides if it is free, so requests can't race."""
+    try:
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        if error.orig.diag.constraint_name == unique_rule:
+            raise NameTakenError(item) from error
+        raise
