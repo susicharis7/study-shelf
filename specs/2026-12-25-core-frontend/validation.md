@@ -8,8 +8,8 @@ Run `make setup` and `make seed`, then `make api` and `make web`. Open <http://l
 
 ### Automated checks
 
-- [ ] `make lint` reports no problems
-- [ ] `make test` passes, including the tests from earlier phases
+- [x] `make lint` reports no problems
+- [x] `make test` passes, including the tests from earlier phases
 - [ ] Both CI jobs are green on the pull request
 
 ### In the browser
@@ -32,8 +32,8 @@ Run `make setup` and `make seed`, then `make api` and `make web`. Open <http://l
 
 ### Safety
 
-- [ ] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
-- [ ] The pull request contains no keys, passwords or connection strings
+- [x] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
+- [x] The pull request contains no keys, passwords or connection strings
 
 ## Pull request 2: notes and filters
 
