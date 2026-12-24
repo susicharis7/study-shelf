@@ -1,4 +1,4 @@
-"""Creating, reading, changing and deleting notes.
+"""Listing, creating, reading, changing and deleting notes.
 
 Every change locks rows in the same order: the course, the tags, then the note. Requests at the
 same moment wait for each other, and can't block each other forever.
@@ -10,10 +10,12 @@ from uuid import UUID
 
 from sqlalchemy import Select, delete, func, select
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, defer, selectinload, with_expression
 
 from app.models import Course, Note, NoteTag, Tag
 from app.services.errors import NotFoundError, UnusableError
+
+PREVIEW_LENGTH = 500
 
 
 def _own_note(user_id: UUID, note_id: int) -> Select:
@@ -46,6 +48,49 @@ def _replace_tags(db: Session, note: Note, tag_ids: Sequence[int]) -> bool:
         insert(NoteTag).values(rows).on_conflict_do_nothing().returning(NoteTag.tag_id)
     ).all()
     return removed > 0 or len(added) > 0
+
+
+def list_notes(
+    db: Session,
+    user_id: UUID,
+    *,
+    course_id: int | None = None,
+    tag_ids: Sequence[int] = (),
+    status: str | None = None,
+    limit: int,
+    offset: int = 0,
+) -> tuple[Sequence[Note], int]:
+    """Return one part of the matching notes, last edited first, and how many match in total."""
+    matching = [Note.user_id == user_id]
+    if course_id is not None:
+        matching.append(Note.course_id == course_id)
+    if status is not None:
+        matching.append(Note.status == status)
+    if tag_ids:
+        wanted = set(tag_ids)
+        has_all_tags = (
+            select(NoteTag.note_id)
+            .where(NoteTag.user_id == user_id, NoteTag.tag_id.in_(wanted))
+            .group_by(NoteTag.note_id)
+            .having(func.count() == len(wanted))
+        )
+        matching.append(Note.id.in_(has_all_tags))
+
+    total = db.scalar(select(func.count()).select_from(Note).where(*matching))
+    notes = db.scalars(
+        select(Note)
+        .where(*matching)
+        .order_by(Note.updated_at.desc(), Note.id.desc())
+        .limit(limit)
+        .offset(offset)
+        .options(
+            defer(Note.body),
+            with_expression(Note.preview, func.left(Note.body, PREVIEW_LENGTH)),
+            with_expression(Note.has_more, func.char_length(Note.body) > PREVIEW_LENGTH),
+            selectinload(Note.tags),
+        )
+    )
+    return notes.all(), total
 
 
 def get_note(db: Session, user_id: UUID, note_id: int) -> Note:

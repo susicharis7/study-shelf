@@ -8,6 +8,8 @@ from pydantic_core import PydanticCustomError
 MAX_ID = 2**31 - 1
 
 PathId = Annotated[int, Path(ge=1, le=MAX_ID)]
+# An address contains only text, so "5" counts as a number there.
+FilterId = Annotated[int, Field(ge=1, le=MAX_ID)]
 BodyId = Annotated[int, Field(strict=True, ge=1, le=MAX_ID)]
 
 

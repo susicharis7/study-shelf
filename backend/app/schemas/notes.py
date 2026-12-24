@@ -5,9 +5,10 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field
 from pydantic_core import PydanticCustomError
 
-from app.schemas.common import BodyId, Input, OneLine, Text
+from app.schemas.common import MAX_ID, BodyId, FilterId, Input, OneLine, Text
 
 MAX_TAGS = 20
+MAX_NOTES = 100
 
 
 def only_a_date(value: object) -> object:
@@ -75,15 +76,38 @@ class NoteTagResponse(BaseModel):
     name: str
 
 
-class NoteResponse(BaseModel):
+class NoteBase(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     course_id: int
     title: str
-    body: str
     status: Status
     review_due_date: date | None
     tags: list[NoteTagResponse]
     created_at: datetime
     updated_at: datetime
+
+
+class NoteResponse(NoteBase):
+    body: str
+
+
+class NoteInListResponse(NoteBase):
+    preview: str
+    has_more: bool
+
+
+class NoteListResponse(BaseModel):
+    items: list[NoteInListResponse]
+    total: int
+
+
+class NoteFilters(Input):
+    """The part of the address after the question mark."""
+
+    course_id: FilterId | None = None
+    tag_id: Annotated[list[FilterId], Field(max_length=MAX_TAGS)] = []
+    status: Status | None = None
+    limit: Annotated[int, Field(ge=1, le=MAX_NOTES)] = 24
+    offset: Annotated[int, Field(ge=0, le=MAX_ID)] = 0

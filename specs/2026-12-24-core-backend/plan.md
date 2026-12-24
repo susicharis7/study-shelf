@@ -58,4 +58,4 @@ None. Everything needed is already in the project.
 
 ## Size
 
-About 1,500 lines, of which about 250 are this spec and more than half are tests.
+About 2,200 lines, of which about 250 are this spec and more than half are tests. It stays one pull request, because the parts only make sense together.
