@@ -8,7 +8,7 @@ A pull request can be merged when every check in its section passes.
 
 - [x] `make lint` reports no problems
 - [x] `make test` passes, including the tests from earlier phases, with backend coverage of at least 50%
-- [ ] Both CI jobs are green on the pull request
+- [x] Both CI jobs are green on the pull request
 
 ### Settings
 
