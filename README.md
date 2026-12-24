@@ -4,7 +4,7 @@ A personal study library for students. Keep notes for each course, organize them
 
 This is the course project for IT 502 AI-Driven Software Engineering at International Burch University. It is built phase by phase from written specs.
 
-**Status:** Phase 4, core backend. You can register, log in and log out in the browser. The API can create, change, filter and delete courses, tags and notes. The pages for them come in Phase 5. See the [roadmap](specs/roadmap.md).
+**Status:** Phase 5, core frontend, in progress. In the browser you can register, log in, and add, rename and delete courses and tags. The pages for notes come next. The API can already do everything with notes too. See the [roadmap](specs/roadmap.md).
 
 **Built with:** FastAPI, React with Vite, Tailwind CSS, and PostgreSQL.
 
@@ -72,9 +72,15 @@ make web
 2. Reload the page. You stay logged in for 8 hours.
 3. Choose **Log out** at the bottom of the sidebar. In a narrow window, open the menu first.
 
+### Try courses and tags
+
+1. Open a course in the sidebar. The pencil renames it, and the red bin deletes it with all its notes.
+2. Choose **+** next to **Courses** to add one.
+3. Choose **Tags** to add, rename and delete tags. Deleting a tag keeps its notes.
+
 ### Try the API
 
-The pages for courses, tags and notes come in Phase 5. Until then, use the API documentation at <http://localhost:8000/docs>. Open an endpoint, choose **Try it out**, then **Execute**. Your result is under **Server response**.
+The pages for notes are not ready yet. Until then, use the API documentation at <http://localhost:8000/docs>. Open an endpoint, choose **Try it out**, then **Execute**. Your result is under **Server response**.
 
 1. `POST /api/auth/login` with an example user. The other endpoints need this login.
 2. `GET /api/courses` and `GET /api/tags` show the example data with its IDs.
