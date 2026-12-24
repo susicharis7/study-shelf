@@ -11,6 +11,8 @@ def make_engine(url: URL) -> Engine:
         url,
         # Replaces connections that broke, for example after a database restart.
         pool_pre_ping=True,
+        # Keeps emails and password hashes out of error messages and logs.
+        hide_parameters=True,
         connect_args={"connect_timeout": 2},
     )
 

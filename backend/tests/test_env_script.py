@@ -1,3 +1,4 @@
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -16,9 +17,13 @@ def project(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def run(project: Path) -> str:
+def run(project: Path, **env: str) -> str:
     result = subprocess.run(
-        [project / "scripts/env.sh"], check=True, capture_output=True, text=True
+        [project / "scripts/env.sh"],
+        check=True,
+        capture_output=True,
+        text=True,
+        env={**os.environ, **env},
     )
     return result.stdout + result.stderr
 
@@ -37,6 +42,28 @@ def test_new_files_get_every_setting_and_a_random_secret(project: Path) -> None:
     assert len(settings["JWT_SECRET"]) == 64
     assert settings["JWT_SECRET"] not in output
     assert (project / "frontend/.env").exists()
+
+
+def test_every_computer_gets_its_own_secret(project: Path) -> None:
+    run(project)
+    first = read(project)["JWT_SECRET"]
+    (project / "backend/.env").unlink()
+
+    run(project)
+
+    assert read(project)["JWT_SECRET"] != first
+
+
+def test_no_empty_secret_is_written_when_openssl_fails(project: Path) -> None:
+    fake = project / "bin/openssl"
+    fake.parent.mkdir()
+    fake.write_text("#!/bin/sh\nexit 1\n")
+    fake.chmod(0o755)
+
+    with pytest.raises(subprocess.CalledProcessError):
+        run(project, PATH=f"{fake.parent}:{os.environ['PATH']}")
+
+    assert "JWT_SECRET" not in read(project)
 
 
 def test_running_it_again_changes_nothing(project: Path) -> None:

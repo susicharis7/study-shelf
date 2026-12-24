@@ -30,6 +30,8 @@ for folder in backend frontend; do
 done
 
 if ! has_setting backend/.env JWT_SECRET; then
-  add_line backend/.env "JWT_SECRET=$(openssl rand -hex 32)"
+  # On its own line, so the script stops here if openssl fails.
+  secret="$(openssl rand -hex 32)"
+  add_line backend/.env "JWT_SECRET=$secret"
   echo "Created a random JWT_SECRET in backend/.env"
 fi
