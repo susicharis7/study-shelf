@@ -1,15 +1,33 @@
-:root {
-  color-scheme: light dark;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+@import 'tailwindcss';
+
+/* Every color of the app. The first line turns off Tailwind's own colors. */
+@theme {
+  --color-*: initial;
+
+  --color-cream: #fff8f1;
+  --color-sand: #f8ead8;
+  --color-white: #ffffff;
+  --color-ink: #3c3633;
+  --color-muted: #6b5d54;
+  --color-wood: #8a5a34;
+  --color-border: #a08c78;
+
+  --color-red: #c5221f;
+  --color-dark-red: #a81b18;
+  --color-blue: #1967d2;
+  --color-green: #137333;
+
+  /* Only for the drawn books: too light for text. */
+  --color-book-red: #ea4335;
+  --color-book-blue: #4285f4;
+  --color-book-green: #34a853;
+  --color-book-yellow: #fbbc05;
 }
 
-body {
-  margin: 0;
-}
-
-main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 2rem 1rem;
+/* The outline of the selected element, the same everywhere */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 2px;
+  }
 }

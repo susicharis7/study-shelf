@@ -78,16 +78,18 @@ The user in an answer is only `id` and `email`.
 - Opening a protected page without a login goes to `/login`, then back to that page after logging in.
 - A logged-in user who opens `/login` or `/register` goes to `/`. An unknown address also goes to `/`.
 - Reloading the page keeps the user logged in.
-- When the login expires, the next request that gets `401` returns the user to `/login`.
+- When the login expires, the next request that gets `401` returns the user to `/login`. A late `401` from before a new login is ignored.
+- Coming back to an open tab checks the login again, because another tab can log out or change the user. The tab then shows the right user or `/login`. If the API doesn't answer, nothing changes.
 - While the app checks the login, it says so. If the API can't be reached, it shows an error with a **Try again** button.
 - Forms show errors in plain words, keep the email that was typed, and can't be sent twice.
-- If logging out fails, the user stays logged in and sees an error.
+- If the API doesn't confirm the logout, the user stays on the page and sees an error.
 - The Phase 1 status page is removed. `GET /api/health` stays.
 
 ### The empty notes page
 - The sidebar has the logo, **All notes**, and the account with a **Log out** button at the bottom.
-- The page says that the shelf is empty. It has no buttons that do nothing: courses, tags, note cards and **Add note** come in Phase 5.
+- The page says that the shelf is empty. It has no buttons that do nothing: courses, tags, note cards and **Add note** come in Phase 5. Only then can it say what to do next.
 - On a phone, the sidebar is a menu that slides in and closes with a button, a click outside it or `Esc`.
+- With very large text or on a low screen, the whole sidebar scrolls, so **Log out** can always be reached.
 
 ## Design
 
@@ -108,12 +110,15 @@ The colors start from Google's red, blue, green and yellow on a warm cream backg
 | Ink | `#3C3633` | Text |
 | Muted | `#6B5D54` | Less important text |
 | Wood | `#8A5A34` | The shelf |
+| White | `#FFFFFF` | Fields, cards and text on buttons |
+| Border | `#A08C78` | The outline of a field |
 | Red | `#C5221F` | Main buttons, links and errors |
+| Dark red | `#A81B18` | A main button under the mouse |
 | Blue | `#1967D2` | Courses, and the outline of the selected element |
 | Green | `#137333` | Courses |
 | `#EA4335`, `#4285F4`, `#34A853`, `#FBBC05` | | The drawn books |
 
-- The colors are CSS variables in one file. Pages never use a color code directly.
+- Styles are Tailwind classes in the JSX. The colors are named in `src/index.css`, the only CSS file, and pages never use a color code directly.
 - Text uses the computer's own font. Icons come from Lucide.
 - Text has a contrast of at least 4.5 to 1. Buttons, links in the sidebar and fields are at least 44 pixels high.
 - Everything works with a keyboard, and movement is off for people who ask their computer for less motion.
@@ -123,6 +128,8 @@ The preview also shows the agreed notes page. Its details go into the Phase 5 sp
 - Courses are a pile of books in the sidebar.
 - Every note card has the same height, with the course on its spine.
 - **Expand** appears only when something does not fit, and opens the whole note in a window that scrolls.
+
+The Phase 5 spec also decides whether **Log out** forgets the open page. Now the next person who logs in goes to that page.
 
 ## Tests
 
@@ -139,6 +146,7 @@ The preview also shows the agreed notes page. Its details go into the Phase 5 sp
 **Pages**
 - Register, log in and log out, and the error messages of each form
 - Going to `/login` and back, reloading, an expired login and an API that can't be reached
+- Coming back to a tab after another tab logged out or changed the user
 
 ## Out of scope
 
@@ -158,6 +166,6 @@ The preview also shows the agreed notes page. Its details go into the Phase 5 sp
 | At least 12 characters, no other rules | Length makes a password hard to guess, and a sentence is easy to remember |
 | At most 128 characters | Stops very long passwords from keeping the server busy |
 | No limit on login attempts yet | The course doesn't ask for it. Argon2 already makes every guess slow |
-| Plain CSS with variables | Enough for a small app, without another library |
+| Tailwind CSS, with only our own colors | The styles are next to the elements they belong to, and a color outside the design can't be used by mistake |
 
 Because the cookie is `SameSite=Lax`, the web app and the API must be on the **same site** when they are deployed, for example under one domain. Phase 9 has to choose the hosting with this in mind.

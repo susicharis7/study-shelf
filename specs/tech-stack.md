@@ -12,7 +12,7 @@ This stack is fixed. To change it, record the decision in [Decisions](#decisions
 | Login | Email and password, 8-hour JWT in an httpOnly cookie, with server-side logout |
 | Frontend | React with Vite, in JavaScript |
 | Frontend state and pages | Zustand, React Router |
-| Styles and icons | Plain CSS with variables, Lucide icons |
+| Styles and icons | Tailwind CSS, Lucide icons |
 | Tests | pytest for the backend, Vitest for the frontend |
 | Code style | Ruff for the backend, ESLint for the frontend |
 | CI/CD | GitHub Actions |
@@ -82,9 +82,31 @@ Alembic migrations make every schema change. The app never creates tables on its
 - `src/services/api.js` is the only file that calls the API.
 - Zustand holds the login state.
 - Every request shows a loading state and a readable error. Empty lists say what to do next.
-- Colors are CSS variables in one file. The design is in the [Phase 3 spec](2026-12-24-authentication/requirements.md#design).
+- Styles are Tailwind classes in the JSX. `src/index.css` is the only CSS file: it loads Tailwind and names the colors.
+- Only the colors in `src/index.css` exist. Tailwind's own colors are turned off. The design is in the [Phase 3 spec](2026-12-24-authentication/requirements.md#design).
+- An inline `style` is only for sizes that are calculated in the code, such as the drawn books.
 - Styles start from small screens and scale up.
 - Pages that need a login redirect to the login page.
+
+### Frontend folders
+
+Every component and page has its own folder. Its tests are in a `test/` folder inside it.
+
+```text
+frontend/src/
+├── components/       # Shared parts
+│   └── field/
+│       ├── Field.jsx
+│       └── test/
+│           └── Field.test.jsx
+├── pages/            # One folder for each page, such as login/
+├── services/         # api.js, the only file that calls the API
+├── stores/           # Zustand stores
+├── test/             # Tests of the whole app, and the test setup
+├── App.jsx           # The addresses, and who may open them
+├── index.css         # Tailwind and the colors
+└── main.jsx          # Starts the app
+```
 
 ## Tests
 
@@ -144,4 +166,5 @@ Alembic migrations make every schema change. The app never creates tables on its
 | 2026-12-23 | Separate database settings, such as `DB_HOST` and `DB_NAME` | No connection string is ever in git |
 | 2026-12-24 | UUIDs for users, numbers for all other IDs, unique names for each user, and privacy enforced in the database | Set in the Phase 2 spec |
 | 2026-12-24 | One 8-hour token in an httpOnly cookie | JavaScript can't read it, and it needs no refresh token |
-| 2026-12-24 | Plain CSS with Google's colors on cream, and Lucide icons | Set in the Phase 3 spec |
+| 2026-12-24 | Google's colors on cream, and Lucide icons | Set in the Phase 3 spec |
+| 2026-12-24 | Tailwind CSS instead of plain CSS files | The styles are next to the elements they belong to |

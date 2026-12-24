@@ -4,9 +4,9 @@ A personal study library for students. Keep notes for each course, organize them
 
 This is the course project for IT 502 AI-Driven Software Engineering at International Burch University. It is built phase by phase from written specs.
 
-**Status:** Phase 3, authentication. The API can register users, log them in and log them out. The web app is still only a status page. See the [roadmap](specs/roadmap.md).
+**Status:** Phase 3, authentication. You can register, log in and log out in the browser. The notes page is still empty: courses, notes and tags come in Phases 4 and 5. See the [roadmap](specs/roadmap.md).
 
-**Built with:** FastAPI, React with Vite, and PostgreSQL.
+**Built with:** FastAPI, React with Vite, Tailwind CSS, and PostgreSQL.
 
 ## What you need
 
@@ -58,7 +58,7 @@ make api
 make web
 ```
 
-**6. Open the app** at <http://localhost:5173>. It should say "The API and database are connected."
+**6. Open the app** at <http://localhost:5173>. It should show the login page. If it says that Study Shelf isn't answering, check that `make api` is running, then choose **Try again**.
 
 | Address | What it is |
 |---|---|
@@ -68,11 +68,11 @@ make web
 
 ### Try the login
 
-The API documentation at <http://localhost:8000/docs> can send requests. Open an endpoint, choose **Try it out**, then **Execute**:
+1. Log in with an example user and the password from `make seed`, or choose **Create an account** and use a password of at least 12 characters.
+2. Reload the page. You stay logged in for 8 hours.
+3. Choose **Log out** at the bottom of the sidebar. In a narrow window, open the menu first.
 
-1. `POST /api/auth/login` with an example user and the password from `make seed`, or `POST /api/auth/register` with a new email and a password of at least 12 characters.
-2. `GET /api/auth/me` shows who is logged in. The browser keeps the login in a cookie for 8 hours.
-3. `POST /api/auth/logout` ends the login. `GET /api/auth/me` then answers `401`.
+To send requests to the API yourself, open an endpoint at <http://localhost:8000/docs> and choose **Try it out**, then **Execute**.
 
 ### Update and stop
 

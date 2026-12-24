@@ -43,30 +43,33 @@ Run `make seed` and `make api`, then open <http://localhost:8000/docs>. The docu
 
 ## Pull request 2: login pages
 
+Run `make setup` and `make migrate` first. They install the new packages and prepare the database.
+
 ### Automated checks
 
-- [ ] `make lint` reports no problems
-- [ ] `make test` passes, including the tests from earlier phases
+- [x] `make lint` reports no problems
+- [x] `make test` passes, including the tests from earlier phases
 - [ ] Both CI jobs are green on the pull request
 
 ### In the browser
 
 Run `make api` and `make web`, then open <http://localhost:5173>.
 
-- [ ] Without a login, `/` goes to the login page
-- [ ] Registering opens the empty notes page, with the right email in the sidebar
-- [ ] Reloading keeps the login
-- [ ] **Log out** returns to the login page, and the browser's Back button does not show the notes page again
-- [ ] A wrong password shows a clear error and keeps the email
-- [ ] With the API stopped, reloading shows an error, and **Try again** works after it starts
+- [x] Without a login, `/` goes to the login page
+- [x] Registering opens the empty notes page, with the right email in the sidebar
+- [x] Reloading keeps the login
+- [x] **Log out** returns to the login page, and the browser's Back button does not show the notes page again
+- [x] With two tabs open, logging out in one also ends the other when you go back to it
+- [x] A wrong password shows a clear error and keeps the email
+- [x] With the API stopped, reloading shows an error, and **Try again** works after it starts
 
 ### Design
 
 - [ ] The login page, sidebar and phone menu match the images in [requirements.md](requirements.md)
-- [ ] At 390 pixels wide, nothing is cut off and the page does not scroll sideways
-- [ ] Every form and button works with only the keyboard
+- [x] At 390 pixels wide, nothing is cut off and the page does not scroll sideways
+- [x] Every form and button works with only the keyboard
 
 ### Safety
 
-- [ ] The token is not in the browser's local storage or session storage
-- [ ] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
+- [x] The token is not in the browser's local storage or session storage
+- [x] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
