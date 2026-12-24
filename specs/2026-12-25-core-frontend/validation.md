@@ -10,25 +10,25 @@ Run `make setup` and `make seed`, then `make api` and `make web`. Open <http://l
 
 - [x] `make lint` reports no problems
 - [x] `make test` passes, including the tests from earlier phases
-- [ ] Both CI jobs are green on the pull request
+- [x] Both CI jobs are green on the pull request
 
 ### In the browser
 
-- [ ] The sidebar shows the example courses, each with its number of notes
-- [ ] A new course opens after it is created. The same name in capital letters shows a clear message and keeps the name
-- [ ] Renaming a course changes it on the page and in the sidebar
-- [ ] Deleting a course says how many notes go with it. **Cancel** changes nothing
-- [ ] A tag can be created, renamed and deleted on the tags page
-- [ ] A course deleted in one tab is gone from the other when you go back to it
-- [ ] The address of the first user's course shows "not found" to the second user
-- [ ] After **Log out** on a course page, the next login starts at **All notes**
-- [ ] With the API stopped, the pages show an error, and **Try again** works after it starts
+- [x] The sidebar shows the example courses, each with its number of notes
+- [x] A new course opens after it is created. The same name in capital letters shows a clear message and keeps the name
+- [x] Renaming a course changes it on the page and in the sidebar
+- [x] Deleting a course says how many notes go with it. **Cancel** changes nothing
+- [x] A tag can be created, renamed and deleted on the tags page
+- [x] A course deleted in one tab is gone from the other when you go back to it
+- [x] The address of the first user's course shows "not found" to the second user
+- [x] After **Log out** on a course page, the next login starts at **All notes**
+- [x] With the API stopped, the pages show an error, and **Try again** works after it starts
 
 ### Design
 
-- [ ] The sidebar, tags page and windows match the images in [requirements.md](requirements.md)
-- [ ] At 390 pixels wide, nothing is cut off and the page does not scroll sideways
-- [ ] Everything works with only the keyboard, and `Esc` closes a window
+- [x] The sidebar, tags page and windows match the images in [requirements.md](requirements.md)
+- [x] At 390 pixels wide, nothing is cut off and the page does not scroll sideways
+- [x] Everything works with only the keyboard, and `Esc` closes a window
 
 ### Safety
 
