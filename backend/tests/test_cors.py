@@ -9,6 +9,8 @@ def test_cors_allows_the_frontend(client: TestClient) -> None:
     response = client.get("/api/health", headers={"Origin": origin})
 
     assert response.headers["access-control-allow-origin"] == origin
+    # Without this, the browser would not send the login cookie.
+    assert response.headers["access-control-allow-credentials"] == "true"
 
 
 def test_cors_refuses_other_addresses(client: TestClient) -> None:
