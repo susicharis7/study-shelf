@@ -28,7 +28,7 @@ study-shelf/
 ├── frontend/     # React app and tests
 ├── n8n/          # Exported workflow (Phase 6)
 ├── infra/        # Terraform (Phase 9)
-├── scripts/      # Local database script
+├── scripts/      # Local database and settings scripts
 ├── specs/        # Constitution and one folder per phase
 ├── Makefile      # Commands to run and test the app
 └── CLAUDE.md     # Rules for AI agents
