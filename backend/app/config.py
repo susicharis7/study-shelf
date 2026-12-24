@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     db_name: str
     test_db_name: str = ""
     cors_origins: str
+    seed_password: SecretStr = SecretStr("")
 
     @property
     def database_url(self) -> URL:
