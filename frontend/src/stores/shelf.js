@@ -19,9 +19,10 @@ function withColors(courses) {
   }))
 }
 
-const add = (items, item) =>
-  [...items, item].sort((a, b) => a.name.localeCompare(b.name))
 const remove = (items, id) => items.filter((item) => item.id !== id)
+/** Adds the item in its place. It can already be there, with an old name or from another load. */
+const put = (items, item) =>
+  [...remove(items, item.id), item].sort((a, b) => a.name.localeCompare(b.name))
 
 /** The student's courses and tags. `status` is loading, failed or ready. */
 export const useShelf = create((set, get) => ({
@@ -41,13 +42,13 @@ export const useShelf = create((set, get) => ({
 
   createCourse(name) {
     return change(api.createCourse(name), (course) => ({
-      courses: withColors(add(get().courses, course)),
+      courses: withColors(put(get().courses, course)),
     }))
   },
 
   renameCourse(id, name) {
     return change(api.renameCourse(id, name), (course) => ({
-      courses: withColors(add(remove(get().courses, id), course)),
+      courses: withColors(put(get().courses, course)),
     }))
   },
 
@@ -58,11 +59,11 @@ export const useShelf = create((set, get) => ({
   },
 
   createTag(name) {
-    return change(api.createTag(name), (tag) => ({ tags: add(get().tags, tag) }))
+    return change(api.createTag(name), (tag) => ({ tags: put(get().tags, tag) }))
   },
 
   renameTag(id, name) {
-    return change(api.renameTag(id, name), (tag) => ({ tags: add(remove(get().tags, id), tag) }))
+    return change(api.renameTag(id, name), (tag) => ({ tags: put(get().tags, tag) }))
   },
 
   deleteTag(id) {

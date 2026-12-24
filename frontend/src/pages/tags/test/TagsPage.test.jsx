@@ -117,17 +117,23 @@ test.each([
   [4, 'Reading', 'No note uses it.'],
 ])('deleting tag %s asks first and says what happens', async (id, name, text) => {
   await openTags()
-  click('button', `Delete ${name}`)
+  const button = screen.getByRole('button', { name: `Delete ${name}` })
+  button.focus()
+  fireEvent.click(button)
   expect(screen.getByRole('dialog', { name: `Delete “${name}”?` })).toHaveTextContent(text)
   fireEvent.click(inWindow().getByRole('button', { name: 'Cancel' }))
+  expect(button).toHaveFocus()
   expect(rows()).toHaveLength(3)
   expect(requests(`DELETE /tags/${id}`)).toHaveLength(0)
 
-  answers({ [`DELETE /tags/${id}`]: [204, null], 'GET /tags': NEVER })
+  // Already deleted in another tab is as good as deleted now.
+  answers({ [`DELETE /tags/${id}`]: id === 3 ? [404, {}] : [204, null], 'GET /tags': NEVER })
   click('button', `Delete ${name}`)
   fireEvent.click(inWindow().getByRole('button', { name: 'Delete tag' }))
 
   await waitFor(() => expect(rows()).toHaveLength(2))
   expect(page().queryByText(name)).not.toBeInTheDocument()
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  // Its button is gone, so the keyboard continues at the start of the page.
+  expect(screen.getByRole('main')).toHaveFocus()
 })

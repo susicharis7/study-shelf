@@ -73,6 +73,9 @@ export function saveName(name) {
   fireEvent.submit(screen.getByLabelText('Name').form)
 }
 
+export const pressEsc = () =>
+  fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
+
 export function submitForm(button) {
   fireEvent.change(screen.getByLabelText('Email'), { target: { value: USER.email } })
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: PASSWORD } })

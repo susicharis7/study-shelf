@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { ApiError } from '../../../services/api'
-import { saveName } from '../../../test/fakeApi'
+import { pressEsc, saveName } from '../../../test/fakeApi'
 import NameWindow from '../NameWindow'
 
 let onSave
@@ -10,7 +10,6 @@ let onClose
 const open = (props) =>
   render(<NameWindow item="course" maxLength={10} onSave={onSave} onClose={onClose} {...props} />)
 const field = () => screen.getByLabelText('Name')
-const pressEsc = () => fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
 
 beforeEach(() => {
   onSave = vi.fn()
@@ -72,8 +71,10 @@ test.each([
   expect(field()).toHaveFocus()
   expect(onClose).not.toHaveBeenCalled()
 
+  onSave.mockReturnValue(new Promise(() => {}))
   saveName('Data')
   expect(onSave).toHaveBeenLastCalledWith('Data')
+  expect(screen.queryByText(message)).not.toBeInTheDocument()
 })
 
 test('Cancel and Esc close the window, but not while it is saving', () => {
@@ -82,9 +83,12 @@ test('Cancel and Esc close the window, but not while it is saving', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
   pressEsc()
   expect(onClose).toHaveBeenCalledTimes(2)
+  expect(fireEvent.keyDown(field(), { key: 'Escape' })).toBe(true)
 
   saveName('Databases')
   saveName('Databases')
+  // `false` means that the browser may not react to it, however often it is pressed.
+  expect(fireEvent.keyDown(field(), { key: 'Escape' })).toBe(false)
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
   pressEsc()
 

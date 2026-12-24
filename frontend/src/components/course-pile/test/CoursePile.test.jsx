@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, test } from 'vitest'
 import { answers, COURSES, notesPage, openApp, resetApi, USER } from '../../../test/fakeApi'
 
@@ -57,6 +57,7 @@ test('shows that it is loading, then an error, and can try again', async () => {
   await notesPage()
   expect(screen.getByText('Loading your shelf…')).toBeInTheDocument()
   expect(pile().getByText('Loading…')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /All notes/ })).toHaveTextContent(/^All notes$/)
 
   answer([500, 'Internal Server Error'])
   expect(await screen.findByRole('alert')).toHaveTextContent("Study Shelf isn't answering")
@@ -84,4 +85,17 @@ test('coming back to the tab loads the courses again, and keeps them without an 
   await Promise.all(fetch.mock.results.map(({ value }) => value.catch(() => {})))
   expect(books()).toHaveLength(1)
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+test('an old load that fails does not hide that a newer one is still running', async () => {
+  let failOld
+  answers({ 'GET /courses': new Promise((resolve) => (failOld = resolve)) })
+  openApp('/')
+  await notesPage()
+  answers({ 'GET /courses': new Promise(() => {}) })
+  fireEvent.focus(window)
+
+  await act(async () => failOld([500, {}]))
+
+  expect(screen.getByText('Loading your shelf…')).toBeInTheDocument()
 })

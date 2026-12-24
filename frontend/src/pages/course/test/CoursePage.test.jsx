@@ -18,6 +18,10 @@ const books = () =>
   within(screen.getByRole('region', { name: 'Courses' }))
     .queryAllByRole('link')
     .map((book) => book.querySelector('[title]').title)
+const colors = () =>
+  within(screen.getByRole('region', { name: 'Courses' }))
+    .queryAllByRole('link')
+    .map((book) => book.className.match(/bg-(red|blue|green)/)?.[1])
 const bodyOf = (name) => JSON.parse(requests(name)[0].body)
 
 beforeEach(() => {
@@ -65,6 +69,7 @@ test('a new course opens and takes its place in the pile', async () => {
   expect(window.location.pathname).toBe('/courses/20')
   expect(bodyOf('POST /courses')).toEqual({ name: 'Calculus' })
   expect(books().slice(0, 3)).toEqual(['AI-Driven Software Engineering', 'Calculus', 'Databases'])
+  expect(colors()).toEqual(['blue', 'blue', 'red', 'red', 'green'])
   expect(windows()).toHaveLength(0)
 })
 
@@ -113,6 +118,7 @@ test('renaming changes the page and the pile', async () => {
     'Software Architecture',
     'SQL',
   ])
+  expect(colors()).toEqual(['blue', 'red', 'green', 'red'])
   expect(windows()).toHaveLength(0)
 })
 
@@ -147,12 +153,17 @@ test.each([
   // Already deleted in another tab is as good as deleted now.
   answers({ [`DELETE /courses/${id}`]: id === '5' ? [404, {}] : [204, null] })
   answers({ 'GET /courses': new Promise(() => {}) })
+  const pagesBefore = window.history.length
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: button }))
 
   expect(await notesPage()).toBeInTheDocument()
   expect(window.location.pathname).toBe('/')
   expect(books()).toHaveLength(3)
   expect(books()).not.toContain(name)
+  // The Back button must not lead to the deleted course.
+  expect(window.history.length).toBe(pagesBefore)
+  // The colors take turns again, as if the deleted course had never been there.
+  expect(new Set(colors()).size).toBe(3)
   expect(windows()).toHaveLength(0)
 })
 
@@ -165,6 +176,51 @@ test('a course that could not be deleted stays', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent("Study Shelf isn't answering")
   expect(books()).toContain('Databases')
   expect(window.location.pathname).toBe('/courses/5')
+
+  // Later deleted in another tab: the page still says so.
+  answers({ 'GET /courses': [200, COURSES.slice(2)] })
+  fireEvent.focus(window)
+  expect(await screen.findByText("This course doesn't exist")).toBeInTheDocument()
+})
+
+test('a new course that a reload already brought is shown once', async () => {
+  let answerLate
+  const created = { id: 20, name: 'Calculus', note_count: 0 }
+  openApp('/courses/5')
+  await title('Databases')
+  answers({ 'POST /courses': new Promise((resolve) => (answerLate = resolve)) })
+  click('button', 'Add course')
+  saveName('Calculus')
+  answers({ 'GET /courses': [200, [created, ...COURSES]] })
+  fireEvent.focus(window)
+  await waitFor(() => expect(books()).toHaveLength(5))
+
+  answers({ 'GET /courses': new Promise(() => {}) })
+  await act(async () => answerLate([201, created]))
+
+  expect(await title('Calculus')).toBeInTheDocument()
+  expect(books()).toHaveLength(5)
+})
+
+test('a course name has at most 100 characters', async () => {
+  openApp('/courses/5')
+  await title('Databases')
+  click('button', 'Rename course')
+  saveName('n'.repeat(101))
+
+  expect(screen.getByText('Use at most 100 characters. This name has 101.')).toBeInTheDocument()
+})
+
+test('an open window does not stay when the Back button opens another course', async () => {
+  openApp('/courses/5')
+  fireEvent.click(await screen.findByRole('link', { name: /Networks/ }))
+  await title('Networks')
+  click('button', 'Rename course')
+
+  act(() => window.history.back())
+
+  expect(await title('Databases')).toBeInTheDocument()
+  expect(windows()).toHaveLength(0)
 })
 
 test('a course deleted in another tab closes the window and says so', async () => {

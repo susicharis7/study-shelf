@@ -5,12 +5,14 @@ const LOGGED_OUT = { status: 'loggedOut', user: null }
 
 /**
  * Who is logged in. `status` is checking, unreachable, loggedOut or loggedIn.
- * `forgetPage` is true after **Log out**: the next login must not open the page that was open.
+ * `forgetPage` is true from **Log out** on: the next login must not open the page that was open.
+ * `expiredFor` is the ID of the user whose login ended in another way. Only they return to it.
  */
 export const useLogin = create((set, get) => ({
   status: 'checking',
   user: null,
   forgetPage: false,
+  expiredFor: null,
 
   async check() {
     set({ status: 'checking' })
@@ -21,11 +23,17 @@ export const useLogin = create((set, get) => ({
     }
   },
 
-  /** Looks for a login that changed in another tab. Without an answer, nothing changes. */
+  /**
+   * Looks for a login that changed in another tab. Without an answer, nothing changes.
+   * Returns whether the same user is still logged in.
+   */
   async refresh() {
     const before = get().user
     const user = await api.getMe().catch(() => null)
-    if (user && user.id !== before?.id && get().user === before) set({ status: 'loggedIn', user })
+    if (!user || get().user !== before) return false
+    if (user.id === before?.id) return true
+    set({ status: 'loggedIn', user })
+    return false
   },
 
   async logIn(email, password) {
@@ -38,8 +46,15 @@ export const useLogin = create((set, get) => ({
 
   /** Throws when the API doesn't confirm it. */
   async logOut() {
-    await api.logOut()
-    set({ ...LOGGED_OUT, forgetPage: true })
+    // Set first, because another request can notice the logout before the answer arrives.
+    set({ forgetPage: true })
+    try {
+      await api.logOut()
+      set(LOGGED_OUT)
+    } catch (error) {
+      if (get().user) set({ forgetPage: false })
+      throw error
+    }
   },
 }))
 
@@ -47,5 +62,8 @@ export const useLogin = create((set, get) => ({
 // It only counts if the same user is still logged in when the answer arrives.
 api.onRequest(() => {
   const { user } = useLogin.getState()
-  return () => useLogin.getState().user === user && useLogin.setState(LOGGED_OUT)
+  return () => {
+    if (useLogin.getState().user !== user) return
+    useLogin.setState({ ...LOGGED_OUT, expiredFor: user?.id ?? null })
+  }
 })

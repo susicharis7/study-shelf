@@ -14,6 +14,7 @@ import { useShelf } from './stores/shelf'
 function LoggedInOnly() {
   const user = useLogin((login) => login.user)
   const forgetPage = useLogin((login) => login.forgetPage)
+  const expiredFor = useLogin((login) => login.expiredFor)
   const refresh = useLogin((login) => login.refresh)
   const loadShelf = useShelf((shelf) => shelf.load)
   const location = useLocation()
@@ -25,9 +26,9 @@ function LoggedInOnly() {
 
   // Coming back to this tab or window: another one may have changed the login or the shelf.
   useEffect(() => {
-    const comeBack = () => {
-      refresh()
-      loadShelf()
+    const comeBack = async () => {
+      // Not at the same time: the shelf could already be the one of another user.
+      if (await refresh()) loadShelf()
     }
     window.addEventListener('focus', comeBack)
     document.addEventListener('visibilitychange', comeBack)
@@ -39,15 +40,19 @@ function LoggedInOnly() {
 
   // `key` starts everything afresh when another tab changed the user.
   if (user) return <Outlet key={userId} />
-  return <Navigate to="/login" state={forgetPage ? null : { from: location }} replace />
+  return (
+    <Navigate to="/login" state={forgetPage ? null : { from: location, expiredFor }} replace />
+  )
 }
 
 /** Sends logged-in users to the page they wanted. This also runs right after logging in. */
 function VisitorsOnly() {
   const user = useLogin((login) => login.user)
-  const location = useLocation()
+  const { from, expiredFor } = useLocation().state ?? {}
 
-  return user ? <Navigate to={location.state?.from ?? '/'} replace /> : <Outlet />
+  if (!user) return <Outlet />
+  const mayReturn = !expiredFor || expiredFor === user.id
+  return <Navigate to={(mayReturn && from) || '/'} replace />
 }
 
 export default function App() {

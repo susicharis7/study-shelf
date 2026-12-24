@@ -11,9 +11,12 @@ import { TAG_NAME_LENGTH, useShelf } from '../../stores/shelf'
 
 function TagList({ tags, onRename, onDelete }) {
   return (
-    <ul className="max-w-180 divide-y divide-sand rounded-lg bg-white shadow-md shadow-wood/10">
+    <ul className="max-w-180 rounded-lg bg-white shadow-md shadow-wood/10">
       {tags.map((tag) => (
-        <li key={tag.id} className="flex items-center gap-2 py-1.5 pr-2 pl-4">
+        <li
+          key={tag.id}
+          className="flex items-center gap-2 border-b border-sand py-1.5 pr-2 pl-4 last:border-transparent"
+        >
           <span
             title={tag.name}
             className="line-clamp-2 min-w-0 flex-1 leading-tight font-semibold wrap-anywhere"

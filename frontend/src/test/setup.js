@@ -7,8 +7,10 @@ afterEach(cleanup)
 // jsdom has no windows yet. A real one also blocks the page behind it and closes with Esc.
 HTMLDialogElement.prototype.showModal = function () {
   this.open = true
+  this.openedBy = document.activeElement
   this.querySelector('input, button')?.focus()
 }
 HTMLDialogElement.prototype.close = function () {
   this.open = false
+  this.openedBy.focus()
 }

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
+import { pressEsc } from '../../../test/fakeApi'
 import DeleteWindow from '../DeleteWindow'
 
 let onDelete
@@ -31,6 +32,7 @@ test('deletes only once, and can not be closed until the answer arrives', () => 
   press('Delete tag')
   press('Deleting…')
   press('Cancel')
+  pressEsc()
 
   expect(onDelete).toHaveBeenCalledOnce()
   expect(onClose).not.toHaveBeenCalled()
@@ -41,6 +43,8 @@ test('shows an error and can try again', async () => {
   press('Delete tag')
 
   expect(await screen.findByRole('alert')).toHaveTextContent("Study Shelf isn't answering")
+  onDelete.mockReturnValue(new Promise(() => {}))
   press('Delete tag')
   expect(onDelete).toHaveBeenCalledTimes(2)
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })

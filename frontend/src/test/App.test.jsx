@@ -172,6 +172,54 @@ test('an expired login returns to the open page, but logging out forgets it', as
   submitForm('Log in')
   expect(await notesPage()).toBeInTheDocument()
   expect(window.location.pathname).toBe('/')
+
+  // Only that one login forgets the page.
+  fireEvent.click(await screen.findByRole('link', { name: /Databases/ }))
+  await course()
+  await act(() => getMe().catch(() => {}))
+  await loginPage()
+  submitForm('Log in')
+  expect(await course()).toBeInTheDocument()
+})
+
+test('logging out forgets the page even if another request notices it first', async () => {
+  let confirm
+  answers({
+    'GET /auth/me': [200, USER],
+    'GET /courses': [200, COURSES],
+    'POST /auth/login': [200, USER],
+    'POST /auth/logout': new Promise((resolve) => (confirm = resolve)),
+  })
+  openApp('/courses/5')
+  await screen.findByRole('heading', { name: 'Databases' })
+  logOut()
+  answers({ 'GET /auth/me': NOT_LOGGED_IN })
+  await act(() => getMe().catch(() => {}))
+  await loginPage()
+  await act(async () => confirm([204, null]))
+
+  submitForm('Log in')
+
+  expect(await notesPage()).toBeInTheDocument()
+})
+
+test('a logout that fails does not forget the page', async () => {
+  answers({
+    'GET /auth/me': [200, USER],
+    'GET /courses': [200, COURSES],
+    'POST /auth/login': [200, USER],
+  })
+  openApp('/courses/5')
+  await screen.findByRole('heading', { name: 'Databases' })
+  logOut()
+  await screen.findByRole('alert')
+  answers({ 'GET /auth/me': NOT_LOGGED_IN })
+  await act(() => getMe().catch(() => {}))
+  await loginPage()
+
+  submitForm('Log in')
+
+  expect(await screen.findByRole('heading', { name: 'Databases' })).toBeInTheDocument()
 })
 
 test('the next user never sees the courses of the one before, even in a late answer', async () => {
@@ -198,4 +246,39 @@ test('the next user never sees the courses of the one before, even in a late ans
 
   expect(screen.queryByText('Databases')).not.toBeInTheDocument()
   expect(screen.getByText('Loading your shelf…')).toBeInTheDocument()
+})
+
+test('after an expired login, only the same user returns to the open page', async () => {
+  answers({
+    'GET /auth/me': [200, USER],
+    'GET /courses': [200, COURSES],
+    'POST /auth/login': [200, { id: 'another-id', email: 'second@example.com' }],
+  })
+  openApp('/courses/5')
+  await screen.findByRole('heading', { name: 'Databases' })
+  answers({ 'GET /auth/me': NOT_LOGGED_IN })
+  fireEvent.focus(window)
+  await loginPage()
+
+  submitForm('Log in')
+
+  expect(await notesPage()).toBeInTheDocument()
+  expect(window.location.pathname).toBe('/')
+})
+
+test('the courses of another user are not shown while it is unclear who is logged in', async () => {
+  answers({ 'GET /auth/me': [200, USER], 'GET /courses': [200, COURSES] })
+  openApp('/')
+  await screen.findByRole('link', { name: /Databases/ })
+
+  // Another tab logged in a second user, but the answer about the login gets lost.
+  answers({
+    'GET /auth/me': undefined,
+    'GET /courses': [200, [{ id: 30, name: 'Private plans', note_count: 0 }]],
+  })
+  await act(async () => fireEvent.focus(window))
+  await act(() => useLogin.getState().refresh())
+
+  expect(requests('GET /courses')).toHaveLength(1)
+  expect(screen.queryByText('Private plans')).not.toBeInTheDocument()
 })
