@@ -57,6 +57,7 @@ For all tables:
 - Times are stored with their time zone.
 - "Not blank" means at least one character that is not a space, tab or line break.
 - The database sets `created_at`. It also sets the first `updated_at`, and the app's models change it on every edit. Editing a row by hand in DBeaver does not.
+- Changing only a note's tags also counts as an edit. The database can't do this on its own, because tags are in another table, so Phase 4 updates the note's `updated_at` in the API.
 
 ### `users`
 
