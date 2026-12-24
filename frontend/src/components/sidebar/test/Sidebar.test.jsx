@@ -21,7 +21,7 @@ beforeEach(async () => {
 
 test('shows the account and marks the current page', () => {
   expect(screen.getByText(USER.email)).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'All notes' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('link', { name: /All notes/ })).toHaveAttribute('aria-current', 'page')
 })
 
 test('logging out tells the API and returns to the login page', async () => {

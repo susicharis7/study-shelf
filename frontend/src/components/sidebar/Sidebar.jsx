@@ -1,9 +1,15 @@
-import { Library, LogOut, UserRound } from 'lucide-react'
+import { Library, LogOut, Tag, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink } from 'react-router'
 import { useLogin } from '../../stores/login'
+import { useShelf } from '../../stores/shelf'
 import Button from '../button/Button'
+import CoursePile from '../course-pile/CoursePile'
 import Logo from '../logo/Logo'
+import NoteCount from '../note-count/NoteCount'
+
+const LINK =
+  'flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-white/50 aria-[current=page]:bg-white aria-[current=page]:font-semibold'
 
 function Account() {
   const email = useLogin((login) => login.user.email)
@@ -48,6 +54,10 @@ function Account() {
 
 /** `closeButton` is only for the phone menu. `onNavigate` runs after a click on a link. */
 export default function Sidebar({ closeButton, onNavigate }) {
+  const ready = useShelf((shelf) => shelf.status === 'ready')
+  // Every note is in exactly one course.
+  const noteCount = useShelf((shelf) => shelf.courses.reduce((sum, one) => sum + one.note_count, 0))
+
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-sand px-3.5 pt-5 pb-3.5">
       <div className="flex min-h-11 items-center justify-between pb-4 pl-2.5">
@@ -55,15 +65,16 @@ export default function Sidebar({ closeButton, onNavigate }) {
         {closeButton}
       </div>
       <nav aria-label="Main" className="shrink-0 grow pb-4">
-        <NavLink
-          to="/"
-          end
-          onClick={onNavigate}
-          className="flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-white/50 aria-[current=page]:bg-white aria-[current=page]:font-semibold"
-        >
+        <NavLink to="/" end onClick={onNavigate} className={LINK}>
           <Library size={20} />
-          All notes
+          <span className="flex-1">All notes</span>
+          {ready && <NoteCount count={noteCount} />}
         </NavLink>
+        <NavLink to="/tags" onClick={onNavigate} className={LINK}>
+          <Tag size={20} />
+          Tags
+        </NavLink>
+        <CoursePile onNavigate={onNavigate} />
       </nav>
       <Account />
     </div>

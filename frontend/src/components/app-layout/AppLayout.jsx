@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
+import IconButton from '../icon-button/IconButton'
 import Sidebar from '../sidebar/Sidebar'
 
 /** The sidebar next to every page. On a phone, it is a menu that slides in. */
@@ -8,12 +9,21 @@ export default function AppLayout() {
   const [open, setOpen] = useState(false)
   const page = useRef(null)
   const closeButton = useRef(null)
+  const { pathname } = useLocation()
+  const shownPath = useRef(pathname)
   const close = () => setOpen(false)
+
+  // The new page can take away the button that had the keyboard. It then continues in the page.
+  useEffect(() => {
+    if (shownPath.current === pathname) return
+    shownPath.current = pathname
+    if (document.activeElement === document.body) page.current.focus()
+  }, [pathname])
 
   useEffect(() => {
     if (!open) return
 
-    const menuButton = page.current.querySelector('[aria-expanded]')
+    const main = page.current
     const wideScreen = window.matchMedia('(width >= 48rem)')
     const closeOnEscape = (event) => event.key === 'Escape' && setOpen(false)
     const closeWhenWide = () => setOpen(false)
@@ -24,7 +34,8 @@ export default function AppLayout() {
     return () => {
       window.removeEventListener('keydown', closeOnEscape)
       wideScreen.removeEventListener('change', closeWhenWide)
-      menuButton?.focus()
+      // Looked up only now, because a link in the menu opens a page with its own button.
+      main.querySelector('[aria-expanded]')?.focus()
     }
   }, [open])
 
@@ -39,15 +50,9 @@ export default function AppLayout() {
         <Sidebar
           onNavigate={close}
           closeButton={
-            <button
-              ref={closeButton}
-              type="button"
-              aria-label="Close menu"
-              onClick={close}
-              className="grid size-11 cursor-pointer place-items-center rounded-lg hover:bg-white/50 md:hidden"
-            >
+            <IconButton ref={closeButton} label="Close menu" onClick={close} className="md:hidden">
               <X size={20} />
-            </button>
+            </IconButton>
           }
         />
       </aside>
@@ -59,7 +64,12 @@ export default function AppLayout() {
         />
       )}
       {/* `inert` keeps the keyboard and screen readers inside the open menu. */}
-      <main ref={page} inert={open} className="min-w-0 px-4 pt-4 pb-10 md:px-8 md:pt-6.5 md:pb-12">
+      <main
+        ref={page}
+        inert={open}
+        tabIndex={-1}
+        className="min-w-0 px-4 pt-4 pb-10 outline-none md:px-8 md:pt-6.5 md:pb-12"
+      >
         <Outlet context={{ menuOpen: open, openMenu: () => setOpen(true) }} />
       </main>
     </div>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Shelf: Phase 5 design preview</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--cream:#fff8f1;--sand:#f8ead8;--ink:#3c3633;--muted:#6b5d54;--wood:#8a5a34;--border:#a08c78;--red:#c5221f;--blue:#1967d2;--green:#137333}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;color:var(--ink);background:var(--cream)}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+svg{width:20px;height:20px;flex:none}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.switch{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:8px;background:#202124;font-size:14px}
+.switch button{min-height:36px;padding:0 12px;border-radius:6px;color:#dadce0}.switch [aria-pressed=true]{background:#fff;color:#202124;font-weight:600}
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:calc(100vh - 52px)}
+aside{position:sticky;top:52px;height:calc(100vh - 52px);display:flex;flex-direction:column;padding:20px 14px 14px;background:var(--sand);overflow-y:auto}
+.logo{display:flex;align-items:flex-end;gap:10px;font-weight:700;font-size:20px;padding:0 10px 20px}
+.books{display:flex;align-items:flex-end;gap:2px}.books i{border-radius:2px 2px 0 0}
+nav{flex:1}.link{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 10px;border-radius:8px;text-align:left;line-height:1.25}
+.link:hover{background:#ffffff80}.link[aria-current]{background:#fff;font-weight:600}.link span{flex:1;min-width:0;overflow-wrap:anywhere}.link small{font-size:13px}
+.section{display:flex;align-items:center;justify-content:space-between;padding:12px 0 4px 10px;font-weight:600;font-size:14px}
+.pile{border-bottom:8px solid var(--wood);border-radius:0 0 3px 3px;padding-right:10px}
+.pile .link{position:relative;margin-top:3px;padding-left:26px;border-radius:4px 2px 2px 4px;color:#fff;font-weight:600;font-size:15px}
+.pile .link::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:6px;background:#ffffff8c}
+.pile li:nth-child(3n+2) .link{width:94%}.pile li:nth-child(3n) .link{width:98%}
+.pile .link[aria-current]{width:calc(100% + 10px);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.account{margin-top:16px;padding:12px;border-radius:12px;background:#fff;font-size:14px}.account p{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.main{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:8px;background:var(--red);color:#fff;font-weight:600;white-space:nowrap}
+.quiet{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--border);border-radius:8px;background:#fff;font-weight:600}
+.icon{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:8px;flex:none}.icon:hover{background:#0000000f}.danger{color:var(--red)}
+main{padding:26px 32px 48px}.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:18px}.top h1{font-size:28px;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere;margin-right:4px}.top .main{margin-left:auto}.menu{display:none}
+.row{display:flex;gap:8px 12px;margin-bottom:10px}.row b{width:52px;padding-top:10px;font-size:15px}.row div{flex:1;display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:99px;background:#fff;font-size:15px}.chip svg{width:16px;height:16px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}.text{min-height:44px;padding:0 6px;color:var(--red);font-weight:600;text-decoration:underline}
+.count{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:6px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:24px 18px}
+.note{display:flex;height:272px;min-width:0}.spine{writing-mode:vertical-rl;transform:rotate(180deg);padding:12px 7px;border-radius:0 8px 8px 0;color:#fff;font-weight:600;font-size:13px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.paper{flex:1;min-width:0;display:flex;flex-direction:column;padding:8px 8px 8px 16px;border-radius:0 8px 8px 0;background:#fff;box-shadow:0 1px 2px #78502812,0 4px 14px #78502814}
+.head{display:flex;align-items:center}.head h2{flex:1;min-width:0;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.body{margin-right:8px;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;white-space:pre-line}
+.meta{display:flex;align-items:center;gap:12px;margin-top:auto;font-size:14px}.status{display:inline-flex;align-items:center;gap:5px;padding:2px 10px 2px 7px;border-radius:99px;font-weight:600;font-size:13px}
+.status svg,.small svg{width:15px;height:15px}.to_study{background:#fef0c3;color:#5c3b00}.in_progress{background:#e3edfd;color:#174ea6}.done{background:#dcf2e2;color:#0d652d}
+.small{display:inline-flex;align-items:center;gap:5px;font-size:14px;white-space:nowrap}.foot{display:flex;align-items:center;gap:10px;min-height:44px}.foot div{flex:1;min-width:0;display:flex;gap:12px;overflow:hidden;color:var(--muted)}.foot .quiet{font-size:14px;padding:0 10px}
+.more{margin:28px auto 0;text-align:center;color:var(--muted)}.more .quiet{color:var(--ink);margin-bottom:6px}
+form{display:grid;gap:18px;max-width:720px}label,.label{display:block;margin-bottom:6px;font-weight:600;font-size:15px}
+input,select,textarea,.date{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:8px;background:#fff;text-align:left}
+select{appearance:none;padding-right:44px}.pick{position:relative}.pick>svg{position:absolute;right:12px;top:12px;pointer-events:none}.date{display:flex;align-items:center;justify-content:space-between}.date.none{color:var(--muted)}
+.cal{position:absolute;z-index:5;right:0;bottom:calc(100% + 6px);width:332px;max-width:100%;padding:12px;border-radius:12px;background:#fff;box-shadow:0 8px 32px #3c281440}.cal header,.cal footer{display:flex;align-items:center;justify-content:space-between}.cal .days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.cal small{padding:6px 0;color:var(--muted);font-weight:600}.cal .days button{height:44px;border-radius:99px}.cal .days button:hover{background:var(--sand)}.cal .today{font-weight:700;color:var(--red)}.cal .days .on{background:var(--red);color:#fff;font-weight:700}textarea{min-height:260px;padding:10px 12px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.picker{display:grid;gap:10px}.picker div{display:flex;flex-wrap:wrap;gap:8px}.end{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.end .danger{margin-right:auto}form .end{justify-content:flex-end}
+.hint{margin-top:6px;font-size:14px;color:var(--muted)}
+.list{max-width:720px;border-radius:8px;background:#fff;box-shadow:0 4px 14px #78502814}.list li{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 16px}.list li+li{border-top:1px solid var(--sand)}.list span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+dialog{width:min(440px,calc(100vw - 32px));padding:20px 24px 24px;border:0;border-radius:12px;color:inherit;background:#fff;box-shadow:0 20px 60px #3c281466}dialog::backdrop{background:#3c281480}
+dialog h2{font-size:22px;line-height:1.25;margin-bottom:14px;overflow-wrap:anywhere}dialog .end{justify-content:flex-end;margin-top:20px}
+@media(max-width:767px){.app{display:block}.menu{display:inline-grid}aside{position:fixed;inset:0 auto 0 0;z-index:30;width:284px;height:100dvh;visibility:hidden}aside.open{visibility:visible;box-shadow:0 0 0 100vmax #3c281480}
+main{padding:16px 16px 40px}.top h1{font-size:24px;flex:1}.top .main{width:100%;margin-top:8px}.row{display:block}.row b{display:block;padding:0 0 4px}.row div{flex-wrap:nowrap;overflow-x:auto;margin:-4px -16px;padding:4px 16px}.row .chip{flex:none}.grid{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<!-- The black bar only switches between the preview pages. Icons: Lucide, ISC License. -->
+<div class="switch" id="bar"></div><div id="view"></div><dialog id="win" aria-labelledby="wt"></dialog>
+<script>
+const ICONS={
+'library':'<path d="m16 6 4 14" /> <path d="M12 6v14" /> <path d="M8 8v12" /> <path d="M4 4v16" />',
+'tag':'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /> <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />',
+'plus':'<path d="M5 12h14" /> <path d="M12 5v14" />',
+'x':'<path d="M18 6 6 18" /> <path d="m6 6 12 12" />',
+'log-out':'<path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />',
+'user-round':'<circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" />',
+'pencil':'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" />',
+'circle':'<circle cx="12" cy="12" r="10" />',
+'circle-dashed':'<path d="M10.1 2.182a10 10 0 0 1 3.8 0" /> <path d="M13.9 21.818a10 10 0 0 1-3.8 0" /> <path d="M17.609 3.721a10 10 0 0 1 2.69 2.7" /> <path d="M2.182 13.9a10 10 0 0 1 0-3.8" /> <path d="M20.279 17.609a10 10 0 0 1-2.7 2.69" /> <path d="M21.818 10.1a10 10 0 0 1 0 3.8" /> <path d="M3.721 6.391a10 10 0 0 1 2.7-2.69" /> <path d="M6.391 20.279a10 10 0 0 1-2.69-2.7" />',
+'circle-check':'<circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" />',
+'calendar-clock':'<path d="M16 2v3" /> <path d="M17 15.5v1.7l1 .625" /> <path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935" /> <path d="M3 9h9.873" /> <path d="M8 2v3" /> <circle cx="17" cy="17" r="5" />',
+'menu':'<path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" />',
+'maximize-2':'<path d="M15 3h6v6" /> <path d="m21 3-7 7" /> <path d="m3 21 7-7" /> <path d="M9 21H3v-6" />',
+'trash':'<path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />',
+'calendar':'<path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" />',
+'chevron-down':'<path d="m6 9 6 6 6-6" />',
+'chevron-left':'<path d="m15 18-6-6 6-6" />',
+'chevron-right':'<path d="m9 18 6-6-6-6" />'
+}
+const icon=n=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`
+const COURSES=[['AI-Driven Software Engineering','--blue'],['Databases','--red'],['Software Architecture','--green']]
+const TAGS=[['Exam',31],['Important',12],['Practice',8],['Reading',1]]
+const STATUS={to_study:['circle','To study'],in_progress:['circle-dashed','In progress'],done:['circle-check','Done']}
+const NOTES=[
+[1,'Joins','An inner join keeps only the rows that match in both tables. If a course has no notes, it does not appear in the result at all.\n\nA left join keeps every row from the left table, also the ones without a match.','to_study','26 Dec',['Exam','Practice'],1],
+[1,'Normal forms','One value per cell, then every column depends on the whole key and nothing but the key.','in_progress','29 Dec',['Exam']],
+[0,'Spec-driven development','Write the requirements, plan and validation first. Build only after the spec is approved.','done','',['Important']],
+[0,'MCP servers','An MCP server gives an AI agent tools it can call, such as reading or adding notes.','to_study','',[]],
+[2,'Layered architecture and why every layer talks only to the one below it','Router, service, database. The router reads the request, the service holds the rules and the database stores the result.','in_progress','28 Dec',['Exam','Important','+2 more'],1],
+[1,'Transactions','A transaction either finishes completely or changes nothing.','done','',['Exam']]]
+const chip=(name,on,i)=>`<button type="button" class="chip" aria-pressed="${!!on}">${i?icon(i):''}${name}</button>`
+const side=()=>`<aside id="side"><div class="logo"><span class="books"><i style="background:#ea4335;width:6px;height:24px"></i><i style="background:#fbbc05;width:4px;height:20px"></i><i style="background:#4285f4;width:7px;height:26px"></i><i style="background:#34a853;width:5px;height:22px"></i></span>Study Shelf</div>
+<nav><button class="link" data-go="notes" ${page=='notes'?'aria-current="page"':''}>${icon('library')}<span>All notes</span><small>${page=='empty'?0:42}</small></button><button class="link" data-go="tags" ${page=='tags'?'aria-current="page"':''}>${icon('tag')}<span>Tags</span></button>
+<div class="section">Courses<button class="icon" aria-label="Add course" data-win="course">${icon('plus')}</button></div>
+<ul class="pile">${(page=='empty'?[]:COURSES).map(([n,c],i)=>`<li><button class="link" data-go="course" style="background:var(${c})" ${page=='course'&&i==1?'aria-current="page"':''}><span>${n}</span><small>${[25,3,14][i]}</small></button></li>`).join('')}</ul></nav>
+<div class="account"><p>${icon('user-round')}student@example.com</p><button class="main" style="width:100%">${icon('log-out')}Log out</button></div></aside>`
+const top_=(title,rest='')=>`<header class="top"><button class="icon menu" aria-label="Open menu" data-menu>${icon('menu')}</button><h1>${title}</h1>${rest}</header>`
+const filters=tag=>`<div class="row"><b>Status</b><div>${chip('All',1)}${Object.values(STATUS).map(([i,n])=>chip(n,0,i)).join('')}</div></div><div class="row"><b>Tags</b><div>${TAGS.map(([n])=>chip(n,n==tag,n==tag?'x':'tag')).join('')}</div></div>`
+const card=([c,t,b,s,d,g,more])=>`<li class="note"><span class="spine" style="background:var(${COURSES[c][1]})">${COURSES[c][0]}</span><div class="paper"><div class="head"><h2 title="${t}">${t}</h2><button class="icon" aria-label="Edit ${t}" data-go="edit">${icon('pencil')}</button></div><p class="body">${b}</p><div class="meta"><span class="status ${s}">${icon(STATUS[s][0])}${STATUS[s][1]}</span>${d?`<span class="small">${icon('calendar-clock')}${d}</span>`:''}</div><div class="foot"><div>${g.map(x=>`<span class="small">${x[0]=='+'?'':icon('tag')}${x}</span>`).join('')}</div>${more?`<button class="quiet">${icon('maximize-2')}Expand</button>`:''}</div></div></li>`
+const list=(notes,tag)=>filters(tag)+`<p class="count">${tag?'31':notes.length} notes ${tag?'<button class="text">Clear filters</button>':''}</p><ul class="grid">${notes.map(card).join('')}</ul>${tag?'<div class="more"><button class="quiet">Load more</button><p>24 of 31 notes</p></div>':''}`
+const add=`<button class="main" data-go="new">${icon('plus')}Add note</button>`
+const calendar=on=>`<header><button type="button" class="icon" aria-label="Previous month">${icon('chevron-left')}</button><b>December 2026</b><button type="button" class="icon" aria-label="Next month">${icon('chevron-right')}</button></header><div class="days">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>`<small>${d}</small>`).join('')}<i></i>${Array.from({length:31},(_,i)=>`<button type="button" class="${i==24?'today':''} ${i==25&&on?'on':''}">${i+1}</button>`).join('')}</div><footer><button type="button" class="text">Today</button><button type="button" class="text">Clear</button></footer>`
+const form=edit=>top_(edit?'Edit note':'New note')+`<form onsubmit="return false"><div><label for="t">Title</label><input id="t" value="${edit?'Joins':''}"></div><div><label for="c">Course</label><div class="pick"><select id="c">${edit?'':'<option>Choose a course</option>'}<option ${edit?'selected':''}>Databases</option></select>${icon('chevron-down')}</div></div><div><label for="b">Text</label><textarea id="b">${edit?NOTES[0][2]:''}</textarea></div>
+<div class="two"><div><label for="s">Status</label><div class="pick"><select id="s"><option>To study</option><option>In progress</option><option>Done</option></select>${icon('chevron-down')}</div></div><div><label for="d">Review by (optional)</label><div class="pick"><button type="button" id="d" class="date ${edit?'':'none'}" data-cal>${edit?'26 December 2026':'Choose a date'}${icon('calendar')}</button><div class="cal" id="cal" hidden>${calendar(edit)}</div></div></div></div>
+<div><label for="g">Tags (optional)</label><div class="picker"><input id="g" placeholder="Find or create a tag" value="${edit?'':'Pra'}"><div>${edit?TAGS.map(([n],i)=>chip(n,i%2==0,i%2==0?'x':'tag')).join(''):chip('Exam',1,'x')+chip('Practice',0,'tag')+`<button type="button" class="chip" style="border-style:dashed">${icon('plus')}Create “Pra”</button>`}</div></div></div>
+<div class="end">${edit?`<button class="quiet danger" data-win="note">${icon('trash')}Delete note</button>`:''}<button class="quiet" data-go="notes">Cancel</button><button class="main" data-go="notes">Save note</button></div></form>`
+const PAGES={
+notes:['All notes',()=>top_('All notes',add)+list(NOTES.filter(n=>n[5].includes('Exam')),'Exam')],
+course:['One course',()=>top_('Databases',`<button class="icon" aria-label="Rename course" data-win="course">${icon('pencil')}</button><button class="icon danger" aria-label="Delete course" data-win="delete">${icon('trash')}</button>`+add)+list(NOTES.filter(n=>n[0]==1))],
+new:['New note',()=>form()],edit:['Edit note',()=>form(1)],
+tags:['Tags',()=>top_('Tags',`<button class="main" data-win="tag">${icon('plus')}Add tag</button>`)+`<ul class="list">${TAGS.map(([n,c])=>`<li><span>${n}</span><button class="text" data-go="notes">${c} note${c>1?'s':''}</button><button class="icon" aria-label="Rename ${n}" data-win="tag">${icon('pencil')}</button><button class="icon danger" aria-label="Delete ${n}" data-win="deltag">${icon('trash')}</button></li>`).join('')}</ul>`],
+empty:['Empty shelf',()=>top_('All notes')+`<div style="max-width:360px;margin:0 auto;padding-top:80px;text-align:center"><p style="font-size:18px;font-weight:600">Your shelf is empty</p><p style="color:var(--muted);margin-bottom:20px">Add your first course. Then you can write notes in it.</p><button class="main" data-win="course" style="margin-bottom:24px">${icon('plus')}Add course</button><div style="height:10px;background:var(--wood);border-radius:0 0 3px 3px"></div></div>`]}
+const ask=(title,text,button)=>`<h2 id="wt">${title}</h2><p>${text}</p><div class="end"><button class="quiet" data-close>Cancel</button><button class="main" data-close>${button}</button></div>`
+const name=what=>`<h2 id="wt">Add ${what}</h2><label for="n">Name</label><input id="n" autofocus><div class="end"><button class="quiet" data-close>Cancel</button><button class="main" data-close>Add ${what}</button></div>`
+const WINDOWS={course:()=>name('course'),tag:()=>name('tag'),
+delete:()=>ask('Delete “Databases”?','<b>Its 3 notes are deleted too.</b> This can’t be undone.','Delete course and 3 notes'),
+deltag:()=>ask('Delete “Exam”?','It is removed from 31 notes. The notes stay.','Delete tag'),note:()=>ask('Delete “Joins”?','This can’t be undone.','Delete note')}
+const show=w=>{win.innerHTML=WINDOWS[w]();win.showModal()}
+let [page,extra]=(location.hash.slice(1)||'notes').split('-')
+function draw(){bar.innerHTML=Object.entries(PAGES).map(([k,[t]])=>`<button data-go="${k}" aria-pressed="${k==page}">${t}</button>`).join('')
+view.innerHTML=`<div class="app">${side()}<main>${PAGES[page][1]()}</main></div>`;history.replaceState(0,'','#'+page)}
+document.addEventListener('click',e=>{const b=e.target.closest('button'),d=b?.dataset??{};if('menu' in d)return side_('add');if('cal' in d)cal.hidden=!cal.hidden;side_('remove');if(d.go){page=d.go;win.close();draw();scrollTo(0,0)}if(d.win)show(d.win);if('close' in d)win.close()
+if(b?.classList.contains('chip')&&!d.go)b.ariaPressed=b.ariaPressed!='true'})
+const side_=a=>document.getElementById('side').classList[a]('open')
+draw();if(extra=='menu')side_('add');else if(extra=='calendar')cal.hidden=false;else if(extra)show(extra)
+</script>
+</body>
+</html>
