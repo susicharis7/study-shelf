@@ -17,16 +17,20 @@ erDiagram
         uuid id PK
         varchar email UK
         varchar password_hash
+        timestamptz created_at
     }
     courses {
         int id PK
         uuid user_id FK
         varchar name
+        timestamptz created_at
+        timestamptz updated_at
     }
     tags {
         int id PK
         uuid user_id FK
         varchar name
+        timestamptz created_at
     }
     notes {
         int id PK
@@ -36,6 +40,8 @@ erDiagram
         text body
         varchar status
         date review_due_date
+        timestamptz created_at
+        timestamptz updated_at
     }
     note_tags {
         int note_id PK
