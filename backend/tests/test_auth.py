@@ -314,6 +314,15 @@ def test_logging_out_removes_the_cookie(client: TestClient) -> None:
     assert me(client).status_code == 401
 
 
+def test_another_website_cannot_log_a_user_out(client: TestClient) -> None:
+    # The browser leaves the cookie out of a form sent by another website.
+    response = log_out(client)
+
+    # Removing the cookie here would log the user out anyway.
+    assert response.status_code == 204
+    assert "set-cookie" not in response.headers
+
+
 def test_logging_out_saves_the_token_id_until_it_expires(client: TestClient, db: Session) -> None:
     register(client)
     token = read_token(client.cookies[COOKIE_NAME])

@@ -53,9 +53,11 @@ def log_in(body: LoginRequest, response: Response, db: Database) -> User:
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def log_out(request: Request, response: Response, db: Database) -> None:
     auth.log_out(db, request.cookies.get(COOKIE_NAME, ""))
-    response.delete_cookie(
-        COOKIE_NAME, path="/api", secure=settings.cookie_secure, httponly=True, samesite="lax"
-    )
+    # Another website can send this request, but without the cookie. Then the login stays.
+    if COOKIE_NAME in request.cookies:
+        response.delete_cookie(
+            COOKIE_NAME, path="/api", secure=settings.cookie_secure, httponly=True, samesite="lax"
+        )
 
 
 @router.get("/me", response_model=UserResponse, responses={401: {"description": "Not logged in"}})
