@@ -4,7 +4,7 @@ A personal study library for students. Keep notes for each course, organize them
 
 This is the course project for IT 502 AI-Driven Software Engineering at International Burch University. It is built phase by phase from written specs.
 
-**Status:** Phase 3, authentication. You can register, log in and log out in the browser. The notes page is still empty: courses, notes and tags come in Phases 4 and 5. See the [roadmap](specs/roadmap.md).
+**Status:** Phase 4, core backend. You can register, log in and log out in the browser. The API can create, change, filter and delete courses, tags and notes. The pages for them come in Phase 5. See the [roadmap](specs/roadmap.md).
 
 **Built with:** FastAPI, React with Vite, Tailwind CSS, and PostgreSQL.
 
@@ -72,7 +72,17 @@ make web
 2. Reload the page. You stay logged in for 8 hours.
 3. Choose **Log out** at the bottom of the sidebar. In a narrow window, open the menu first.
 
-To send requests to the API yourself, open an endpoint at <http://localhost:8000/docs> and choose **Try it out**, then **Execute**.
+### Try the API
+
+The pages for courses, tags and notes come in Phase 5. Until then, use the API documentation at <http://localhost:8000/docs>. Open an endpoint, choose **Try it out**, then **Execute**. Your result is under **Server response**.
+
+1. `POST /api/auth/login` with an example user. The other endpoints need this login.
+2. `GET /api/courses` and `GET /api/tags` show the example data with its IDs.
+3. `POST /api/notes` creates a note. Use your own `course_id` and `tag_ids`.
+4. `PATCH /api/notes/{note_id}` changes only the fields you send, for example `{"status": "done"}`.
+5. `GET /api/notes` lists the notes. Filter them by course, status and one or more tags.
+
+Every endpoint and rule is in the [Phase 4 spec](specs/2026-12-24-core-backend/requirements.md).
 
 ### Update and stop
 
