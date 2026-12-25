@@ -10,7 +10,7 @@ The skeleton can be merged when every check passes.
 
 - [x] `make lint` reports no problems
 - [x] `make test` passes, with backend coverage of at least 50%
-- [ ] Both CI jobs are green on the pull request
+- [x] Both CI jobs are green on the pull request
 
 ## Run the app
 
@@ -28,12 +28,12 @@ With the database running:
 curl -i http://localhost:8000/api/health
 ```
 
-- [ ] Returns `200` and `{"status":"ok","database":"ok"}`
+- [x] Returns `200` and `{"status":"ok","database":"ok"}`
 
 After `make db-stop`, run the same command:
 
 - [x] Returns `503` and `{"status":"error","database":"unavailable"}` within about 3 seconds
-- [ ] After `make db`, it returns `200` again without restarting the API
+- [x] After `make db`, it returns `200` again without restarting the API
 
 ## In the browser
 
