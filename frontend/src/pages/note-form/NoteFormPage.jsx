@@ -8,6 +8,7 @@ import { useLeave } from '../../components/note-form/wayBack'
 import PageHeader from '../../components/page-header/PageHeader'
 import ShelfStatus from '../../components/shelf-status/ShelfStatus'
 import { getNote, UNREACHABLE } from '../../services/api'
+import { dropDraft } from '../../stores/drafts'
 import { useShelf } from '../../stores/shelf'
 
 function NewNote() {
@@ -15,6 +16,12 @@ function NewNote() {
   const leave = useLeave()
   const { state } = useLocation()
   const [, courseId] = state?.from?.match(/^\/courses\/(\d+)/) ?? []
+
+  async function save(values) {
+    if (!(await saveNote(null, values))) return false
+    leave('Note saved')
+    return true
+  }
 
   return (
     <NoteForm
@@ -26,7 +33,7 @@ function NewNote() {
         review_due_date: null,
         tag_ids: [],
       }}
-      onSave={async (values) => (await saveNote(null, values)) && leave('Note saved')}
+      onSave={save}
       onCancel={() => leave()}
     />
   )
@@ -38,16 +45,11 @@ function EditNote({ note }) {
   const { title, course_id, body, status, review_due_date } = note
   const start = { title, course_id, body, status, review_due_date, tag_ids: note.tags.map(({ id }) => id) }
 
-  async function save(values) {
-    // A tag that was deleted in another tab is already gone from the note.
-    const known = useShelf.getState().tags.map(({ id }) => id)
-    const before = { ...start, tag_ids: start.tag_ids.filter((id) => known.includes(id)) }
-    const compared = (value) => (Array.isArray(value) ? value.toSorted().join() : value)
-    const changes = Object.entries(values).filter(
-      ([field, value]) => compared(value) !== compared(before[field]),
-    )
-    if (changes.length === 0) return leave()
-    if (await saveNote(note.id, Object.fromEntries(changes))) leave('Note saved')
+  async function save(_, changes) {
+    const changed = Object.keys(changes).length > 0
+    if (changed && !(await saveNote(note.id, changes))) return false
+    leave(changed && 'Note saved')
+    return true
   }
 
   async function remove() {
@@ -55,7 +57,15 @@ function EditNote({ note }) {
     leave('Note deleted')
   }
 
-  return <NoteForm start={start} onSave={save} onCancel={() => leave()} onDelete={remove} />
+  return (
+    <NoteForm
+      id={note.id}
+      start={start}
+      onSave={save}
+      onCancel={() => leave()}
+      onDelete={remove}
+    />
+  )
 }
 
 /** Loads the note before it can be changed. */
@@ -68,7 +78,13 @@ function LoadNote({ id }) {
     let open = true
     getNote(id).then(
       (loaded) => open && setNote(loaded),
-      ({ status }) => open && (status === 404 || status === 422 ? setNote('missing') : setFailed(true)),
+      ({ status }) => {
+        if (!open) return
+        if (status !== 404 && status !== 422) return setFailed(true)
+        // Nobody can save its text any more.
+        dropDraft(id)
+        setNote('missing')
+      },
     )
     return () => {
       open = false

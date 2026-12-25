@@ -277,7 +277,7 @@ test('after an expired login, saving still goes back to the page before the form
   submitForm('Log in')
   await screen.findByLabelText('Title')
   expect(field('Course')).toHaveDisplayValue('Databases')
-  type('Title', 'Joins')
+  expect(field('Title')).toHaveValue('Joins')
   save()
 
   await screen.findByText('Note saved')

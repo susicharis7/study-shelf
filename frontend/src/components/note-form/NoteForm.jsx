@@ -1,11 +1,13 @@
 import { Trash } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { UNREACHABLE } from '../../services/api'
 import { cleanName, tooLong } from '../../services/names'
+import { dropDraft, getDraft, keepDraft } from '../../stores/drafts'
 import { useShelf } from '../../stores/shelf'
 import Button from '../button/Button'
 import DateField from '../date-field/DateField'
 import DeleteWindow from '../delete-window/DeleteWindow'
+import DiscardWindow from '../discard-window/DiscardWindow'
 import Field from '../field/Field'
 import Select from '../select/Select'
 import { STATUSES } from '../status-label/statuses'
@@ -28,29 +30,60 @@ function explain(error) {
   return Object.fromEntries(refused.map((field) => [field, REFUSED[field]]))
 }
 
+const sameValue = (a, b) =>
+  Array.isArray(a) ? a.toSorted().join() === b.toSorted().join() : Object.is(a, b)
+
 /**
  * Writes or changes a note. `start` has its values, with the same names as in the API.
- * `onSave` gets the values to save. `onDelete` is only for a note that already exists.
+ * `id` is missing for a new note. `onDelete` is only for a note that already exists.
+ * `onSave` gets all values and those that changed. It returns whether they were saved.
  */
-export default function NoteForm({ start, onSave, onCancel, onDelete }) {
+export default function NoteForm({ id, start, onSave, onCancel, onDelete }) {
+  const draftOf = id ?? 'new'
+  const [draft] = useState(() => getDraft(draftOf))
   const courses = useShelf((shelf) => shelf.courses)
   const tags = useShelf((shelf) => shelf.tags)
-  const [values, setValues] = useState(start)
-  const [tagText, setTagText] = useState('')
+  const [values, setValues] = useState({ ...start, ...draft?.changes })
+  const [tagText, setTagText] = useState(draft?.tagText ?? '')
   const [errors, setErrors] = useState({})
   const [failures, setFailures] = useState(0)
   const [busy, setBusy] = useState(false)
-  const [deleting, setDeleting] = useState(false)
+  const [asking, setAsking] = useState(null)
   const form = useRef(null)
 
   // Another tab can delete the chosen course or a chosen tag.
   const course = courses.find(({ id }) => id === values.course_id)
-  const tagIds = values.tag_ids.filter((chosen) => tags.some(({ id }) => id === chosen))
+  const existing = (ids) => ids.filter((one) => tags.some((tag) => tag.id === one))
+  const tagIds = existing(values.tag_ids)
   const textTooLong = tooLong(values.body, TEXT_LENGTH, 'text')
 
   useEffect(() => {
     form.current.querySelector('[aria-invalid="true"]')?.focus()
   }, [failures])
+
+  function changesIn(now) {
+    const before = { ...start, tag_ids: existing(start.tag_ids) }
+    return Object.fromEntries(
+      Object.entries(now).filter(([field, value]) => !sameValue(value, before[field])),
+    )
+  }
+
+  const changes = changesIn({ ...values, tag_ids: tagIds })
+  // Choosing only the course of a new note is not worth keeping.
+  const unsaved = Object.keys(changes).some((field) => id || field !== 'course_id') || tagText !== ''
+
+  // After every change, because an expired login can close the form at any time.
+  // `useLayoutEffect` leaves no moment in which another student could log in first.
+  useLayoutEffect(() => {
+    if (!unsaved) dropDraft(draftOf)
+    // A new note keeps its course, wherever the form is opened the next time.
+    else keepDraft(draftOf, { changes: id ? changes : { course_id: values.course_id, ...changes }, tagText })
+  })
+
+  function discard() {
+    dropDraft(draftOf)
+    onCancel()
+  }
 
   function fail(reasons) {
     setErrors(reasons)
@@ -85,7 +118,8 @@ export default function NoteForm({ start, onSave, onCancel, onDelete }) {
     setBusy(true)
     setErrors({})
     try {
-      await onSave({ ...values, title, tag_ids: tagIds })
+      const all = { ...values, title, tag_ids: tagIds }
+      if (await onSave(all, changesIn(all))) dropDraft(draftOf)
     } catch (error) {
       fail(explain(error))
       setBusy(false)
@@ -94,6 +128,11 @@ export default function NoteForm({ start, onSave, onCancel, onDelete }) {
 
   return (
     <>
+      {draft && unsaved && (
+        <p className="mb-4.5 max-w-180 rounded-lg bg-to-study px-3 py-2.5 text-to-study-text">
+          Your text from last time is still here, but it is not saved yet.
+        </p>
+      )}
       <form ref={form} onSubmit={submit} noValidate className="grid max-w-180 gap-4.5">
         <Field
           label="Title"
@@ -151,14 +190,18 @@ export default function NoteForm({ start, onSave, onCancel, onDelete }) {
         )}
         <div className="flex flex-wrap justify-between gap-2.5">
           {onDelete && (
-            <Button look="danger" aria-disabled={busy} onClick={() => !busy && setDeleting(true)}>
+            <Button look="danger" aria-disabled={busy} onClick={() => !busy && setAsking('delete')}>
               <Trash size={20} />
               Delete note
             </Button>
           )}
           {/* These two stay together when there is no room for all three. */}
           <div className="ml-auto flex gap-2.5">
-            <Button look="quiet" aria-disabled={busy} onClick={() => !busy && onCancel()}>
+            <Button
+              look="quiet"
+              aria-disabled={busy}
+              onClick={() => !busy && (unsaved ? setAsking('discard') : onCancel())}
+            >
               Cancel
             </Button>
             <Button type="submit" aria-disabled={busy}>
@@ -167,12 +210,15 @@ export default function NoteForm({ start, onSave, onCancel, onDelete }) {
           </div>
         </div>
       </form>
-      {deleting && (
+      {asking === 'discard' && (
+        <DiscardWindow onDiscard={discard} onClose={() => setAsking(null)} />
+      )}
+      {asking === 'delete' && (
         <DeleteWindow
           name={start.title}
           button="Delete note"
-          onDelete={onDelete}
-          onClose={() => setDeleting(false)}
+          onDelete={() => onDelete().then(() => dropDraft(draftOf))}
+          onClose={() => setAsking(null)}
         >
           This can&apos;t be undone.
         </DeleteWindow>
