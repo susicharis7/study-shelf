@@ -80,7 +80,7 @@ Alembic migrations make every schema change. The app never creates tables on its
 ## Frontend rules
 
 - `src/services/api.js` is the only file that calls the API.
-- Zustand holds the login state, the courses and tags, and unsaved text.
+- Zustand holds the login state, the courses and tags, short messages such as "Note saved", and unsaved text.
 - Every request shows a loading state and a readable error. Empty lists say what to do next.
 - Styles are Tailwind classes in the JSX. `src/index.css` is the only CSS file: it loads Tailwind and names the colors.
 - Only the colors in `src/index.css` exist. Tailwind's own colors are turned off. The design is in the [Phase 3 spec](2026-12-24-authentication/requirements.md#design).
@@ -100,7 +100,7 @@ frontend/src/
 │       └── test/
 │           └── Field.test.jsx
 ├── pages/            # One folder for each page, such as login/
-├── services/         # api.js, the only file that calls the API
+├── services/         # api.js, the only file that calls the API, and rules for names and dates
 ├── stores/           # Zustand stores
 ├── test/             # Tests of the whole app, and the test setup
 ├── App.jsx           # The addresses, and who may open them

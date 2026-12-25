@@ -120,6 +120,6 @@ Approving this spec approves this one.
 |---|---|
 | 1 | About 2,200, of which about 500 are this spec and the design preview |
 | 2 | About 1,500 |
-| 3 | About 1,800 |
+| 3 | About 2,100 |
 
 Half of the code is tests. Notes, filters and the form were first planned as one pull request, but it would have had about 3,000 lines.

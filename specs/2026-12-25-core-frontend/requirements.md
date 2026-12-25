@@ -33,7 +33,6 @@ Open [design/preview.html](design/preview.html) in a browser to try it. The blac
 | ![All notes](design/notes.png) | ![New note](design/note-form.png) |
 | **Tags** | **Deleting a course** |
 | ![Tags](design/tags.png) | ![Deleting a course](design/delete-course.png) |
-
 | **Choosing a review date** | |
 | ![The calendar](design/calendar.png) | |
 
@@ -110,6 +109,7 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 - Mistakes show next to their field, and the first one gets the cursor. A message goes away when its field changes. Nothing that was typed is lost.
 - A text that is too long is never cut off. The form shows how long it is and how long it may be.
 - Saving goes back to the page the student came from, with its filters, and says "Note saved" for 5 seconds. Without such a page, for example after a bookmark, it opens **All notes**. The list loads again from the start.
+- While the note is being saved, its fields can't be changed.
 - Editing sends only the fields that changed. If nothing changed, nothing is sent.
 - If the course, a tag or the note itself was deleted in another tab, saving says so, and what was typed stays.
 - **Delete note** is on the edit page and asks first. It then says "Note deleted".
@@ -124,8 +124,8 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 
 ### Unsaved text
 - Leaving the form without saving keeps the text. Opening the same form again shows it, and says that it is not saved yet. A new note is one form, and every existing note has its own.
-- Only what the student changed is kept. If the note was changed in another tab meanwhile, the other fields show their new values. A new note also keeps its course, but a chosen course alone does not count as unsaved text.
-- A student who leaves while the note is being saved stays on the page they opened. If saving fails then, the text is kept.
+- Only what the student changed is kept. If the note was changed in another tab meanwhile, the other fields show their new values. A new note also keeps its course, once it has one, but a chosen course alone does not count as unsaved text.
+- A student who leaves while the note is being saved stays on the page they opened. If saving fails then, the text is kept. Opening the same form again waits for the answer, so that no note is saved twice.
 - This also works when the login expires while the student is writing: after logging in again, the text is still there. It never appears for another student.
 - **Cancel** throws the changes away, and asks first if there are any: **Keep writing** or **Throw away**.
 - Closing or reloading the tab warns first while there is unsaved text, on every page, because the text is only kept while the tab is open. **Log out** removes it.
