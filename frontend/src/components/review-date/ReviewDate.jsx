@@ -1,14 +1,10 @@
 import { CalendarClock } from 'lucide-react'
+import { writeDay } from '../../services/days'
 
 /** `date` is a day such as "2026-12-26", without a time. */
 export default function ReviewDate({ date }) {
-  // Read and shown in UTC, so no time zone can move it to the day before.
-  const text = new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: date.startsWith(`${new Date().getFullYear()}-`) ? undefined : 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(date))
+  const thisYear = date.startsWith(`${new Date().getFullYear()}-`)
+  const text = writeDay(date, { month: 'short', year: thisYear ? undefined : 'numeric' })
 
   return (
     <span className="inline-flex flex-none items-center gap-1.5 text-sm">

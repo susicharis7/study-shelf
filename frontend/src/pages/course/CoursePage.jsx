@@ -1,6 +1,7 @@
 import { Pencil, Trash } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
+import AddNote from '../../components/add-note/AddNote'
 import DeleteWindow from '../../components/delete-window/DeleteWindow'
 import IconButton from '../../components/icon-button/IconButton'
 import Message from '../../components/message/Message'
@@ -75,7 +76,7 @@ function Course({ id }) {
 
   return (
     <>
-      <PageHeader title={course.name}>
+      <PageHeader title={course.name} action={course.note_count > 0 && <AddNote />}>
         <IconButton label="Rename course" onClick={() => setOpen('rename')}>
           <Pencil size={20} />
         </IconButton>

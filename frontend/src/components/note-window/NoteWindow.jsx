@@ -1,6 +1,8 @@
+import { Pencil } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { getNote, UNREACHABLE } from '../../services/api'
 import Button from '../button/Button'
+import { useWayBack } from '../note-form/wayBack'
 import ReviewDate from '../review-date/ReviewDate'
 import StatusLabel from '../status-label/StatusLabel'
 import TagLabel from '../tag-label/TagLabel'
@@ -11,6 +13,7 @@ export default function NoteWindow({ listed, course, onClose }) {
   const [loaded, setLoaded] = useState(null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(1)
+  const wayBack = useWayBack()
   const note = loaded ?? listed
 
   useEffect(() => {
@@ -60,6 +63,14 @@ export default function NoteWindow({ listed, course, onClose }) {
         {note.tags.map(({ id, name }) => (
           <TagLabel key={id} name={name} whole />
         ))}
+        {error?.status !== 404 && (
+          <div className="ml-auto">
+            <Button look="quiet" to={`/notes/${note.id}/edit`} state={wayBack}>
+              <Pencil size={20} />
+              Edit
+            </Button>
+          </div>
+        )}
       </div>
     </Window>
   )

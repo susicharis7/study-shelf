@@ -4,6 +4,8 @@ import { useLogin } from './login'
 
 export const COURSE_NAME_LENGTH = 100
 export const TAG_NAME_LENGTH = 50
+/** For one note, and for the filters. */
+export const MAX_TAGS = 20
 
 const COLORS = ['bg-red', 'bg-blue', 'bg-green']
 const EMPTY = { status: 'loading', courses: [], tags: [] }
@@ -68,6 +70,15 @@ export const useShelf = create((set, get) => ({
 
   deleteTag(id) {
     return change(gone(api.deleteTag(id)), () => ({ tags: remove(get().tags, id) }))
+  },
+
+  /** Creates a note without `id`. The numbers of notes change too, so both lists load again. */
+  saveNote(id, values) {
+    return change(id ? api.changeNote(id, values) : api.createNote(values), () => ({}))
+  },
+
+  deleteNote(id) {
+    return change(gone(api.deleteNote(id)), () => ({}))
   },
 }))
 

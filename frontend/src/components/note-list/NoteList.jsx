@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { UNREACHABLE } from '../../services/api'
 import { useShelf } from '../../stores/shelf'
+import AddNote from '../add-note/AddNote'
 import Button from '../button/Button'
 import Message from '../message/Message'
 import NoteCard from '../note-card/NoteCard'
@@ -38,7 +39,11 @@ export default function NoteList({ courseId }) {
   )
   const hasNotes = total > 0 || (counted && (filtered || status !== 'ready'))
   if (!hasNotes && status === 'ready') {
-    return <Message title="No notes yet" text="The notes you write will appear here." />
+    return (
+      <Message title="No notes yet" text="The notes you write will appear here.">
+        <AddNote />
+      </Message>
+    )
   }
 
   function clearFilters() {

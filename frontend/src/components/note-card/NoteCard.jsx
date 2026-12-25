@@ -1,6 +1,8 @@
-import { Maximize2 } from 'lucide-react'
+import { Maximize2, Pencil } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import Button from '../button/Button'
+import IconButton from '../icon-button/IconButton'
+import { useWayBack } from '../note-form/wayBack'
 import ReviewDate from '../review-date/ReviewDate'
 import StatusLabel from '../status-label/StatusLabel'
 import TagLabel from '../tag-label/TagLabel'
@@ -14,7 +16,8 @@ const isCut = (element) =>
 export default function NoteCard({ note, course, onExpand }) {
   const card = useRef(null)
   const expand = useRef(null)
-  const { title, preview, has_more: hasMore, status, review_due_date: date, tags } = note
+  const wayBack = useWayBack()
+  const { id, title, preview, has_more: hasMore, status, review_due_date: date, tags } = note
   const shown = tags.slice(0, SHOWN_TAGS)
   const hidden = tags.length - shown.length
 
@@ -42,13 +45,18 @@ export default function NoteCard({ note, course, onExpand }) {
         {course?.name}
       </span>
       <div className="flex min-w-0 flex-1 flex-col rounded-r-lg bg-white py-2 pr-2 pl-4">
-        <h2
-          title={title}
-          data-can-be-cut
-          className="flex-none truncate pr-2 text-lg leading-11 font-bold"
-        >
-          {title}
-        </h2>
+        <div className="flex flex-none">
+          <h2
+            title={title}
+            data-can-be-cut
+            className="min-w-0 flex-1 truncate text-lg leading-11 font-bold"
+          >
+            {title}
+          </h2>
+          <IconButton label={`Edit ${title}`} to={`/notes/${id}/edit`} state={wayBack}>
+            <Pencil size={20} />
+          </IconButton>
+        </div>
         <p data-can-be-cut className="mr-2 line-clamp-4 whitespace-pre-wrap text-muted wrap-anywhere">
           {preview.replace(/^\s*\n/, '').trimEnd()}
         </p>
@@ -59,8 +67,8 @@ export default function NoteCard({ note, course, onExpand }) {
         <div className="flex h-11 flex-none items-center gap-2.5">
           {/* Every tag gets the same room, and what a short one leaves goes to the long ones. */}
           <div className="grid min-w-0 flex-1 auto-cols-[minmax(0,max-content)] grid-flow-col gap-3">
-            {shown.map(({ id, name }) => (
-              <TagLabel key={id} name={name} />
+            {shown.map((tag) => (
+              <TagLabel key={tag.id} name={tag.name} />
             ))}
             {hidden > 0 && <span className="text-sm whitespace-nowrap text-muted">+{hidden} more</span>}
           </div>
