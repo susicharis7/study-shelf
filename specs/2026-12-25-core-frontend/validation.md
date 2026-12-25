@@ -66,27 +66,27 @@ Run `make setup` and `make seed`, then `make api` and `make web`. Open <http://l
 
 ### Automated checks
 
-- [ ] `make lint` reports no problems
-- [ ] `make test` passes, including the tests from earlier phases
+- [x] `make lint` reports no problems
+- [x] `make test` passes, including the tests from earlier phases
 - [ ] Both CI jobs are green on the pull request
 
 ### In the browser
 
-- [ ] A note with two tags, one of them new, a status and a review date can be created. It is then first in the list
-- [ ] Editing changes only what was edited, and deleting asks first
-- [ ] A review date can be chosen in the calendar, with the mouse and with the keyboard, and removed with **Clear**
-- [ ] A title that is missing shows a message at the field, and the text stays
-- [ ] Leaving a half-written note and coming back shows the text again. **Cancel** removes it
-- [ ] The address of the first user's note shows "not found" to the second user
+- [x] A note with two tags, one of them new, a status and a review date can be created. It is then first in the list
+- [x] Editing changes only what was edited, and deleting asks first
+- [x] A review date can be chosen in the calendar, with the mouse and with the keyboard, and removed with **Clear**
+- [x] A title that is missing shows a message at the field, and the text stays
+- [x] Leaving a half-written note and coming back shows the text again. **Cancel** removes it
+- [x] The address of the first user's note shows "not found" to the second user
 
 ### Design
 
 - [ ] The form and the calendar match the images in [requirements.md](requirements.md)
-- [ ] All fields and buttons of the form have the same height, also on a phone
-- [ ] At 390 pixels wide, nothing is cut off and the page does not scroll sideways
-- [ ] Everything works with only the keyboard
+- [x] All fields and buttons of the form have the same height, also on a phone
+- [x] At 390 pixels wide, nothing is cut off and the page does not scroll sideways
+- [x] Everything works with only the keyboard
 
 ### Safety
 
-- [ ] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
-- [ ] The pull request contains no keys, passwords or connection strings
+- [x] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
+- [x] The pull request contains no keys, passwords or connection strings
