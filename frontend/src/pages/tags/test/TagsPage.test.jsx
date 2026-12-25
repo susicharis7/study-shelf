@@ -3,6 +3,7 @@ import { beforeEach, expect, test } from 'vitest'
 import {
   answers,
   click,
+  COURSES,
   openApp,
   requests,
   resetApi,
@@ -40,6 +41,18 @@ test('the sidebar opens the list of tags, each with its number of notes', async 
   expect(rows()).toEqual(['Exam4 notes', 'Practice1 note', 'Reading0 notes'])
 })
 
+test('the number of notes opens the notes with this tag', async () => {
+  answers({ 'GET /courses': [200, COURSES] })
+  await openTags()
+  expect(screen.queryByRole('link', { name: /Reading/ })).not.toBeInTheDocument()
+
+  click('link', '4 notes with Exam')
+
+  await screen.findByRole('heading', { name: 'All notes' })
+  expect(window.location.pathname + window.location.search).toBe('/?tag=3')
+  expect(await screen.findByRole('button', { name: 'Exam', pressed: true })).toBeInTheDocument()
+})
+
 test('without tags, the page says what they are for and offers to add one', async () => {
   answers({ 'GET /tags': [200, []] })
   openApp('/tags')
@@ -51,7 +64,7 @@ test('without tags, the page says what they are for and offers to add one', asyn
 
   await waitFor(() => expect(rows()).toEqual(['Exam4 notes']))
   expect(bodyOf('POST /tags')).toEqual({ name: 'Exam' })
-  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 })
 
 test('shows an error when the tags can not be loaded, and can try again', async () => {
@@ -97,7 +110,7 @@ test('renaming changes the name and its place', async () => {
 
   await waitFor(() => expect(rows()).toEqual(['Practice1 note', 'Reading0 notes', 'Test4 notes']))
   expect(bodyOf('PATCH /tags/3')).toEqual({ name: 'Test' })
-  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 })
 
 test('renaming a tag that was deleted in another tab says so', async () => {
@@ -133,7 +146,7 @@ test.each([
 
   await waitFor(() => expect(rows()).toHaveLength(2))
   expect(page().queryByText(name)).not.toBeInTheDocument()
-  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   // Its button is gone, so the keyboard continues at the start of the page.
-  expect(screen.getByRole('main')).toHaveFocus()
+  await waitFor(() => expect(screen.getByRole('main')).toHaveFocus())
 })

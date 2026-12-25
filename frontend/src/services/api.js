@@ -91,10 +91,12 @@ export function deleteTag(id) {
   return request(`/tags/${id}`, { method: 'DELETE' })
 }
 
-/** One part of the notes, without their whole text: `{ items, total }`. */
-export function getNotes({ courseId, offset }) {
+/** One part of the notes that match, without their whole text: `{ items, total }`. */
+export function getNotes({ courseId, status, tagIds, offset }) {
   const query = new URLSearchParams()
   if (courseId) query.set('course_id', courseId)
+  if (status) query.set('status', status)
+  tagIds.forEach((id) => query.append('tag_id', id))
   if (offset) query.set('offset', offset)
   return request(query.size ? `/notes?${query}` : '/notes')
 }
