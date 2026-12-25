@@ -8,17 +8,17 @@ The skeleton can be merged when every check passes.
 
 ## Automated checks
 
-- [ ] `make lint` reports no problems
-- [ ] `make test` passes, with backend coverage of at least 50%
+- [x] `make lint` reports no problems
+- [x] `make test` passes, with backend coverage of at least 50%
 - [ ] Both CI jobs are green on the pull request
 
 ## Run the app
 
 Follow the README from the start:
 
-- [ ] `make setup` finishes without errors
-- [ ] `make db` starts the database, and running it a second time does no harm
-- [ ] `make api` and `make web` start in two terminals
+- [x] `make setup` finishes without errors
+- [x] `make db` starts the database, and running it a second time does no harm
+- [x] `make api` and `make web` start in two terminals
 
 ## Health endpoint
 
@@ -32,25 +32,25 @@ curl -i http://localhost:8000/api/health
 
 After `make db-stop`, run the same command:
 
-- [ ] Returns `503` and `{"status":"error","database":"unavailable"}` within about 3 seconds
+- [x] Returns `503` and `{"status":"error","database":"unavailable"}` within about 3 seconds
 - [ ] After `make db`, it returns `200` again without restarting the API
 
 ## In the browser
 
 Open `http://localhost:5173`:
 
-- [ ] Shows "The API and database are connected."
-- [ ] With the database stopped, a reload shows "The API is running, but it can't reach the database."
-- [ ] With the API stopped, a reload shows "Can't reach the API."
-- [ ] The page is readable at phone width
+- [x] Shows "The API and database are connected."
+- [x] With the database stopped, a reload shows "The API is running, but it can't reach the database."
+- [x] With the API stopped, a reload shows "Can't reach the API."
+- [x] The page is readable at phone width
 
 ## Database in DBeaver
 
 Connect to host `localhost`, port `5433`, user `study_shelf`, no password:
 
-- [ ] `study_shelf` and `study_shelf_test` both exist, and neither has any tables yet
+- [x] `study_shelf` and `study_shelf_test` both exist, and neither has any tables yet
 
 ## Safety
 
-- [ ] `git ls-files | grep .env` lists only the two `.env.example` files
-- [ ] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
+- [x] `git ls-files | grep .env` lists only the two `.env.example` files
+- [x] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
