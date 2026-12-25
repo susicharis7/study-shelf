@@ -35,7 +35,34 @@ Run `make setup` and `make seed`, then `make api` and `make web`. Open <http://l
 - [x] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
 - [x] The pull request contains no keys, passwords or connection strings
 
-## Pull request 2: notes and filters
+## Pull request 2: note cards and filters
+
+### Automated checks
+
+- [ ] `make lint` reports no problems
+- [ ] `make test` passes, including the tests from earlier phases
+- [ ] Both CI jobs are green on the pull request
+
+### In the browser
+
+- [ ] **Expand** appears only when something does not fit, and shows the whole note
+- [ ] A course, two tags and a status together show only the notes that match all of them, also after a reload
+- [ ] The number of notes on the tags page opens the notes with that tag, and the Back button returns
+- [ ] With more than 24 notes, **Load more** adds the rest, and no note appears twice
+- [ ] The second user sees none of the first user's notes
+
+### Design
+
+- [ ] The cards and filters match the images in [requirements.md](requirements.md). The pencil and **Add note** follow in pull request 3
+- [ ] At 390 pixels wide, nothing is cut off and the page does not scroll sideways
+- [ ] Everything works with only the keyboard
+
+### Safety
+
+- [ ] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
+- [ ] The pull request contains no keys, passwords or connection strings
+
+## Pull request 3: note form
 
 ### Automated checks
 
@@ -47,18 +74,14 @@ Run `make setup` and `make seed`, then `make api` and `make web`. Open <http://l
 
 - [ ] A note with two tags, one of them new, a status and a review date can be created. It is then first in the list
 - [ ] Editing changes only what was edited, and deleting asks first
-- [ ] **Expand** appears only when something does not fit, and shows the whole note
-- [ ] A course, two tags and a status together show only the notes that match all of them, also after a reload
-- [ ] The number of notes on the tags page opens the notes with that tag, and the Back button returns
-- [ ] With more than 24 notes, **Load more** adds the rest, and no note appears twice
 - [ ] A review date can be chosen in the calendar, with the mouse and with the keyboard, and removed with **Clear**
 - [ ] A title that is missing shows a message at the field, and the text stays
 - [ ] Leaving a half-written note and coming back shows the text again. **Cancel** removes it
-- [ ] The second user sees none of the first user's notes, and the address of one shows "not found"
+- [ ] The address of the first user's note shows "not found" to the second user
 
 ### Design
 
-- [ ] The notes, the form and the calendar match the images in [requirements.md](requirements.md)
+- [ ] The form and the calendar match the images in [requirements.md](requirements.md)
 - [ ] All fields and buttons of the form have the same height, also on a phone
 - [ ] At 390 pixels wide, nothing is cut off and the page does not scroll sideways
 - [ ] Everything works with only the keyboard
