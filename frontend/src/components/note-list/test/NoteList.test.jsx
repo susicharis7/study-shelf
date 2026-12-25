@@ -83,7 +83,7 @@ test('Load more adds the next notes, and the keyboard continues there', async ()
   await waitFor(() => expect(titles()).toEqual(titlesOf(notes(1, 30))))
   expect(requests('GET /notes?offset=24')).toHaveLength(1)
   expect(screen.queryByRole('button', { name: /Load/ })).not.toBeInTheDocument()
-  expect(screen.getByText('Note 25').closest('li')).toHaveFocus()
+  await waitFor(() => expect(screen.getByText('Note 25').closest('li')).toHaveFocus())
 })
 
 test('Load more in a course asks only for its notes', async () => {

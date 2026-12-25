@@ -70,7 +70,7 @@ test('a new course opens and takes its place in the pile', async () => {
   expect(bodyOf('POST /courses')).toEqual({ name: 'Calculus' })
   expect(books().slice(0, 3)).toEqual(['AI-Driven Software Engineering', 'Calculus', 'Databases'])
   expect(colors()).toEqual(['blue', 'blue', 'red', 'red', 'green'])
-  expect(windows()).toHaveLength(0)
+  await waitFor(() => expect(windows()).toHaveLength(0))
 })
 
 test('an empty shelf offers to add the first course', async () => {
@@ -85,7 +85,7 @@ test('an empty shelf offers to add the first course', async () => {
   saveName('Databases')
 
   expect(await title('Databases')).toBeInTheDocument()
-  expect(windows()).toHaveLength(0)
+  await waitFor(() => expect(windows()).toHaveLength(0))
 })
 
 test('a name that is already used keeps the window open', async () => {
@@ -119,7 +119,7 @@ test('renaming changes the page and the pile', async () => {
     'SQL',
   ])
   expect(colors()).toEqual(['blue', 'red', 'green', 'red'])
-  expect(windows()).toHaveLength(0)
+  await waitFor(() => expect(windows()).toHaveLength(0))
 })
 
 test('after a change, the lists are loaded again', async () => {
@@ -164,7 +164,7 @@ test.each([
   expect(window.history.length).toBe(pagesBefore)
   // The colors take turns again, as if the deleted course had never been there.
   expect(new Set(colors()).size).toBe(3)
-  expect(windows()).toHaveLength(0)
+  await waitFor(() => expect(windows()).toHaveLength(0))
 })
 
 test('a course that could not be deleted stays', async () => {
