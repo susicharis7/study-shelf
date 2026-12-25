@@ -102,9 +102,13 @@ async function change(request, update) {
 
 /** An item that was already deleted, for example in another tab, is what the student wanted. */
 function gone(request) {
-  return request.catch((error) => {
-    if (error.status !== 404) throw error
-  })
+  return request.then(
+    () => true,
+    (error) => {
+      if (error.status !== 404) throw error
+      return true
+    },
+  )
 }
 
 // The next user must never see this shelf, not even in an answer that arrives late.

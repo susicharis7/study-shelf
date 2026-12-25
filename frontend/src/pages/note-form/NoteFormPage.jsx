@@ -8,7 +8,7 @@ import { useLeave } from '../../components/note-form/wayBack'
 import PageHeader from '../../components/page-header/PageHeader'
 import ShelfStatus from '../../components/shelf-status/ShelfStatus'
 import { getNote, UNREACHABLE } from '../../services/api'
-import { dropDraft } from '../../stores/drafts'
+import { dropDraft, useDrafts } from '../../stores/drafts'
 import { useShelf } from '../../stores/shelf'
 
 function NewNote() {
@@ -53,8 +53,7 @@ function EditNote({ note }) {
   }
 
   async function remove() {
-    await deleteNote(note.id)
-    leave('Note deleted')
+    if (await deleteNote(note.id)) leave('Note deleted')
   }
 
   return (
@@ -66,6 +65,15 @@ function EditNote({ note }) {
       onDelete={remove}
     />
   )
+}
+
+/** The note of this form can still be on its way to the API, when the student left it meanwhile. */
+function AfterSaving({ form, children }) {
+  const saving = useDrafts((drafts) => drafts.saving[form])
+  const [wait, setWait] = useState(saving)
+
+  if (wait && !saving) setWait(false)
+  return wait ? <p className="text-muted">Saving the note…</p> : children
 }
 
 /** Loads the note before it can be changed. */
@@ -132,12 +140,24 @@ export default function NoteFormPage() {
   const empty = useShelf((shelf) => shelf.courses.length === 0)
 
   if (status === 'ready' && id) {
-    return /^\d+$/.test(id) ? <LoadNote key={id} id={id} /> : <NoteNotFound />
+    return /^\d+$/.test(id) ? (
+      <AfterSaving key={id} form={id}>
+        <LoadNote id={id} />
+      </AfterSaving>
+    ) : (
+      <NoteNotFound />
+    )
   }
   return (
     <>
       <PageHeader title={id ? 'Edit note' : 'New note'} />
-      {status !== 'ready' ? <ShelfStatus /> : empty ? <EmptyShelf /> : <NewNote />}
+      {status !== 'ready' && <ShelfStatus />}
+      {status === 'ready' && empty && <EmptyShelf />}
+      {status === 'ready' && !empty && (
+        <AfterSaving form="new">
+          <NewNote />
+        </AfterSaving>
+      )}
     </>
   )
 }

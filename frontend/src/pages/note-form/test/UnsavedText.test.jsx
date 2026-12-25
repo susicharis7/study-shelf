@@ -86,6 +86,19 @@ test('a new note keeps the course it was opened from', async () => {
   expect(field('Course')).toHaveDisplayValue('Networks')
 })
 
+test('a new note without a course gets the one it is opened from next', async () => {
+  openApp('/')
+  await openForm('Add note')
+  type('Title', 'Half a note')
+  await leaveForm()
+  click('link', /^Networks/)
+  await screen.findByRole('heading', { name: 'Networks' })
+  fireEvent.click(screen.getAllByRole('link', { name: 'Add note' })[0])
+
+  expect(await screen.findByLabelText('Title')).toHaveValue('Half a note')
+  expect(field('Course')).toHaveDisplayValue('Networks')
+})
+
 test('every note has its own text, and only the changes are kept', async () => {
   openApp('/')
   await openForm('Edit Note 1')
@@ -291,6 +304,50 @@ test.each([
 
   expect(window.location.pathname).toBe('/courses/12')
   expect(tabWarns()).toBe(kept)
+})
+
+test.each([
+  ['is saved', [201, NOTE], ''],
+  ['is not saved', [500, {}], 'Joins'],
+])('opening the form again waits until the note %s', async (_, answer, title) => {
+  let answerLate
+  answers({ 'POST /notes': new Promise((resolve) => (answerLate = resolve)) })
+  openApp('/')
+  await openForm('Add note')
+  type('Title', 'Joins')
+  type('Course', '5')
+  click('button', 'Save note')
+  await leaveForm()
+  click('link', 'Add note')
+  expect(await screen.findByText('Saving the note…')).toBeInTheDocument()
+  expect(screen.queryByLabelText('Title')).not.toBeInTheDocument()
+
+  await act(async () => answerLate(answer))
+  expect(await screen.findByLabelText('Title')).toHaveValue(title)
+  expect(tabWarns()).toBe(title !== '')
+  expect(window.location.pathname).toBe('/notes/new')
+})
+
+test('nothing can be changed or cancelled while the note is being saved', async () => {
+  let answerLate
+  answers({ 'PATCH /notes/1': new Promise((resolve) => (answerLate = resolve)) })
+  openApp('/')
+  await openForm('Edit Note 1')
+  type('Title', 'My joins')
+  click('button', 'Save note')
+  type('Text', 'Too late')
+  type('Tags (optional)', 'Week')
+  click('button', 'Exam')
+  click('button', 'Cancel')
+  click('button', 'Delete note')
+
+  expect(field('Text')).toHaveValue(NOTE.body)
+  expect(field('Tags (optional)')).toHaveValue('')
+  expect(screen.getByRole('button', { name: 'Exam' })).toHaveAttribute('aria-pressed', 'false')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  await act(async () => answerLate([500, {}]))
+  type('Text', 'Now it works')
+  expect(field('Text')).toHaveValue('Now it works')
 })
 
 test('the text of a deleted note is gone', async () => {

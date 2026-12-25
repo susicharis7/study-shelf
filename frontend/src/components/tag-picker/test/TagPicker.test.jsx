@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useState } from 'react'
 import { beforeEach, expect, test } from 'vitest'
+import { useLogin } from '../../../stores/login'
 import { useShelf } from '../../../stores/shelf'
-import { answers, click, requests, resetApi, TAGS } from '../../../test/fakeApi'
+import { answers, click, requests, resetApi, TAGS, USER } from '../../../test/fakeApi'
 import TagPicker from '../TagPicker'
 
 const field = () => screen.getByLabelText('Tags', { selector: 'input' })
@@ -96,6 +97,35 @@ test.each([
   expect(field()).toHaveValue('Formulas')
   type('Formula')
   expect(screen.queryByText(text)).not.toBeInTheDocument()
+})
+
+test('a tag that another tab created meanwhile can be chosen, and the message goes away', async () => {
+  show()
+  answers({
+    'POST /tags': [409, {}],
+    'GET /tags': [200, [...TAGS, { id: 9, name: 'Week 1', note_count: 0 }]],
+  })
+  useLogin.setState({ user: USER })
+  type('Week 1')
+  click('button', 'Create “Week 1”')
+  expect(await screen.findByText(/You already have a tag/)).toBeInTheDocument()
+  fireEvent.click(await screen.findByRole('button', { name: 'Week 1' }))
+
+  expect(chosen()).toEqual(['Week 1'])
+  expect(field()).toBeValid()
+})
+
+test('a tag that is chosen while another one is created stays chosen', async () => {
+  show()
+  let answer
+  answers({ 'POST /tags': new Promise((resolve) => (answer = resolve)) })
+  type('ex')
+  click('button', 'Create “ex”')
+  click('button', 'Exam')
+  answers({ 'GET /tags': [200, [...TAGS, { id: 9, name: 'ex', note_count: 0 }]] })
+  answer([201, { id: 9, name: 'ex', note_count: 0 }])
+
+  await waitFor(() => expect(chosen()).toEqual(['Exam', 'ex']))
 })
 
 test('a name that is too long can not be created', () => {

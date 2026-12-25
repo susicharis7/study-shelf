@@ -36,6 +36,8 @@ test('opens at the chosen day, with weeks that start on Monday', () => {
   expect(field()).toHaveTextContent('14 February 2027')
   expect(screen.getByRole('grid', { name: 'February 2027' })).toBeInTheDocument()
   expect(document.querySelector('th')).toHaveTextContent('Mo')
+  // This month needs only four weeks, but the buttons below must stay in place.
+  expect(document.querySelectorAll('tbody tr')).toHaveLength(6)
   expect(button('Sunday, 14 February 2027, selected')).toHaveFocus()
 })
 

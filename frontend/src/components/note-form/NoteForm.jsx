@@ -2,7 +2,7 @@ import { Trash } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { UNREACHABLE } from '../../services/api'
 import { cleanName, tooLong } from '../../services/names'
-import { dropDraft, getDraft, keepDraft } from '../../stores/drafts'
+import { dropDraft, getDraft, keepDraft, setSaving } from '../../stores/drafts'
 import { useShelf } from '../../stores/shelf'
 import Button from '../button/Button'
 import DateField from '../date-field/DateField'
@@ -77,7 +77,7 @@ export default function NoteForm({ id, start, onSave, onCancel, onDelete }) {
   useLayoutEffect(() => {
     if (!unsaved) dropDraft(draftOf)
     // A new note keeps its course, wherever the form is opened the next time.
-    else keepDraft(draftOf, { changes: id ? changes : { course_id: values.course_id, ...changes }, tagText })
+    else keepDraft(draftOf, { changes: !id && course ? { course_id: course.id, ...changes } : changes, tagText })
   })
 
   function discard() {
@@ -92,8 +92,15 @@ export default function NoteForm({ id, start, onSave, onCancel, onDelete }) {
 
   /** `value` can also be a function that makes the new value from the current one. */
   const set = (name) => (value) => {
+    // It would get lost, because the note is already on its way.
+    if (busy) return
     setValues((now) => ({ ...now, [name]: value instanceof Function ? value(now[name]) : value }))
     setErrors((now) => ({ ...now, [name]: undefined }))
+  }
+  function typeTag(text) {
+    if (busy) return
+    setTagText(text)
+    setErrors((now) => ({ ...now, tag_ids: undefined, tag_text: undefined }))
   }
   const typeInto = (name) => (event) => set(name)(event.target.value)
 
@@ -116,6 +123,7 @@ export default function NoteForm({ id, start, onSave, onCancel, onDelete }) {
     if (mistakes) return fail(mistakes)
 
     setBusy(true)
+    setSaving(draftOf, true)
     setErrors({})
     try {
       const all = { ...values, title, tag_ids: tagIds }
@@ -123,6 +131,8 @@ export default function NoteForm({ id, start, onSave, onCancel, onDelete }) {
     } catch (error) {
       fail(explain(error))
       setBusy(false)
+    } finally {
+      setSaving(draftOf, false)
     }
   }
 
@@ -133,12 +143,13 @@ export default function NoteForm({ id, start, onSave, onCancel, onDelete }) {
           Your text from last time is still here, but it is not saved yet.
         </p>
       )}
-      <form ref={form} onSubmit={submit} noValidate className="grid max-w-180 gap-4.5">
+      <form ref={form} onSubmit={submit} noValidate className="grid max-w-180 grid-cols-1 gap-4.5">
         <Field
           label="Title"
           autoComplete="off"
           value={values.title}
           onChange={typeInto('title')}
+          readOnly={busy}
           error={errors.title}
         />
         <Select
@@ -159,6 +170,7 @@ export default function NoteForm({ id, start, onSave, onCancel, onDelete }) {
           label="Text"
           value={values.body}
           onChange={typeInto('body')}
+          readOnly={busy}
           error={textTooLong || errors.body}
         />
         <div className="grid gap-4.5 md:grid-cols-2">
@@ -179,9 +191,9 @@ export default function NoteForm({ id, start, onSave, onCancel, onDelete }) {
           label="Tags (optional)"
           chosenIds={tagIds}
           text={tagText}
-          error={errors.tag_ids || (tagText && errors.tag_text)}
+          error={errors.tag_ids || errors.tag_text}
           onChange={set('tag_ids')}
-          onText={setTagText}
+          onText={typeTag}
         />
         {errors.form && (
           <p role="alert" className="font-semibold text-red">

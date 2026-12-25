@@ -131,7 +131,7 @@ test('a tag that is typed but not chosen is not lost', async () => {
   expect(field('Tags (optional)')).toHaveAccessibleDescription(/Choose or create this tag/)
   expect(field('Tags (optional)')).toHaveFocus()
   expect(requests('POST /notes')).toHaveLength(0)
-  type('Tags (optional)', '')
+  type('Tags (optional)', 'Week 2')
   expect(screen.queryByText(/Choose or create this tag/)).not.toBeInTheDocument()
 })
 
@@ -299,6 +299,33 @@ test('a note that is saved late does not move the next student to another page',
   expect(address()).toBe('/notes/new')
   expect(screen.queryByText('Note saved')).not.toBeInTheDocument()
   expect(field('Title')).toHaveValue('')
+})
+
+test('the next student never sees what the last one did', async () => {
+  let answerLate
+  answers({ 'DELETE /notes/1': new Promise((resolve) => (answerLate = resolve)) })
+  await open('Edit Note 1')
+  click('button', 'Delete note')
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete note' }))
+  answers({ 'GET /auth/me': [200, { id: 'another-id', email: 'second@example.com' }] })
+  fireEvent.focus(window)
+  await screen.findByText('second@example.com')
+  await act(async () => answerLate([204, null]))
+  expect(screen.queryByText('Note deleted')).not.toBeInTheDocument()
+
+  // Also not a message that is already on the page.
+  answers({ 'POST /notes': [201, NOTE] })
+  fireEvent.click(await screen.findByRole('link', { name: /^All notes/ }))
+  fireEvent.click(await screen.findByRole('link', { name: 'Add note' }))
+  await screen.findByLabelText('Title')
+  type('Title', 'Joins')
+  type('Course', '5')
+  save()
+  await screen.findByText('Note saved')
+  answers({ 'GET /auth/me': [200, USER] })
+  fireEvent.focus(window)
+  await screen.findByText(USER.email)
+  expect(screen.queryByText('Note saved')).not.toBeInTheDocument()
 })
 
 test('"Note saved" disappears after 5 seconds', async () => {

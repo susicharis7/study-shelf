@@ -28,6 +28,7 @@ export default function TagPicker({ label, chosenIds, text, error, onChange, onT
 
   /** Empties the field for the next tag. */
   function change(ids) {
+    setRefused()
     onChange(ids)
     if (!text) return
     onText('')
@@ -58,7 +59,7 @@ export default function TagPicker({ label, chosenIds, text, error, onChange, onT
   }
 
   return (
-    <div className="grid gap-2.5">
+    <div className="grid grid-cols-1 gap-2.5">
       <Labelled
         label={label}
         error={nameTooLong || refused || error}
