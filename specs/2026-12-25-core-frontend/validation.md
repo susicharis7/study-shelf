@@ -41,7 +41,7 @@ Run `make setup` and `make seed`, then `make api` and `make web`. Open <http://l
 
 - [x] `make lint` reports no problems
 - [x] `make test` passes, including the tests from earlier phases
-- [ ] Both CI jobs are green on the pull request
+- [x] Both CI jobs are green on the pull request
 
 ### In the browser
 
@@ -53,7 +53,7 @@ Run `make setup` and `make seed`, then `make api` and `make web`. Open <http://l
 
 ### Design
 
-- [ ] The cards and filters match the images in [requirements.md](requirements.md). The pencil and **Add note** follow in pull request 3
+- [x] The cards and filters match the images in [requirements.md](requirements.md). The pencil and **Add note** follow in pull request 3
 - [x] At 390 pixels wide, nothing is cut off and the page does not scroll sideways
 - [x] Everything works with only the keyboard
 
