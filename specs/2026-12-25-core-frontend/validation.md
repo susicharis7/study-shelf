@@ -49,6 +49,7 @@ Run `make setup` and `make seed`, then `make api` and `make web`. Open <http://l
 - [ ] Editing changes only what was edited, and deleting asks first
 - [ ] **Expand** appears only when something does not fit, and shows the whole note
 - [ ] A course, two tags and a status together show only the notes that match all of them, also after a reload
+- [ ] The number of notes on the tags page opens the notes with that tag, and the Back button returns
 - [ ] With more than 24 notes, **Load more** adds the rest, and no note appears twice
 - [ ] A review date can be chosen in the calendar, with the mouse and with the keyboard, and removed with **Clear**
 - [ ] A title that is missing shows a message at the field, and the text stays

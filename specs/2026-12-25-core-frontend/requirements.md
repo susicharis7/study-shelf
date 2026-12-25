@@ -72,7 +72,7 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 ### Tags page
 - A list of all tags, sorted by name, with buttons to rename and delete each one.
 - All rows have the same height. A name that needs more than two lines is cut off with "…". The whole name shows under the mouse and in the window for renaming.
-- The number of notes is a link to the notes with this tag. It is only text until pull request 2.
+- The number of notes is a link to the notes with this tag. It is only text for a tag without notes, and for every tag until pull request 2.
 - Deleting asks first, and says how many notes lose the tag. The notes stay.
 
 ### Names
@@ -91,10 +91,13 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 
 ### Filters
 - **Status** is one of All, To study, In progress and Done.
-- **Tags** can be several, and a note must have all of them. The row shows the chosen tags and the first tags by name, 10 in total, and **More** shows the rest. At most 20 can be chosen.
+- **Tags** can be several, and a note must have all of them. The row shows the chosen tags and the first tags by name, 10 in total, and **More** shows the rest. **Fewer** hides them again. At most 20 can be chosen, and the page says so when that is reached.
+- A chosen filter has a dark background, and a chosen tag an ✕. It keeps its size and place, so nothing moves under the mouse. A tag name that is too long for its button is cut off with "…", and shows whole under the mouse.
+- On a phone, each row of filters is one line that scrolls sideways.
 - The course is chosen in the sidebar, and the filters also work there. Opening another course starts without filters.
-- The filters are in the address, for example `/courses/3?status=done&tag=5&tag=8`. Reloading, a bookmark and the Back button keep them. A value in the address that can't be right is ignored.
-- The page shows how many notes match, and **Clear filters** when a filter is on.
+- The filters are in the address, for example `/courses/3?status=done&tag=5&tag=8`. Reloading, a bookmark and the Back button keep them. A value in the address that can't be right is ignored, also a tag that was deleted.
+- The page shows how many notes match, and **Clear filters** when a filter is on. The keyboard then continues at the first filter.
+- A course without notes shows no filters, because there is nothing to filter.
 - When filters change quickly, only the answer to the last one counts.
 
 ### Note form
@@ -125,9 +128,9 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 | Loading | That it is loading. While a filter changes, the old cards stay until the new ones arrive |
 | No courses | "Your shelf is empty", with **Add course** |
 | Courses, but no notes | "No notes yet", with **Add note** |
-| No note matches the filters | That nothing matches, with **Clear filters** |
+| No note matches the filters | "No notes match", with **Clear filters**. The filters stay visible |
 | No tags | What tags are for, with **Add tag**. The filter row for tags is hidden |
-| Loading fails | An error with **Try again** |
+| Loading fails | An error with **Try again**. The filters stay visible |
 | **Load more** fails | The cards stay, with an error next to the button |
 | Saving or deleting fails | An error in the form or window. What was typed stays |
 
