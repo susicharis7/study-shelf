@@ -123,10 +123,12 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 - At most 20 tags can be chosen.
 
 ### Unsaved text
-- Leaving the form without saving keeps the text. Opening the same form again shows it, and says that it is not saved yet.
+- Leaving the form without saving keeps the text. Opening the same form again shows it, and says that it is not saved yet. A new note is one form, and every existing note has its own.
+- Only what the student changed is kept. If the note was changed in another tab meanwhile, the other fields show their new values. A new note also keeps its course, but a chosen course alone does not count as unsaved text.
+- A student who leaves while the note is being saved stays on the page they opened. If saving fails then, the text is kept.
 - This also works when the login expires while the student is writing: after logging in again, the text is still there. It never appears for another student.
-- **Cancel** throws the changes away, and asks first if there are any.
-- Closing or reloading the tab warns first, because the text is only kept while the tab is open. **Log out** removes it.
+- **Cancel** throws the changes away, and asks first if there are any: **Keep writing** or **Throw away**.
+- Closing or reloading the tab warns first while there is unsaved text, on every page, because the text is only kept while the tab is open. **Log out** removes it.
 
 ## Loading, empty and error states
 
