@@ -125,12 +125,28 @@ test('a note that moved into the next part is shown once, and Load more ends', a
   expect(await screen.findByText('25 of 26 notes')).toBeInTheDocument()
   expect(titles()).toEqual(titlesOf(notes(1, 25)))
 
+  screen.getByRole('button', { name: 'Load more' }).focus()
   click('button', 'Load more')
 
   await waitFor(() =>
     expect(screen.queryByRole('button', { name: /Load/ })).not.toBeInTheDocument(),
   )
   expect(titles()).toHaveLength(25)
+  await waitFor(() => expect(screen.getByText('Note 25').closest('li')).toHaveFocus())
+})
+
+test('when notes were deleted meanwhile, Load more starts the list again', async () => {
+  answers({ 'GET /notes': list(notes(1, 24), 30) })
+  openApp('/')
+  await screen.findByText('24 of 30 notes')
+  // Notes 1 and 2 are gone, so the next part would skip notes 25 and 26.
+  answers({ 'GET /notes': list(notes(3, 26), 28), 'GET /notes?offset=24': list(notes(27, 30), 28) })
+  click('button', 'Load more')
+
+  expect(await screen.findByText('24 of 28 notes')).toBeInTheDocument()
+  expect(titles()).toEqual(titlesOf(notes(3, 26)))
+  click('button', 'Load more')
+  await waitFor(() => expect(titles()).toEqual(titlesOf(notes(3, 30))))
 })
 
 test('the notes of one student are never shown to the next one', async () => {

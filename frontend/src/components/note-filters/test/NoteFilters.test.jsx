@@ -68,6 +68,24 @@ test('a status, two tags and a course together ask only for the notes that match
   expect(screen.getByRole('status')).toHaveTextContent('1 note')
 })
 
+test('clicks that follow each other at once all count', async () => {
+  await openNotes()
+  const buttons = ['Done', 'Exam', 'Practice', 'Reading', 'Reading'].map((name) =>
+    screen.getByRole('button', { name }),
+  )
+  // Not in `act`, which would finish everything after each click. Between two real clicks, a
+  // browser only finishes what React wants to have done at once.
+  globalThis.IS_REACT_ACT_ENVIRONMENT = false
+  for (const button of buttons) {
+    button.click()
+    await Promise.resolve()
+  }
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true
+
+  await waitFor(() => expect(chosen()).toEqual(['Done', 'Exam', 'Practice']))
+  expect(address()).toBe('/?status=done&tag=3&tag=7')
+})
+
 test('the filters in the address are used after a reload, and each can be removed', async () => {
   answers({
     'GET /notes?status=to_study&tag_id=3': list(note(1)),
@@ -142,6 +160,7 @@ test('only the answer to the last filter counts, and the old cards stay until th
   click('button', 'To study')
   expect(screen.getByRole('status')).toHaveTextContent('Loading notes…')
   expect(titles()).toHaveLength(3)
+  expect(screen.getByRole('button', { name: 'Clear filters' })).toBeInTheDocument()
 
   await act(async () => answerToStudy(list(note(1))))
   await act(async () => answerDone(list(note(2))))
@@ -165,6 +184,26 @@ test('Load more keeps the filters, and is gone while other filters load', async 
   await waitFor(() => expect(titles()).toHaveLength(25))
 })
 
+test.each([
+  ['arrives', [200, { items: [note(25)], total: 25 }]],
+  ['fails', [500, {}]],
+])('a late Load more that %s does not change the notes of a newer filter', async (_, answer) => {
+  let answerLate
+  answers({
+    'GET /notes': [200, { items: [note(1), note(2)], total: 25 }],
+    'GET /notes?offset=2': new Promise((resolve) => (answerLate = resolve)),
+    'GET /notes?status=done': list(note(3)),
+  })
+  await openNotes()
+  click('button', 'Load more')
+  click('button', 'Done')
+  await waitFor(() => expect(titles()).toEqual(['Note 3']))
+  await act(async () => answerLate(answer))
+
+  expect(titles()).toEqual(['Note 3'])
+  expect(screen.getByRole('status')).toHaveTextContent('1 note')
+})
+
 test('when the notes of a filter fail to load, the filters stay and it can be tried again', async () => {
   answers({ 'GET /notes?status=done': [500, {}] })
   await openNotes()
@@ -174,6 +213,7 @@ test('when the notes of a filter fail to load, the filters stay and it can be tr
 
   answers({ 'GET /notes?status=done': list(note(3)) })
   click('button', 'Try again')
+  expect(screen.getByRole('button', { name: 'All' })).toHaveFocus()
   await waitFor(() => expect(titles()).toEqual(['Note 3']))
 })
 
@@ -201,6 +241,18 @@ test('without tags or without notes there is nothing to filter', async () => {
   expect(screen.queryByRole('group')).not.toBeInTheDocument()
 })
 
+test('a course without notes shows no filters, also when the address has some', async () => {
+  let answer
+  answers({ 'GET /notes?course_id=12&status=done': new Promise((resolve) => (answer = resolve)) })
+  openApp('/courses/12?status=done')
+  await screen.findByText('Loading notes…')
+  expect(screen.queryByRole('group')).not.toBeInTheDocument()
+
+  await act(async () => answer(list()))
+  expect(await screen.findByText('No notes yet')).toBeInTheDocument()
+  expect(screen.queryByRole('group')).not.toBeInTheDocument()
+})
+
 test('shows 10 tags with the chosen ones among them, and More shows the rest', async () => {
   answers({ 'GET /tags': [200, manyTags(12)] })
   await openNotes('/?tag=12')
@@ -214,6 +266,40 @@ test('shows 10 tags with the chosen ones among them, and More shows the rest', a
   click('button', 'Tag 12')
   expect(names('Tags')).toEqual([...all.slice(0, 10), 'More'])
   expect(screen.getByRole('button', { name: 'All' })).toHaveFocus()
+})
+
+test('the keyboard stays on a tag that is still shown, and moves on from one that is not', async () => {
+  answers({ 'GET /tags': [200, manyTags(12)] })
+  await openNotes('/?tag=10&tag=12')
+  const tag10 = () => screen.queryByRole('button', { name: 'Tag 10' })
+  click('button', 'More')
+  tag10().focus()
+  fireEvent.click(tag10())
+  expect(tag10()).toHaveFocus()
+
+  fireEvent.click(tag10())
+  click('button', 'Fewer')
+  tag10().focus()
+  fireEvent.click(tag10())
+  expect(tag10()).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'All' })).toHaveFocus()
+})
+
+test('a chosen tag has another icon, and every filter shows its whole name', async () => {
+  await openNotes('/?tag=3')
+  const icon = (name) => screen.getByRole('button', { name }).querySelector('svg')
+
+  expect(icon('Exam')).toHaveClass('lucide-x')
+  expect(icon('Practice')).toHaveClass('lucide-tag')
+  expect(screen.getByRole('button', { name: 'Exam' })).toHaveAttribute('title', 'Exam')
+})
+
+test('more than 10 chosen tags are all shown, without others', async () => {
+  answers({ 'GET /tags': [200, manyTags(20)] })
+  const eleven = manyTags(20).slice(4, 15)
+  await openNotes(`/?${eleven.map(({ id }) => `tag=${id}`).join('&')}`)
+
+  expect(names('Tags')).toEqual([...eleven.map(({ name }) => name), 'More'])
 })
 
 test('at most 20 tags can be chosen', async () => {

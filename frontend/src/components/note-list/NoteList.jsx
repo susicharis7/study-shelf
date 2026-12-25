@@ -16,7 +16,7 @@ export default function NoteList({ courseId }) {
   const courses = useShelf((shelf) => shelf.courses)
   const filters = useNoteFilters()
   const { filtered } = filters
-  const { status, items, total, more, firstAdded, tryAgain, loadMore } = useNotes({
+  const { status, items, total, more, focusOn, tryAgain, loadMore } = useNotes({
     courseId,
     status: filters.status,
     tagIds: filters.tagIds,
@@ -29,15 +29,15 @@ export default function NoteList({ courseId }) {
 
   // **Load more** can disappear, so the keyboard continues at the first new note.
   useEffect(() => {
-    if (firstAdded) cards.current.children[firstAdded].focus({ preventScroll: true })
-  }, [firstAdded])
+    if (focusOn) cards.current.children[focusOn].focus({ preventScroll: true })
+  }, [focusOn])
 
-  // Until the notes are there, the sidebar already knows whether there are any.
-  const hasNotes =
-    status === 'ready'
-      ? total > 0
-      : courses.some(({ id, note_count }) => note_count > 0 && (!courseId || id === courseId))
-  if (!hasNotes && !filtered && status === 'ready') {
+  // Without an answer for all notes, the sidebar still knows whether there are any.
+  const counted = courses.some(
+    ({ id, note_count }) => note_count > 0 && (!courseId || id === courseId),
+  )
+  const hasNotes = total > 0 || (counted && (filtered || status !== 'ready'))
+  if (!hasNotes && status === 'ready') {
     return <Message title="No notes yet" text="The notes you write will appear here." />
   }
 
@@ -46,18 +46,24 @@ export default function NoteList({ courseId }) {
     firstFilter.current.focus()
   }
 
+  /** The button disappears, so the keyboard continues above it. */
+  function retry() {
+    tryAgain()
+    ;(firstFilter.current ?? document.querySelector('main')).focus()
+  }
+
   return (
     <>
-      {(hasNotes || filtered) && <NoteFilters ref={firstFilter} filters={filters} />}
+      {hasNotes && <NoteFilters ref={firstFilter} filters={filters} />}
       {status === 'failed' ? (
         <div role="alert" className="grid justify-items-start gap-4">
           <p>{UNREACHABLE}</p>
-          <Button onClick={tryAgain}>Try again</Button>
+          <Button onClick={retry}>Try again</Button>
         </div>
       ) : (
         <div className="mb-1.5 flex min-h-11 items-center gap-2.5 text-muted">
           <p role="status">{loading ? 'Loading notes…' : count(total)}</p>
-          {filtered && (loading || total > 0) && (
+          {filtered && total > 0 && (
             <Button look="text" onClick={clearFilters}>
               Clear filters
             </Button>

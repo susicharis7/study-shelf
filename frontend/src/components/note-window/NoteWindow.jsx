@@ -24,7 +24,9 @@ export default function NoteWindow({ listed, course, onClose }) {
     }
   }, [listed.id, attempt])
 
-  function tryAgain() {
+  function tryAgain(event) {
+    // The button disappears, so the keyboard continues in the text.
+    event.currentTarget.closest('[data-start]').focus()
     setError(null)
     setAttempt(attempt + 1)
   }

@@ -12,7 +12,7 @@ import {
 } from '../../../test/fakeApi'
 
 const BODY = `\n  First line\n\n    <b>second</b> line  \n${'x'.repeat(600)}\n `
-const LISTED = note(1, { has_more: true, tags: [{ id: 3, name: 'Exam' }] })
+const LISTED = note(1, { has_more: true, review_due_date: '2031-05-04', tags: [{ id: 3, name: 'Exam' }] })
 const WHOLE = { ...LISTED, body: BODY }
 const text = () => screen.getByRole('region', { name: 'Text of the note' })
 const inWindow = () => within(screen.getByRole('dialog'))
@@ -36,6 +36,9 @@ test('loads the whole note and shows its text exactly as it was written', async 
   expect(screen.getByRole('dialog', { name: 'Note 1' })).toHaveTextContent('Databases')
   expect(text()).toHaveTextContent('Loading…')
   expect(text()).toHaveFocus()
+  // Tab can come back to it.
+  expect(text()).toHaveAttribute('tabindex', '0')
+  expect(inWindow().getByText('4 May 2031')).toBeInTheDocument()
 
   // The whole note is newer than the list.
   await act(async () => answer([200, { ...WHOLE, title: 'New title', status: 'done' }]))
@@ -77,7 +80,9 @@ test('shows an error and can try again', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent("Study Shelf isn't answering")
 
   answers({ 'GET /notes/1': [200, WHOLE] })
+  screen.getByRole('button', { name: 'Try again' }).focus()
   click('button', 'Try again')
+  expect(text()).toHaveFocus()
   expect(text()).toHaveTextContent('Loading…')
   await waitFor(() => expect(text().textContent).toBe(BODY))
 })

@@ -41,6 +41,14 @@ function Filter({ Icon, name, ...props }) {
   )
 }
 
+/** The chosen tags and the first others, 10 in total, in their own order. */
+function firstOf(tags, chosenIds) {
+  const isChosen = ({ id }) => chosenIds.includes(id)
+  const room = Math.max(TAGS_AT_FIRST - chosenIds.length, 0)
+  const others = tags.filter((tag) => !isChosen(tag)).slice(0, room)
+  return tags.filter((tag) => isChosen(tag) || others.includes(tag))
+}
+
 /** `ref` is the first filter, where the keyboard continues when another button disappears. */
 export default function NoteFilters({ ref, filters }) {
   const { status, tagIds, setStatus, setTagIds } = filters
@@ -48,9 +56,7 @@ export default function NoteFilters({ ref, filters }) {
   const [showAll, setShowAll] = useState(false)
 
   const isChosen = ({ id }) => tagIds.includes(id)
-  const others = tags.filter((tag) => !isChosen(tag))
-  const first = others.slice(0, Math.max(TAGS_AT_FIRST - tagIds.length, 0))
-  const shown = showAll ? tags : tags.filter((tag) => isChosen(tag) || first.includes(tag))
+  const shown = showAll ? tags : firstOf(tags, tagIds)
   const full = tagIds.length === MAX_TAGS
 
   function toggle(tag) {
@@ -58,9 +64,10 @@ export default function NoteFilters({ ref, filters }) {
       if (!full) setTagIds([...tagIds, tag.id])
       return
     }
+    const left = tagIds.filter((id) => id !== tag.id)
     // A tag that is only shown because it was chosen disappears now.
-    if (!showAll && tags.indexOf(tag) >= TAGS_AT_FIRST) ref.current.focus()
-    setTagIds(tagIds.filter((id) => id !== tag.id))
+    if (!showAll && !firstOf(tags, left).includes(tag)) ref.current.focus()
+    setTagIds(left)
   }
 
   return (

@@ -39,6 +39,14 @@ test('a note without text, date and tags has only its title, course and status',
   expect(expand()).not.toBeInTheDocument()
 })
 
+test('the text keeps its lines and spaces, without empty lines around it', () => {
+  show({ preview: '\n  \n  if x:\n      return  1\n\n ' })
+
+  const text = screen.getByText(/if x/)
+  expect(text.textContent).toBe('  if x:\n      return  1')
+  expect(text).toHaveClass('whitespace-pre-wrap')
+})
+
 test('a note of a course that is not in the list is still shown', () => {
   show({}, null)
 

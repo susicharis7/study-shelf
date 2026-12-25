@@ -49,8 +49,8 @@ export default function NoteCard({ note, course, onExpand }) {
         >
           {title}
         </h2>
-        <p data-can-be-cut className="mr-2 line-clamp-4 whitespace-pre-line text-muted wrap-anywhere">
-          {preview.trim()}
+        <p data-can-be-cut className="mr-2 line-clamp-4 whitespace-pre-wrap text-muted wrap-anywhere">
+          {preview.replace(/^\s*\n/, '').trimEnd()}
         </p>
         <div className="mt-auto flex items-center gap-3">
           <StatusLabel status={status} />

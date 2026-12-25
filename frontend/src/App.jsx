@@ -68,7 +68,9 @@ export default function App() {
   }
 
   return (
-    <BrowserRouter>
+    // Draws the page right after each click. Otherwise the next quick click on a filter would start
+    // from the old address, and the one before would be lost.
+    <BrowserRouter useTransitions={false}>
       <Routes>
         <Route element={<VisitorsOnly />}>
           <Route path="/login" element={<LoginPage />} />

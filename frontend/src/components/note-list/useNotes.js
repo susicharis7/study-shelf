@@ -36,10 +36,12 @@ export function useNotes({ courseId, status, tagIds }) {
     if (list.more === 'loading') return
     const request = ++newest.current
     const { items: old } = list
-    setList({ ...list, more: 'loading' })
+    setList({ ...list, more: 'loading', focusOn: undefined })
     getNotes({ courseId, status, tagIds, offset: old.length }).then(
       ({ items, total }) => {
         if (request !== newest.current) return
+        // Notes were added or deleted meanwhile, so this part doesn't fit to the one before.
+        if (total !== list.total) return load()
         // A change in another tab can move a note into this part that is already shown.
         const shown = new Set(old.map(({ id }) => id))
         const added = items.filter(({ id }) => !shown.has(id))
@@ -49,7 +51,8 @@ export function useNotes({ courseId, status, tagIds }) {
           items: [...old, ...added],
           // Nothing new means that this was the end, whatever the total says.
           total: added.length ? total : old.length,
-          firstAdded: added.length ? old.length : undefined,
+          // The first new note, or the last old one.
+          focusOn: added.length ? old.length : old.length - 1,
         })
       },
       () => request === newest.current && setList({ ...list, more: 'failed' }),
