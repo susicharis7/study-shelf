@@ -83,11 +83,11 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 ## Pull request 2: notes and filters
 
 ### Note cards
-- Every card has the same height, with the course on its spine. It shows the title, the start of the text, the status, the review date and the tags.
+- Every card has the same height, with the course on its spine. It shows the title, the start of the text, the status, the review date and the first two tags, with "+2 more" for the others.
 - **Expand** appears only when something does not fit. It loads the whole note and shows it in a window that scrolls, with an **Edit** button.
 - The text is shown exactly as it was written, with its line breaks. HTML in it is only text.
 - A review date shows the day and month, and the year if it is not this year. The time zone of the computer never changes the day.
-- 24 notes are shown at first. **Load more** adds the next 24.
+- 24 notes are shown at first. **Load more** adds the next 24, and the keyboard continues at the first of them.
 
 ### Filters
 - **Status** is one of All, To study, In progress and Done.
