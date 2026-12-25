@@ -2,6 +2,7 @@ import { X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import IconButton from '../icon-button/IconButton'
+import Notice from '../notice/Notice'
 import Sidebar from '../sidebar/Sidebar'
 
 /** The sidebar next to every page. On a phone, it is a menu that slides in. */
@@ -72,6 +73,7 @@ export default function AppLayout() {
       >
         <Outlet context={{ menuOpen: open, openMenu: () => setOpen(true) }} />
       </main>
+      <Notice />
     </div>
   )
 }

@@ -1,8 +1,6 @@
 import { useSearchParams } from 'react-router'
-import { useShelf } from '../../stores/shelf'
+import { MAX_TAGS, useShelf } from '../../stores/shelf'
 import { STATUSES } from '../status-label/statuses'
-
-export const MAX_TAGS = 20
 
 /** The filters in the address. Values that can't be right are left out, such as a deleted tag. */
 export function useNoteFilters() {

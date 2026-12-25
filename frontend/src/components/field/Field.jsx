@@ -1,27 +1,18 @@
-import { useId } from 'react'
+import Labelled from './Labelled'
 
-/** A labelled input. Its hint, or the error in its place, is read out together with it. */
-export default function Field({ label, hint, error, ...props }) {
-  const id = useId()
-  const note = error || hint
+/** A labelled input. A `multiline` one is higher, and the student can make it even higher. */
+export default function Field({ label, hint, error, multiline, ...props }) {
+  const Input = multiline ? 'textarea' : 'input'
 
   return (
-    <div>
-      <label htmlFor={id} className="mb-1.5 block text-[0.9375rem] font-semibold">
-        {label}
-      </label>
-      <input
-        id={id}
-        className="min-h-11 w-full rounded-lg border border-border bg-white px-3 aria-invalid:border-red"
-        aria-invalid={Boolean(error)}
-        aria-describedby={note && `${id}-note`}
-        {...props}
-      />
-      {note && (
-        <p id={`${id}-note`} className={`mt-1.5 text-sm ${error ? 'text-red' : 'text-muted'}`}>
-          {note}
-        </p>
+    <Labelled label={label} hint={hint} error={error}>
+      {({ className, ...field }) => (
+        <Input
+          className={`${className} ${multiline ? 'block min-h-65 resize-y py-2.5' : 'min-h-11'}`}
+          {...field}
+          {...props}
+        />
       )}
-    </div>
+    </Labelled>
   )
 }

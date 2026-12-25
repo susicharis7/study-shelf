@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import { note } from '../../../test/fakeApi'
 import NoteCard from '../NoteCard'
@@ -7,7 +8,8 @@ const COURSE = { id: 5, name: 'Databases', color: 'bg-red' }
 const tags = (...names) => names.map((name, id) => ({ id, name }))
 const show = (changes, course = COURSE) => {
   const onExpand = vi.fn()
-  render(<NoteCard note={note(1, changes)} course={course} onExpand={onExpand} />)
+  const card = <NoteCard note={note(1, changes)} course={course} onExpand={onExpand} />
+  render(card, { wrapper: MemoryRouter })
   return onExpand
 }
 const expand = () => screen.queryByRole('button', { name: 'Expand Note 1' })

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { createElement } from 'react'
 import { vi } from 'vitest'
 import App from '../App'
+import { dropAllDrafts } from '../stores/drafts'
 import { useLogin } from '../stores/login'
 import { useShelf } from '../stores/shelf'
 
@@ -47,6 +48,7 @@ function nameOf(url, method) {
  * Every other request without a set answer fails, like an API that is down.
  */
 export function resetApi() {
+  dropAllDrafts()
   useLogin.setState(useLogin.getInitialState())
   useShelf.setState(useShelf.getInitialState())
   api = { 'GET /auth/me': NOT_LOGGED_IN, 'GET /courses': [200, []], 'GET /tags': [200, []] }

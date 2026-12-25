@@ -4,6 +4,7 @@ import AppLayout from './components/app-layout/AppLayout'
 import ConnectionPage from './pages/connection/ConnectionPage'
 import CoursePage from './pages/course/CoursePage'
 import LoginPage from './pages/login/LoginPage'
+import NoteFormPage from './pages/note-form/NoteFormPage'
 import NotesPage from './pages/notes/NotesPage'
 import RegisterPage from './pages/register/RegisterPage'
 import TagsPage from './pages/tags/TagsPage'
@@ -52,7 +53,9 @@ function VisitorsOnly() {
 
   if (!user) return <Outlet />
   const mayReturn = !expiredFor || expiredFor === user.id
-  return <Navigate to={(mayReturn && from) || '/'} replace />
+  const page = mayReturn && from
+  // The note form keeps in its `state` where the student came from.
+  return <Navigate to={page || '/'} state={page?.state} replace />
 }
 
 export default function App() {
@@ -80,6 +83,8 @@ export default function App() {
           <Route element={<AppLayout />}>
             <Route path="/" element={<NotesPage />} />
             <Route path="/courses/:id" element={<CoursePage />} />
+            <Route path="/notes/new" element={<NoteFormPage />} />
+            <Route path="/notes/:id/edit" element={<NoteFormPage />} />
             <Route path="/tags" element={<TagsPage />} />
           </Route>
         </Route>

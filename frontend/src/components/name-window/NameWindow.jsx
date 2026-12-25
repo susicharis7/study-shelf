@@ -1,18 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { UNREACHABLE } from '../../services/api'
+import { cleanName, explainName, tooLong } from '../../services/names'
 import Button from '../button/Button'
 import Field from '../field/Field'
 import Window from '../window/Window'
-
-/** The API cleans a name the same way. */
-const clean = (name) => name.trim().split(/\s+/).join(' ')
-
-function explain(error, item) {
-  if (error.status === 409) return `You already have a ${item} with this name`
-  if (error.status === 422) return "This name has characters that can't be used"
-  if (error.status === 404) return `This ${item} doesn't exist anymore`
-  return UNREACHABLE
-}
 
 /** Asks for the name of a new or existing course or tag. `item` is "course" or "tag". */
 export default function NameWindow({ item, name = '', maxLength, onSave, onClose }) {
@@ -28,20 +18,16 @@ export default function NameWindow({ item, name = '', maxLength, onSave, onClose
     event.preventDefault()
     if (busy) return
 
-    const typed = clean(input.current.value)
-    // Counts an emoji as one character, like the API.
-    const length = [...typed].length
-    if (length === 0) return setError({ text: 'Enter a name' })
-    if (length > maxLength) {
-      return setError({ text: `Use at most ${maxLength} characters. This name has ${length}.` })
-    }
+    const typed = cleanName(input.current.value)
+    const problem = typed ? tooLong(typed, maxLength) : 'Enter a name'
+    if (problem) return setError({ text: problem })
 
     setBusy(true)
     setError()
     try {
       await onSave(typed)
-    } catch (problem) {
-      setError({ text: explain(problem, item) })
+    } catch (refused) {
+      setError({ text: explainName(refused, item) })
       setBusy(false)
     }
   }

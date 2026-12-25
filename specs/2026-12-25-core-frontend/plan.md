@@ -99,9 +99,10 @@ Every component and page gets its own folder, with its tests in `test/`.
 
 | Folder in `frontend/src/` | Pull request 1 | Pull request 2 | Pull request 3 |
 |---|---|---|---|
-| `components/` | `course-pile`, `note-count`, `message`, `shelf-status`, `window`, `name-window`, `delete-window`, `add-course-window`, `icon-button` | `note-list`, `note-card`, `note-window`, `status-label`, `review-date`, `tag-label`, `note-filters` | `note-form`, `select`, `date-field`, `tag-picker` |
+| `components/` | `course-pile`, `note-count`, `message`, `shelf-status`, `window`, `name-window`, `delete-window`, `add-course-window`, `icon-button` | `note-list`, `note-card`, `note-window`, `status-label`, `review-date`, `tag-label`, `note-filters` | `note-form`, `select`, `date-field`, `calendar`, `tag-picker`, `tag-chips`, `chip`, `add-note`, `empty-shelf`, `notice`, `discard-window` |
 | `pages/` | `course`, `tags` | | `note-form` |
-| `stores/` | `shelf.js` for the courses and tags | | `drafts.js` for unsaved text |
+| `stores/` | `shelf.js` for the courses and tags | | `notice.js` for "Note saved", `drafts.js` for unsaved text |
+| `services/` | | | `names.js` for the rules of names, `days.js` for dates without a time |
 
 These files change: `App.jsx` for the new addresses, `services/api.js` for the new requests, `stores/login.js` for **Log out**, `index.css` for the status colors, and the sidebar, page header, button, field and notes page.
 
@@ -119,6 +120,6 @@ Approving this spec approves this one.
 |---|---|
 | 1 | About 2,200, of which about 500 are this spec and the design preview |
 | 2 | About 1,500 |
-| 3 | About 1,800 |
+| 3 | About 2,100 |
 
 Half of the code is tests. Notes, filters and the form were first planned as one pull request, but it would have had about 3,000 lines.

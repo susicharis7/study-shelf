@@ -4,7 +4,7 @@ A personal study library for students. Keep notes for each course, organize them
 
 This is the course project for IT 502 AI-Driven Software Engineering at International Burch University. It is built phase by phase from written specs.
 
-**Status:** Phase 5, core frontend, in progress. In the browser you can register, log in, and add, rename and delete courses and tags, and read and filter your notes. Writing notes in the browser comes next. The API can already do it. See the [roadmap](specs/roadmap.md).
+**Status:** Phase 5, core frontend. In the browser you can register, log in, organize courses and tags, and write, edit, delete and filter your notes. See the [roadmap](specs/roadmap.md).
 
 **Built with:** FastAPI, React with Vite, Tailwind CSS, and PostgreSQL.
 
@@ -78,6 +78,13 @@ make web
 2. Choose **+** next to **Courses** to add one.
 3. Choose **Tags** to add, rename and delete tags. Deleting a tag keeps its notes.
 
+### Try writing a note
+
+1. Choose **Add note** and fill in the form. Only the title and the course are required.
+2. Under **Tags**, type a new name and press `Enter` to create a tag without leaving the form.
+3. Leave the form before you save, then open it again. Your text is still there until you save it, throw it away, log out or close the tab.
+4. The pencil on a card changes the note. **Delete note** is in the same form.
+
 ### Try notes and filters
 
 1. Open **All notes**, or a course to see only its notes. **Expand** shows a whole note when it doesn't fit on its card.
@@ -87,7 +94,7 @@ make web
 
 ### Try the API
 
-You can't write notes in the browser yet. Until then, use the API documentation at <http://localhost:8000/docs>. Open an endpoint, choose **Try it out**, then **Execute**. Your result is under **Server response**.
+The API documentation at <http://localhost:8000/docs> can send requests too. Open an endpoint, choose **Try it out**, then **Execute**. Your result is under **Server response**.
 
 1. `POST /api/auth/login` with an example user. The other endpoints need this login.
 2. `GET /api/courses` and `GET /api/tags` show the example data with its IDs.

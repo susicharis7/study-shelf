@@ -104,3 +104,16 @@ export function getNotes({ courseId, status, tagIds, offset }) {
 export function getNote(id) {
   return request(`/notes/${id}`)
 }
+
+export function createNote(note) {
+  return request('/notes', { method: 'POST', body: note })
+}
+
+/** Changes only the fields that are in `changes`. */
+export function changeNote(id, changes) {
+  return request(`/notes/${id}`, { method: 'PATCH', body: changes })
+}
+
+export function deleteNote(id) {
+  return request(`/notes/${id}`, { method: 'DELETE' })
+}
