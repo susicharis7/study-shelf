@@ -40,7 +40,7 @@ Branch: `feature/phase-5-courses-and-tags`
 
 **Commit:** Add courses and tags to the README
 
-## Pull request 2: notes and filters
+## Pull request 2: note cards and filters
 
 Branch: `feature/phase-5-notes`, started from `main` after pull request 1 is merged
 
@@ -61,7 +61,17 @@ Branch: `feature/phase-5-notes`, started from `main` after pull request 1 is mer
 
 **Commit:** Add the note filters
 
-### 7. Note form
+### 7. README
+
+- Update the status and the first steps in the app.
+
+**Commit:** Add note cards and filters to the README
+
+## Pull request 3: note form
+
+Branch: `feature/phase-5-note-form`, brought up to date with `main` after pull request 2 is merged
+
+### 8. Note form
 
 - Add writing, changing and deleting a note, with the calendar and the tag field.
 
@@ -69,7 +79,7 @@ Branch: `feature/phase-5-notes`, started from `main` after pull request 1 is mer
 
 **Commit:** Add the note form
 
-### 8. Unsaved text
+### 9. Unsaved text
 
 - Keep the text when the student leaves the form or the login expires.
 
@@ -77,21 +87,21 @@ Branch: `feature/phase-5-notes`, started from `main` after pull request 1 is mer
 
 **Commit:** Keep unsaved text in the note form
 
-### 9. README
+### 10. README
 
 - Update the status and the first steps in the app.
 
-**Commit:** Add notes and filters to the README
+**Commit:** Add the note form to the README
 
 ## Files
 
 Every component and page gets its own folder, with its tests in `test/`.
 
-| Folder in `frontend/src/` | Pull request 1 | Pull request 2 |
-|---|---|---|
-| `components/` | `course-pile`, `note-count`, `message`, `shelf-status`, `window`, `name-window`, `delete-window`, `add-course-window`, `icon-button` | `note-list`, `note-card`, `note-window`, `note-filters`, `note-form`, `select`, `date-field`, `tag-picker` |
-| `pages/` | `course`, `tags` | `note-form` |
-| `stores/` | `shelf.js` for the courses and tags | `drafts.js` for unsaved text |
+| Folder in `frontend/src/` | Pull request 1 | Pull request 2 | Pull request 3 |
+|---|---|---|---|
+| `components/` | `course-pile`, `note-count`, `message`, `shelf-status`, `window`, `name-window`, `delete-window`, `add-course-window`, `icon-button` | `note-list`, `note-card`, `note-window`, `status-label`, `review-date`, `tag-label`, `note-filters` | `note-form`, `select`, `date-field`, `tag-picker` |
+| `pages/` | `course`, `tags` | | `note-form` |
+| `stores/` | `shelf.js` for the courses and tags | | `drafts.js` for unsaved text |
 
 These files change: `App.jsx` for the new addresses, `services/api.js` for the new requests, `stores/login.js` for **Log out**, `index.css` for the status colors, and the sidebar, page header, button, field and notes page.
 
@@ -101,8 +111,14 @@ Approving this spec approves this one.
 
 | Part | Library | Used for |
 |---|---|---|
-| Frontend | React DayPicker | The calendar for the review date, in pull request 2 |
+| Frontend | React DayPicker | The calendar for the review date, in pull request 3 |
 
 ## Size
 
-About 2,200 lines for pull request 1, of which about 500 are this spec and the design preview, and about 1,900 for pull request 2. Half of the code is tests.
+| Pull request | New lines |
+|---|---|
+| 1 | About 2,200, of which about 500 are this spec and the design preview |
+| 2 | About 1,500 |
+| 3 | About 1,800 |
+
+Half of the code is tests. Notes, filters and the form were first planned as one pull request, but it would have had about 3,000 lines.

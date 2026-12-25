@@ -17,6 +17,14 @@
   --color-blue: #1967d2;
   --color-green: #137333;
 
+  /* The status labels: background, then text */
+  --color-to-study: #fef0c3;
+  --color-to-study-text: #5c3b00;
+  --color-in-progress: #e3edfd;
+  --color-in-progress-text: #174ea6;
+  --color-done: #dcf2e2;
+  --color-done-text: #0d652d;
+
   /* Only for the drawn books: too light for text. */
   --color-book-red: #ea4335;
   --color-book-blue: #4285f4;

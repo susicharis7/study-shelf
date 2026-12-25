@@ -6,7 +6,7 @@ A student can do everything from [Phase 4](../2026-12-24-core-backend/requiremen
 
 **The database and the API do not change in this phase.**
 
-The phase has two pull requests: **courses and tags**, then **notes and filters**.
+The phase has three pull requests: **courses and tags**, then **note cards and filters**, then the **note form**.
 
 ## Pages
 
@@ -17,8 +17,8 @@ All of them need a login.
 | `/` | All notes, with filters | 2 |
 | `/courses/3` | The notes of one course. The course can be renamed and deleted here | 1, its notes in 2 |
 | `/tags` | All tags | 1 |
-| `/notes/new` | Write a note | 2 |
-| `/notes/12/edit` | Change or delete a note | 2 |
+| `/notes/new` | Write a note | 3 |
+| `/notes/12/edit` | Change or delete a note | 3 |
 
 - A course or note that doesn't exist, or belongs to someone else, shows "not found" and a link to **All notes**.
 - **Log out** forgets the open page, so the next person starts at `/`. After an expired login, the student returns to the page they were on. If another student logs in instead, they also start at `/`.
@@ -72,7 +72,7 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 ### Tags page
 - A list of all tags, sorted by name, with buttons to rename and delete each one.
 - All rows have the same height. A name that needs more than two lines is cut off with "…". The whole name shows under the mouse and in the window for renaming.
-- The number of notes is a link to the notes with this tag. It is only text until pull request 2.
+- The number of notes is a link to the notes with this tag. It is only text for a tag without notes, and for every tag until pull request 2.
 - Deleting asks first, and says how many notes lose the tag. The notes stay.
 
 ### Names
@@ -80,24 +80,30 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 - The window stays open with the typed name until the name is saved. `Esc` can't close it while it is saving. If the login expires, the name has to be typed again.
 - Closing a window returns the keyboard to the button that opened it, or to the start of the page if that button is gone.
 
-## Pull request 2: notes and filters
+## Pull request 2: note cards and filters
 
 ### Note cards
-- Every card has the same height, with the course on its spine. It shows the title, the start of the text, the status, the review date and the tags.
-- **Expand** appears only when something does not fit. It loads the whole note and shows it in a window that scrolls, with an **Edit** button.
-- The text is shown exactly as it was written, with its line breaks. HTML in it is only text.
+- Every card has the same height, with the course on its spine. It shows the title, the start of the text, the status, the review date and the first two tags, with "+2 more" for the others.
+- **Expand** appears only when something does not fit. It loads the whole note and shows it in a window that scrolls.
+- The text is shown exactly as it was written, with its line breaks and spaces. Only empty lines at its start and end are left out on the card. HTML in it is only text.
 - A review date shows the day and month, and the year if it is not this year. The time zone of the computer never changes the day.
-- 24 notes are shown at first. **Load more** adds the next 24.
+- 24 notes are shown at first. **Load more** adds the next 24, and the keyboard continues at the first of them, or at the last note if there was nothing new. If notes were added or deleted in another tab meanwhile, the list starts again, so that no note is missing.
 
 ### Filters
 - **Status** is one of All, To study, In progress and Done.
-- **Tags** can be several, and a note must have all of them. The row shows the chosen tags and the first tags by name, 10 in total, and **More** shows the rest. At most 20 can be chosen.
+- **Tags** can be several, and a note must have all of them. The row shows the chosen tags and the first tags by name, 10 in total, and **More** shows the rest. **Fewer** hides them again. At most 20 can be chosen, and the page says so when that is reached.
+- A chosen filter has a dark background, and a chosen tag an ✕. It keeps its size and place, so nothing moves under the mouse. A tag name that is too long for its button is cut off with "…", and shows whole under the mouse.
+- On a phone, each row of filters is one line that scrolls sideways.
 - The course is chosen in the sidebar, and the filters also work there. Opening another course starts without filters.
-- The filters are in the address, for example `/courses/3?status=done&tag=5&tag=8`. Reloading, a bookmark and the Back button keep them. A value in the address that can't be right is ignored.
-- The page shows how many notes match, and **Clear filters** when a filter is on.
-- When filters change quickly, only the answer to the last one counts.
+- The filters are in the address, for example `/courses/3?status=done&tag=5&tag=8`. Reloading, a bookmark and the Back button keep them. A value in the address that can't be right is ignored, also a tag that was deleted.
+- The page shows how many notes match, and **Clear filters** when a filter is on. The keyboard then continues at the first filter.
+- A course without notes shows no filters, because there is nothing to filter. This is also true when the address has some.
+- When filters change quickly, every click counts, but only the answer to the last one is shown.
+
+## Pull request 3: note form
 
 ### Note form
+- **Add note** is on **All notes** and on every course page. A pencil on each card and **Edit** in the window open a note for editing.
 - The fields are title, course, text, status, review date and tags. Only the title and the course are required.
 - A new note starts with the course the student came from.
 - **The calendar** opens at the review date, starts the week on Monday and marks today and the chosen day. It has buttons for the other months, **Today** and **Clear**. It works with the arrow keys, and `Esc` closes it. The field shows the date as "26 December 2026".
@@ -124,15 +130,15 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 |---|---|
 | Loading | That it is loading. While a filter changes, the old cards stay until the new ones arrive |
 | No courses | "Your shelf is empty", with **Add course** |
-| Courses, but no notes | "No notes yet", with **Add note** |
-| No note matches the filters | That nothing matches, with **Clear filters** |
+| Courses, but no notes | "No notes yet", from pull request 3 on with **Add note** |
+| No note matches the filters | "No notes match", with **Clear filters**. The filters stay visible |
 | No tags | What tags are for, with **Add tag**. The filter row for tags is hidden |
-| Loading fails | An error with **Try again** |
+| Loading fails | An error with **Try again**. The filters stay visible |
 | **Load more** fails | The cards stay, with an error next to the button |
 | Saving or deleting fails | An error in the form or window. What was typed stays |
 
 - Every form and button works only once until its answer arrives.
-- **Something changed in another tab:** coming back to a tab checks the login, then loads the courses and tags again. If a course, tag or note was deleted while it was in use, the page says so in plain words.
+- **Something changed in another tab:** coming back to a tab checks the login, then loads the courses and tags again. If a course, tag or note was deleted while it was in use, the page says so in plain words. A deleted tag among the filters is only taken off them.
 
 ## Tests
 

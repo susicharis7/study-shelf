@@ -1,5 +1,6 @@
 import { Pencil, Plus, Trash } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import Button from '../../components/button/Button'
 import DeleteWindow from '../../components/delete-window/DeleteWindow'
 import IconButton from '../../components/icon-button/IconButton'
@@ -8,6 +9,9 @@ import NameWindow from '../../components/name-window/NameWindow'
 import PageHeader from '../../components/page-header/PageHeader'
 import ShelfStatus from '../../components/shelf-status/ShelfStatus'
 import { TAG_NAME_LENGTH, useShelf } from '../../stores/shelf'
+
+const count = ({ note_count: notes }) => `${notes} ${notes === 1 ? 'note' : 'notes'}`
+const LINK = 'inline-flex min-h-11 items-center underline hover:text-ink'
 
 function TagList({ tags, onRename, onDelete }) {
   return (
@@ -24,7 +28,13 @@ function TagList({ tags, onRename, onDelete }) {
             {tag.name}
           </span>
           <span className="flex-none px-1.5 text-muted">
-            {tag.note_count} {tag.note_count === 1 ? 'note' : 'notes'}
+            {tag.note_count === 0 ? (
+              '0 notes'
+            ) : (
+              <Link to={`/?tag=${tag.id}`} aria-label={`${count(tag)} with ${tag.name}`} className={LINK}>
+                {count(tag)}
+              </Link>
+            )}
           </span>
           <IconButton label={`Rename ${tag.name}`} onClick={() => onRename(tag)}>
             <Pencil size={20} />

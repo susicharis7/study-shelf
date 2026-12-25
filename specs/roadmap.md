@@ -86,12 +86,15 @@ Phases 1 to 5 need no new course material. Phases 6 to 9 start when their course
 - Courses in the sidebar, with a page for each one
 - Create, rename and delete courses and tags
 
-**Pull request 2: notes and filters**
-- Create, view, edit and delete notes
-- Tags, status and review due date on the note form
+**Pull request 2: note cards and filters**
+- Notes as cards, and a window with the whole note
 - Filters for course, tag and status
 
-Both have loading, empty and error states, on phone and computer screens.
+**Pull request 3: note form**
+- Create, edit and delete notes
+- Tags, status and review due date on the note form
+
+All three have loading, empty and error states, on phone and computer screens.
 
 **Done when** a student can do everything from Phase 4 in the browser.
 

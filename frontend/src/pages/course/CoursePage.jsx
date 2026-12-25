@@ -5,6 +5,7 @@ import DeleteWindow from '../../components/delete-window/DeleteWindow'
 import IconButton from '../../components/icon-button/IconButton'
 import Message from '../../components/message/Message'
 import NameWindow from '../../components/name-window/NameWindow'
+import NoteList from '../../components/note-list/NoteList'
 import PageHeader from '../../components/page-header/PageHeader'
 import ShelfStatus from '../../components/shelf-status/ShelfStatus'
 import { COURSE_NAME_LENGTH, useShelf } from '../../stores/shelf'
@@ -82,7 +83,7 @@ function Course({ id }) {
           <Trash size={20} />
         </IconButton>
       </PageHeader>
-      <Message title="Notes are coming soon" text="The notes of this course will appear here." />
+      <NoteList courseId={course.id} />
       {open === 'rename' && (
         <NameWindow
           item="course"
