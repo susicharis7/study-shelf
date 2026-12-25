@@ -39,28 +39,28 @@ Run `make setup` and `make seed`, then `make api` and `make web`. Open <http://l
 
 ### Automated checks
 
-- [ ] `make lint` reports no problems
-- [ ] `make test` passes, including the tests from earlier phases
+- [x] `make lint` reports no problems
+- [x] `make test` passes, including the tests from earlier phases
 - [ ] Both CI jobs are green on the pull request
 
 ### In the browser
 
-- [ ] **Expand** appears only when something does not fit, and shows the whole note
-- [ ] A course, two tags and a status together show only the notes that match all of them, also after a reload
-- [ ] The number of notes on the tags page opens the notes with that tag, and the Back button returns
-- [ ] With more than 24 notes, **Load more** adds the rest, and no note appears twice
-- [ ] The second user sees none of the first user's notes
+- [x] **Expand** appears only when something does not fit, and shows the whole note
+- [x] A course, two tags and a status together show only the notes that match all of them, also after a reload
+- [x] The number of notes on the tags page opens the notes with that tag, and the Back button returns
+- [x] With more than 24 notes, **Load more** adds the rest, and no note appears twice
+- [x] The second user sees none of the first user's notes
 
 ### Design
 
 - [ ] The cards and filters match the images in [requirements.md](requirements.md). The pencil and **Add note** follow in pull request 3
-- [ ] At 390 pixels wide, nothing is cut off and the page does not scroll sideways
-- [ ] Everything works with only the keyboard
+- [x] At 390 pixels wide, nothing is cut off and the page does not scroll sideways
+- [x] Everything works with only the keyboard
 
 ### Safety
 
-- [ ] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
-- [ ] The pull request contains no keys, passwords or connection strings
+- [x] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
+- [x] The pull request contains no keys, passwords or connection strings
 
 ## Pull request 3: note form
 
