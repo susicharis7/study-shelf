@@ -85,9 +85,9 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 ### Note cards
 - Every card has the same height, with the course on its spine. It shows the title, the start of the text, the status, the review date and the first two tags, with "+2 more" for the others.
 - **Expand** appears only when something does not fit. It loads the whole note and shows it in a window that scrolls.
-- The text is shown exactly as it was written, with its line breaks. HTML in it is only text.
+- The text is shown exactly as it was written, with its line breaks and spaces. Only empty lines at its start and end are left out on the card. HTML in it is only text.
 - A review date shows the day and month, and the year if it is not this year. The time zone of the computer never changes the day.
-- 24 notes are shown at first. **Load more** adds the next 24, and the keyboard continues at the first of them.
+- 24 notes are shown at first. **Load more** adds the next 24, and the keyboard continues at the first of them, or at the last note if there was nothing new. If notes were added or deleted in another tab meanwhile, the list starts again, so that no note is missing.
 
 ### Filters
 - **Status** is one of All, To study, In progress and Done.
@@ -97,8 +97,8 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 - The course is chosen in the sidebar, and the filters also work there. Opening another course starts without filters.
 - The filters are in the address, for example `/courses/3?status=done&tag=5&tag=8`. Reloading, a bookmark and the Back button keep them. A value in the address that can't be right is ignored, also a tag that was deleted.
 - The page shows how many notes match, and **Clear filters** when a filter is on. The keyboard then continues at the first filter.
-- A course without notes shows no filters, because there is nothing to filter.
-- When filters change quickly, only the answer to the last one counts.
+- A course without notes shows no filters, because there is nothing to filter. This is also true when the address has some.
+- When filters change quickly, every click counts, but only the answer to the last one is shown.
 
 ## Pull request 3: note form
 
@@ -138,7 +138,7 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 | Saving or deleting fails | An error in the form or window. What was typed stays |
 
 - Every form and button works only once until its answer arrives.
-- **Something changed in another tab:** coming back to a tab checks the login, then loads the courses and tags again. If a course, tag or note was deleted while it was in use, the page says so in plain words.
+- **Something changed in another tab:** coming back to a tab checks the login, then loads the courses and tags again. If a course, tag or note was deleted while it was in use, the page says so in plain words. A deleted tag among the filters is only taken off them.
 
 ## Tests
 
