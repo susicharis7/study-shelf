@@ -90,3 +90,15 @@ export function renameTag(id, name) {
 export function deleteTag(id) {
   return request(`/tags/${id}`, { method: 'DELETE' })
 }
+
+/** One part of the notes, without their whole text: `{ items, total }`. */
+export function getNotes({ courseId, offset }) {
+  const query = new URLSearchParams()
+  if (courseId) query.set('course_id', courseId)
+  if (offset) query.set('offset', offset)
+  return request(query.size ? `/notes?${query}` : '/notes')
+}
+
+export function getNote(id) {
+  return request(`/notes/${id}`)
+}

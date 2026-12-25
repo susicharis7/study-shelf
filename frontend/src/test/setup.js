@@ -14,3 +14,9 @@ HTMLDialogElement.prototype.close = function () {
   this.open = false
   this.openedBy.focus()
 }
+
+// jsdom has no layout, so nothing ever changes its size.
+globalThis.ResizeObserver = class {
+  observe() {}
+  disconnect() {}
+}

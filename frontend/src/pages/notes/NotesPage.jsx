@@ -3,6 +3,7 @@ import { useState } from 'react'
 import AddCourseWindow from '../../components/add-course-window/AddCourseWindow'
 import Button from '../../components/button/Button'
 import Message from '../../components/message/Message'
+import NoteList from '../../components/note-list/NoteList'
 import PageHeader from '../../components/page-header/PageHeader'
 import ShelfStatus from '../../components/shelf-status/ShelfStatus'
 import { useShelf } from '../../stores/shelf'
@@ -36,7 +37,7 @@ export default function NotesPage() {
       ) : empty ? (
         <EmptyShelf />
       ) : (
-        <Message title="Notes are coming soon" text="The notes of all courses will appear here." />
+        <NoteList />
       )}
     </>
   )

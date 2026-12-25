@@ -21,13 +21,31 @@ export const TAGS = [
 ]
 export const NOT_LOGGED_IN = [401, { detail: 'Not logged in' }]
 
+/** A note as the list sends it. */
+export function note(id, changes) {
+  return {
+    id,
+    course_id: 5,
+    title: `Note ${id}`,
+    preview: `Text of note ${id}`,
+    has_more: false,
+    status: 'to_study',
+    review_due_date: null,
+    tags: [],
+    ...changes,
+  }
+}
+
 let api
 
 function nameOf(url, method) {
   return `${method} ${url.replace('http://api.test/api', '')}`
 }
 
-/** Starts a test as a visitor with an empty shelf. A request without a set answer fails, like an API that is down. */
+/**
+ * Starts a test as a visitor with an empty shelf. A list of notes is empty until it is set.
+ * Every other request without a set answer fails, like an API that is down.
+ */
 export function resetApi() {
   useLogin.setState(useLogin.getInitialState())
   useShelf.setState(useShelf.getInitialState())
@@ -35,7 +53,9 @@ export function resetApi() {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url, { method }) => {
-      const answer = await api[nameOf(url, method)]
+      const name = nameOf(url, method)
+      const noNotes = /^GET \/notes(\?|$)/.test(name) && [200, { items: [], total: 0 }]
+      const answer = await (name in api ? api[name] : noNotes)
       if (!answer) throw new TypeError('Failed to fetch')
       const [status, body] = answer
       return new Response(body && JSON.stringify(body), { status })
