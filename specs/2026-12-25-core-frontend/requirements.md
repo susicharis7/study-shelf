@@ -103,18 +103,22 @@ The colors and rules are from [Phase 3](../2026-12-24-authentication/requirement
 ## Pull request 3: note form
 
 ### Note form
-- **Add note** is on **All notes** and on every course page. A pencil on each card and **Edit** in the window open a note for editing.
+- **Add note** is at the top of **All notes** and of every course with notes. An empty one has it in the message instead. The pencil on a card and **Edit** in the window open a note for editing.
 - The fields are title, course, text, status, review date and tags. Only the title and the course are required.
 - A new note starts with the course the student came from.
-- **The calendar** opens at the review date, starts the week on Monday and marks today and the chosen day. It has buttons for the other months, **Today** and **Clear**. It works with the arrow keys, and `Esc` closes it. The field shows the date as "26 December 2026".
-- Mistakes show next to their field, and the first one gets the cursor. Nothing that was typed is lost.
+- **The calendar** opens at the review date, starts the week on Monday and marks today and the chosen day. It has buttons for the other months, **Today** and **Clear**. Choosing a day closes it, and so does a click next to it. It always has room for six weeks, so its buttons stay in place. It works with the arrow keys, and `Esc` closes it. The field shows the date as "26 December 2026".
+- Mistakes show next to their field, and the first one gets the cursor. A message goes away when its field changes. Nothing that was typed is lost.
 - A text that is too long is never cut off. The form shows how long it is and how long it may be.
-- Saving goes back to the page the student came from, with its filters, and says "Note saved". The list loads again from the start.
-- Editing sends only the fields that changed.
-- **Delete note** is on the edit page and asks first.
+- Saving goes back to the page the student came from, with its filters, and says "Note saved" for 5 seconds. Without such a page, for example after a bookmark, it opens **All notes**. The list loads again from the start.
+- Editing sends only the fields that changed. If nothing changed, nothing is sent.
+- If the course, a tag or the note itself was deleted in another tab, saving says so, and what was typed stays.
+- **Delete note** is on the edit page and asks first. It then says "Note deleted".
 
 ### Tags in the form
-- Typing in the tag field shows only the tags that match. A name that doesn't exist yet offers **Create**.
+- The field shows the chosen tags and the first tags by name, 10 in total, with **More**, like the filters.
+- Typing in the tag field shows only the tags that match, next to the chosen ones. A name that doesn't exist yet offers **Create**. Choosing or creating a tag empties the field for the next one.
+- `Enter` chooses the tag with exactly this name, or creates it. It never saves the note.
+- A name left in the field when saving is not lost: the form asks to choose it, create it or clear the field.
 - A new tag is saved at once, so it stays even if the note is cancelled.
 - At most 20 tags can be chosen.
 
