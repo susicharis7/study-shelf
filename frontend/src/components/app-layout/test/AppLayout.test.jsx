@@ -71,5 +71,5 @@ test('the menu stays while a course is added, and closes when it opens', async (
   expect(await screen.findByRole('heading', { name: 'Calculus' })).toBeInTheDocument()
   expect(menuButton()).toHaveAttribute('aria-expanded', 'false')
   // The keyboard continues in the new page and is not lost.
-  expect(screen.getByRole('main')).toContainElement(document.activeElement)
+  await waitFor(() => expect(screen.getByRole('main')).toContainElement(document.activeElement))
 })
