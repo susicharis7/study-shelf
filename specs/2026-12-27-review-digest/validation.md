@@ -6,7 +6,7 @@ The branch can be merged when every box is ticked.
 
 - [x] `make lint` reports no problems
 - [x] `make test` passes, including the tests from earlier phases
-- [ ] Both CI jobs are green on the pull request
+- [x] Both CI jobs are green on the pull request
 
 ## Set up
 
