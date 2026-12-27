@@ -59,12 +59,12 @@ It is part of the API, at `/mcp`. It uses the official MCP SDK for Python and St
 | Tool | Input | Result | Changes data |
 |---|---|---|:--:|
 | `list_courses` | None | Each course: `id`, `name`, `note_count` | No |
-| `search_notes` | `text`, `course_id`, `status`, all optional, and `limit`, 1 to 50, normally 20 | `total`, and for each note its `id`, title, course, status, review date, tags and the first 500 characters | No |
+| `search_notes` | `text`, `course_id`, `status`, all optional, and `limit`, 1 to 50, normally 20 | `total`, and for each note its `id`, title, course, status, review date, tags, the first 500 characters and whether there is more | No |
 | `read_note` | `note_id` | One note with its whole text | No |
 | `add_note` | `course_id`, `title`, and optional `body`, `status` and `review_due_date` | The saved note | **Yes** |
 
 - `search_notes` finds notes that contain **every** word of `text`, in the title or the body. Capital letters don't matter, and parts of words count. `%` and `_` are ordinary characters.
-- Without any input, `search_notes` lists the notes edited last.
+- Without any input, `search_notes` lists the notes edited last. `text` has at most 200 characters.
 - `add_note` follows the rules of the web form: the same limits, and "To study" when no status is given.
 - There is no tool that changes or deletes an existing note.
 - The three reading tools are marked as read-only, so an agent knows which one needs an approval.

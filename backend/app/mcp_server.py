@@ -4,6 +4,7 @@ A thin layer over the services, like the routers. `app/main.py` serves it at `/m
 """
 
 from collections.abc import Callable
+from typing import Annotated
 from uuid import UUID
 
 from fastapi.concurrency import run_in_threadpool
@@ -11,15 +12,20 @@ from mcp.server import MCPServer
 from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.provider import AccessToken, TokenVerifier
 from mcp.server.auth.settings import AuthSettings
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
+from pydantic import Field
 from sqlalchemy.orm import Session
 from starlette.applications import Starlette
 from starlette.types import Receive, Scope, Send
 
 from app.database import SessionLocal, free_connections
-from app.schemas.mcp import CourseResult
-from app.services import courses, keys
+from app.schemas.common import FilterId, Text
+from app.schemas.mcp import CourseResult, FoundNote, SearchResult, WholeNote
+from app.schemas.notes import Status
+from app.services import courses, keys, notes
+from app.services.errors import NotFoundError
 
 INSTRUCTIONS = """\
 Study Shelf holds one student's courses and study notes. You work only with the shelf of the \
@@ -58,11 +64,26 @@ mcp = MCPServer(
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
 
+CourseId = Annotated[FilterId, Field(description="The ID of a course, from list_courses.")]
+NoteId = Annotated[FilterId, Field(description="The ID of a note, from search_notes.")]
+Words = Annotated[
+    Text,
+    Field(
+        max_length=200,
+        description="Words to look for in titles and notes. A note must contain all of them, "
+        "so use one or two short words.",
+    ),
+]
+
 
 async def for_student[Result](work: Callable[[Session, UUID], Result]) -> Result:
     """Every tool runs through here, so it works only for the student who owns the key."""
     user_id = UUID(get_access_token().subject)
-    return await use_database(lambda db: work(db, user_id))
+    try:
+        return await use_database(lambda db: work(db, user_id))
+    except NotFoundError as error:
+        # Raised, not returned: only then does the agent know that the tool failed.
+        raise ToolError(str(error)) from error
 
 
 @mcp.tool(annotations=READ_ONLY)
@@ -73,6 +94,43 @@ async def list_courses() -> list[CourseResult]:
             CourseResult.model_validate(course) for course in courses.list_courses(db, user_id)
         ]
     )
+
+
+@mcp.tool(annotations=READ_ONLY)
+async def search_notes(
+    text: Words = "",
+    course_id: CourseId | None = None,
+    status: Status | None = None,
+    limit: Annotated[int, Field(ge=1, le=50)] = 20,
+) -> SearchResult:
+    """Find the student's notes by words, course and status, last edited first.
+
+    Without any input, it lists the notes edited last. `total` counts every match, also those
+    above the limit. Each note has only the start of its text. If `has_more` is true, use
+    read_note for the rest.
+    """
+
+    def search(db: Session, user_id: UUID) -> SearchResult:
+        if course_id is not None:
+            courses.get_course(db, user_id, course_id)
+        found, total = notes.list_notes(
+            db, user_id, text=text, course_id=course_id, status=status, limit=limit
+        )
+        shown = [FoundNote.of(note, preview=note.preview, has_more=note.has_more) for note in found]
+        return SearchResult(total=total, notes=shown)
+
+    return await for_student(search)
+
+
+@mcp.tool(annotations=READ_ONLY)
+async def read_note(note_id: NoteId) -> WholeNote:
+    """Read one of the student's notes with its whole text."""
+
+    def read(db: Session, user_id: UUID) -> WholeNote:
+        note = notes.get_note(db, user_id, note_id)
+        return WholeNote.of(note, body=note.body)
+
+    return await for_student(read)
 
 
 def create_app() -> Starlette:

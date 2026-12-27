@@ -13,6 +13,10 @@ from app.services.errors import NotFoundError, UnusableError
 from app.services.locking import wait_for_turn
 
 PREVIEW_LENGTH = 500
+COURSE_NAME = with_expression(
+    Note.course_name,
+    select(Course.name).where(Course.id == Note.course_id).correlate(Note).scalar_subquery(),
+)
 
 
 def _own_note(user_id: UUID, note_id: int) -> Select:
@@ -65,10 +69,14 @@ def list_notes(
     course_id: int | None = None,
     tag_ids: Sequence[int] = (),
     status: str | None = None,
+    text: str = "",
     limit: int,
     offset: int = 0,
 ) -> tuple[Sequence[Note], int]:
-    """Return one part of the matching notes, last edited first, and how many match in total."""
+    """Return one part of the matching notes, last edited first, and how many match in total.
+
+    Every word of `text` must be somewhere in the title or the body.
+    """
     matching = [Note.user_id == user_id]
     if course_id is not None:
         matching.append(Note.course_id == course_id)
@@ -83,6 +91,12 @@ def list_notes(
             .having(func.count() == len(wanted))
         )
         matching.append(Note.id.in_(has_all_tags))
+    for word in text.split():
+        # `autoescape` makes % and _ ordinary characters.
+        in_title, in_body = (
+            column.icontains(word, autoescape=True) for column in (Note.title, Note.body)
+        )
+        matching.append(in_title | in_body)
 
     total = db.scalar(select(func.count()).select_from(Note).where(*matching))
     notes = db.scalars(
@@ -92,6 +106,7 @@ def list_notes(
         .limit(limit)
         .offset(offset)
         .options(
+            COURSE_NAME,
             defer(Note.body),
             with_expression(Note.preview, func.left(Note.body, PREVIEW_LENGTH)),
             with_expression(Note.has_more, func.char_length(Note.body) > PREVIEW_LENGTH),
@@ -102,7 +117,7 @@ def list_notes(
 
 
 def get_note(db: Session, user_id: UUID, note_id: int) -> Note:
-    note = db.scalar(_own_note(user_id, note_id).options(selectinload(Note.tags)))
+    note = db.scalar(_own_note(user_id, note_id).options(COURSE_NAME, selectinload(Note.tags)))
     if note is None:
         raise NotFoundError("note")
     return note

@@ -21,6 +21,8 @@ def test_the_server_lists_its_tools_and_which_ones_only_read(agent: Agent) -> No
 
     assert {tool["name"]: tool["annotations"]["readOnlyHint"] for tool in tools} == {
         "list_courses": True,
+        "search_notes": True,
+        "read_note": True,
     }
     assert all(tool["description"] for tool in tools)
 
@@ -117,7 +119,46 @@ def test_list_courses_shows_only_the_students_own(
     ]
 
 
+def test_read_note_gives_the_whole_text(student: TestClient, agent: Agent) -> None:
+    course = add_course(student, "Databases")
+    tags = [student.post("/api/tags", json={"name": name}).json()["id"] for name in ("Exam", "B")]
+    body = {"course_id": course, "title": "Joins", "body": "x" * 50_000, "tag_ids": tags}
+    note = student.post("/api/notes", json=body | {"review_due_date": "2027-01-05"}).json()["id"]
+
+    assert agent.use("read_note", note_id=note) == {
+        "id": note,
+        "title": "Joins",
+        "course": "Databases",
+        "status": "to_study",
+        "review_due_date": "2027-01-05",
+        "tags": ["B", "Exam"],
+        "body": "x" * 50_000,
+    }
+
+
+def test_a_second_students_note_looks_like_one_that_does_not_exist(
+    other_student: TestClient, agent: Agent
+) -> None:
+    course = add_course(other_student, "Networks")
+    body = {"course_id": course, "title": "Routing", "body": "Private"}
+    note = other_student.post("/api/notes", json=body).json()["id"]
+
+    theirs, missing = (agent.call("read_note", note_id=one) for one in (note, 2**31 - 1))
+
+    assert theirs == missing
+    assert theirs["isError"]
+    assert theirs["content"][0]["text"] == "Error executing tool read_note: Note not found"
+
+
 # Errors
+
+
+@pytest.mark.parametrize("note_id", [0, -1, 2**31, "joins", None])
+def test_an_id_that_can_not_exist_is_an_error(agent: Agent, note_id: object) -> None:
+    result = agent.call("read_note", note_id=note_id)
+
+    assert result["isError"]
+    assert "note_id" in result["content"][0]["text"]
 
 
 def test_an_unknown_tool_is_an_error(agent: Agent) -> None:
