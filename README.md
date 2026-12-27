@@ -106,7 +106,7 @@ Every endpoint and rule is in the [Phase 4 spec](specs/2026-12-24-core-backend/r
 
 ### Try the review reminder
 
-Every morning, n8n can email students the notes that are overdue or due in the next 3 days. This part is optional, and the app works without it. It needs Docker and a Google account.
+Every morning, n8n can email students the notes that are overdue or due in the next 3 days. It needs Docker and a Google account. The rest of the app also works without it.
 
 Follow the [n8n guide](n8n/README.md) to set it up and send yourself a test email.
 
