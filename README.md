@@ -4,7 +4,7 @@ A personal study library for students. Keep notes for each course, organize them
 
 This is the course project for IT 502 AI-Driven Software Engineering at International Burch University. It is built phase by phase from written specs.
 
-**Status:** Phase 7, MCP server. In the browser you can register, log in, organize courses and tags, and write, edit, delete and filter your notes. An n8n workflow emails students the notes that are due for review. An AI agent, such as Claude Code, can search, read and add notes. See the [roadmap](specs/roadmap.md).
+**Status:** Phase 7, MCP server. In the browser you can register, log in, organize courses and tags, and write, edit, delete and filter your notes. An n8n workflow emails students the notes that are due for review. An AI agent, such as Claude Code, can search, read and add notes with an access key that you create in the app. See the [roadmap](specs/roadmap.md).
 
 **Built with:** FastAPI, React with Vite, Tailwind CSS, PostgreSQL, n8n, and the MCP SDK for Python.
 
@@ -115,21 +115,15 @@ Follow the [n8n guide](n8n/README.md) to set it up and send yourself a test emai
 
 Study Shelf has an MCP server, so an AI agent can work with your notes. These steps are for [Claude Code](https://code.claude.com/docs/en/setup), used with your own Claude account. Study Shelf itself needs no AI key. The rest of the app also works without an agent.
 
-**1. Create an access key.** Start the API with `make api`. At <http://localhost:8000/docs>, log in with `POST /api/auth/login`, then run `POST /api/keys` with a name, for example `{"name": "My laptop"}`. Copy the `key` from the answer. It is shown only once.
+**1. Create an access key.** Start the API and the web app, and log in. Open **Access keys** in the sidebar, choose **Add key** and give it a name, for example "My laptop". The key is shown only once, together with the command for Claude Code.
 
-**2. Connect Claude Code.** Run this in your own terminal (zsh, the default on a Mac), not in a chat with an agent, because the key opens your shelf. Paste the key when it asks and press `Enter`. Nothing appears while you paste.
+**2. Connect Claude Code.** Choose **Copy** next to the command, then paste it into your own terminal and press `Enter`. Never paste it into a chat with an agent, because the key opens your shelf. The command looks like this, with your key at the end:
 
-```bash
-read -s "KEY?Paste your key: "
+```text
+claude mcp add --scope user --transport http study-shelf http://localhost:8000/mcp --header "Authorization: Bearer <key>"
 ```
 
-Then run this as it is, without changing `$KEY`:
-
-```bash
-claude mcp add --scope user --transport http study-shelf http://localhost:8000/mcp --header "Authorization: Bearer $KEY"
-```
-
-Claude Code saves the key in its settings on your computer.
+Claude Code saves the key in its settings on your computer. Choose **Done** in the web app when you have copied the command.
 
 **3. Check the connection.** This should show `study-shelf` as connected:
 
@@ -154,7 +148,7 @@ Claude Code asks before it uses a tool, unless you allow it. The agent sees only
 claude mcp remove --scope user study-shelf
 ```
 
-Then remove the key, so that nobody can use it again: `GET /api/keys` shows its `id`, and `DELETE /api/keys/{key_id}` removes it.
+Then remove the key in **Access keys**, so that nobody can use it again.
 
 If the connection fails, check that `make api` is running. If the key is wrong or removed, disconnect and start again from step 1.
 
