@@ -24,10 +24,10 @@ Prepare five unfinished notes: one overdue, one due today, one due in 3 days, on
 - [x] The email lists exactly the first three, the overdue one first
 - [x] The email looks like the image in [requirements.md](requirements.md), also on a phone
 - [x] The button opens Study Shelf
-- [ ] A second student with due notes gives a second email, with only their notes
+- [x] A second student with due notes gives a second email, with only their notes
 - [x] After setting the overdue note to Done and running it again, the note is gone
 - [x] A note titled `<b>Test</b>` shows exactly that text
-- [ ] With an empty `test_recipient`, the run stops with a clear message and sends nothing
+- [x] With an empty `test_recipient`, the run stops with a clear message and sends nothing
 
 ## The schedule and the alert
 
