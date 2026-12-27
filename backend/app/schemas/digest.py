@@ -16,6 +16,7 @@ class DueNoteResponse(BaseModel):
 class StudentDigestResponse(BaseModel):
     email: str
     total: int
+    overdue: int
     notes: list[DueNoteResponse]
 
 

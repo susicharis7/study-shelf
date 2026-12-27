@@ -56,5 +56,12 @@ def find_due_notes(db: Session, today: date) -> list[dict[str, Any]]:
             }
             for row in group
         ]
-        students.append({"email": email, "total": len(notes), "notes": notes[:MAX_NOTES]})
+        students.append(
+            {
+                "email": email,
+                "total": len(notes),
+                "overdue": sum(note["days_left"] < 0 for note in notes),
+                "notes": notes[:MAX_NOTES],
+            }
+        )
     return students

@@ -36,6 +36,7 @@ Every day at 08:00 → Ask the API for due notes → Write one email per student
     {
       "email": "amina@example.com",
       "total": 2,
+      "overdue": 1,
       "notes": [
         { "title": "Joins", "course": "Databases", "status": "to_study", "review_due_date": "2026-12-26", "days_left": -1 },
         { "title": "Indexes", "course": "Databases", "status": "in_progress", "review_due_date": "2026-12-28", "days_left": 1 }
@@ -47,7 +48,7 @@ Every day at 08:00 → Ask the API for due notes → Write one email per student
 
 - `days_left` is negative for an overdue note and `0` for today.
 - Students are sorted by email. Notes are sorted by review date, then by title.
-- `notes` holds at most the 20 most urgent notes of a student. `total` counts all of them.
+- `notes` holds at most the 20 most urgent notes of a student. `total` counts all of them, and `overdue` all that are late.
 - If nobody has due notes, `students` is an empty list.
 - A missing or wrong secret answers `401`. A student's login does not open this endpoint.
 - The endpoint only reads. It changes nothing.
@@ -146,7 +147,7 @@ These steps are done by hand. No key or password goes into the repository or int
 - Each row of "Which notes are in the digest", also exactly at its limits: yesterday, today, 3 days and 4 days
 - Two students: each note is only under its owner, and a student without due notes is left out
 - No text, tags or IDs in the answer
-- The order, `days_left`, and `total` with more than 20 notes
+- The order, `days_left`, and `total` and `overdue` with more than 20 notes
 - No secret, a wrong secret, a secret with unusual characters and a student's login all answer `401`
 - "Today" in Sarajevo when it is still yesterday in UTC
 - `make setup` creates the secret, keeps an existing one and never shows it

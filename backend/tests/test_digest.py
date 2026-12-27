@@ -130,6 +130,7 @@ def test_only_what_the_email_needs_is_sent(student: TestClient, n8n: TestClient)
             {
                 "email": AMINA,
                 "total": 1,
+                "overdue": 1,
                 "notes": [
                     {
                         "title": "Joins",
@@ -156,13 +157,13 @@ def test_the_twenty_most_urgent_notes_are_sent_and_all_are_counted(
     student: TestClient, n8n: TestClient
 ) -> None:
     course = add_course(student)
-    for days in range(-20, 1):
+    for days in range(-21, 1):
         add_note(student, course, f"Note {days}", days)
 
     [amina] = get_students(n8n)
 
-    assert amina["total"] == 21
-    assert [note["days_left"] for note in amina["notes"]] == list(range(-20, 0))
+    assert (amina["total"], amina["overdue"]) == (22, 21)
+    assert [note["days_left"] for note in amina["notes"]] == list(range(-21, -1))
 
 
 @pytest.mark.parametrize("secret", [None, "", "wrong", "š" * 32, "x" * 64])
