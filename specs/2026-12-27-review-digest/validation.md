@@ -39,7 +39,7 @@ Prepare five unfinished notes: one overdue, one due today, one due in 3 days, on
 
 - [ ] `GET /api/digest` answers `401` without the secret, also for a logged-in student
 - [ ] The answer in n8n contains no note text
-- [ ] The Google app's publishing status is **In production**
+- [ ] The Google app's audience is **Internal**, or its publishing status is **In production**
 - [ ] The workflow files contain no secret and no email address
 - [ ] The pull request has no database migration
 - [ ] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)

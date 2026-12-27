@@ -137,7 +137,7 @@ Importing replaces both workflows, switches them off and empties their recipient
 These steps are done by hand. No key or password goes into the repository or into a chat.
 
 1. **An n8n account** on the local n8n, created the first time it opens.
-2. **A Google Cloud project** with the Gmail API and an OAuth client, as shown in the lecture. Its publishing status must be **In production**: with **Testing**, Google ends the access after 7 days.
+2. **A Google Cloud project** with the Gmail API and an OAuth client, as shown in the lecture. The app's audience is **Internal** when the account belongs to an organization, such as a university. Otherwise it is **External** with the publishing status **In production**, because with **Testing** Google ends the access after 7 days.
 3. **Two credentials in n8n:** Gmail, and Header Auth with the digest secret.
 4. **An address** for the test emails and alerts.
 
