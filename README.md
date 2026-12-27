@@ -96,7 +96,7 @@ make web
 
 The API documentation at <http://localhost:8000/docs> can send requests too. Open an endpoint, choose **Try it out**, then **Execute**. Your result is under **Server response**.
 
-1. `POST /api/auth/login` with an example user. The other endpoints need this login.
+1. `POST /api/auth/login` with an example user. The other endpoints need this login, except the digest, which only n8n's secret opens.
 2. `GET /api/courses` and `GET /api/tags` show the example data with its IDs.
 3. `POST /api/notes` creates a note. Use your own `course_id` and `tag_ids`.
 4. `PATCH /api/notes/{note_id}` changes only the fields you send, for example `{"status": "done"}`.

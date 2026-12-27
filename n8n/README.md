@@ -11,7 +11,7 @@ The rules and the reasons behind them are in the [Phase 6 spec](../specs/2026-12
 
 ## Before you start
 
-First [run Study Shelf locally](../README.md#run-it-locally), and keep `make api` running. You also need:
+First [run Study Shelf locally](../README.md#run-it-locally), and keep `make api` and `make web` running. You also need:
 
 - **A Google account** that may send the emails
 - **Colima and Docker**, which run n8n:
@@ -34,7 +34,7 @@ make n8n
 
 The first time, this downloads about 760 MB. Open <http://localhost:5678> and create the owner account. It exists only on your computer. You can skip the offer for a free licence.
 
-n8n runs in its own small virtual machine, `study-shelf`, apart from any other containers you have. Its files are in `~/.study-shelf/n8n`, and only your own computer can open it.
+n8n runs in its own small virtual machine, `study-shelf`, apart from any other containers you have. Its settings are in `~/.study-shelf/n8n`, and your account, workflows and credentials are inside the virtual machine. Only your own computer can open it.
 
 ### 2. Let n8n send with Gmail
 
@@ -57,7 +57,7 @@ In the [Google Cloud console](https://console.cloud.google.com). Google may ask 
 In n8n:
 
 1. Add a credential of the type **Gmail OAuth2 API**.
-2. Paste the Client ID and Client secret, choose **Sign in with Google** and allow the access.
+2. Paste the Client ID and Client secret, choose **Sign in with Google** and allow the access. With **External**, Google first warns that it hasn't verified the app. Choose **Advanced** and continue.
 3. Name the credential `Gmail` and save it.
 
 ### 3. Let n8n ask for the due notes
