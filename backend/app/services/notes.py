@@ -91,7 +91,8 @@ def list_notes(
             .having(func.count() == len(wanted))
         )
         matching.append(Note.id.in_(has_all_tags))
-    for word in text.split():
+    # Each word once, because a repeated one only makes the search slower.
+    for word in dict.fromkeys(text.split()):
         # `autoescape` makes % and _ ordinary characters.
         in_title, in_body = (
             column.icontains(word, autoescape=True) for column in (Note.title, Note.body)

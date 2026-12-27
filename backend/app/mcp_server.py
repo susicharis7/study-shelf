@@ -13,6 +13,7 @@ from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.provider import AccessToken, TokenVerifier
 from mcp.server.auth.settings import AuthSettings
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.mcpserver.utilities.func_metadata import ArgModelBase
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from pydantic import Field
@@ -21,7 +22,7 @@ from starlette.applications import Starlette
 from starlette.types import Receive, Scope, Send
 
 from app.database import SessionLocal, free_connections
-from app.schemas.common import FilterId, Text
+from app.schemas.common import BodyId, Text
 from app.schemas.mcp import CourseResult, FoundNote, SearchResult, WholeNote
 from app.schemas.notes import Body, ReviewDate, Status, Title
 from app.services import courses, keys, notes
@@ -53,6 +54,10 @@ class KeyVerifier(TokenVerifier):
         return AccessToken(token=token, client_id="agent", scopes=[], subject=str(user_id))
 
 
+# Refuse unknown input, as the API does. The SDK has no setting for it and would ignore a
+# misspelled name. Every tool below builds its input from this class.
+ArgModelBase.model_config["extra"] = "forbid"
+
 mcp = MCPServer(
     "Study Shelf",
     instructions=INSTRUCTIONS,
@@ -68,8 +73,8 @@ mcp = MCPServer(
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
 ONLY_ADDS = ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=False)
 
-CourseId = Annotated[FilterId, Field(description="The ID of a course, from list_courses.")]
-NoteId = Annotated[FilterId, Field(description="The ID of a note, from search_notes.")]
+CourseId = Annotated[BodyId, Field(description="The ID of a course, from list_courses.")]
+NoteId = Annotated[BodyId, Field(description="The ID of a note, from search_notes.")]
 Words = Annotated[
     Text,
     Field(

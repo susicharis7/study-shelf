@@ -1,6 +1,8 @@
 """The MCP server, used over HTTP like a real agent does."""
 
+import asyncio
 import logging
+from concurrent.futures import ThreadPoolExecutor
 
 import anyio
 import pytest
@@ -9,6 +11,7 @@ from httpx2 import ASGITransport, AsyncClient, Response
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app import database, mcp_server
 from app.models import AccessKey, User
 from app.services import courses
 from tests.conftest import Agent
@@ -262,12 +265,31 @@ def test_a_note_can_not_be_added_to_another_students_course(
 # Errors
 
 
-@pytest.mark.parametrize("note_id", [0, -1, 2**31, "joins", None])
+@pytest.mark.parametrize("note_id", [0, -1, 2**31, "joins", True, None])
 def test_an_id_that_can_not_exist_is_an_error(agent: Agent, note_id: object) -> None:
     result = agent.call("read_note", note_id=note_id)
 
     assert result["isError"]
     assert "note_id" in result["content"][0]["text"]
+
+
+@pytest.mark.parametrize(
+    ("tool", "unknown"),
+    [("list_courses", "user_id"), ("search_notes", "query"), ("add_note", "tags")],
+)
+def test_an_input_that_a_tool_does_not_have_is_an_error(
+    agent: Agent, student: TestClient, tool: str, unknown: str
+) -> None:
+    course = add_course(student, "Databases")
+    known = {"course_id": course, "title": "Joins"} if tool == "add_note" else {}
+
+    result = agent.call(tool, **known, **{unknown: "x"})
+
+    assert result["isError"]
+    assert unknown in result["content"][0]["text"]
+    assert student.get("/api/notes").json()["total"] == 0
+    schemas = agent.send("tools/list").json()["result"]["tools"]
+    assert all(one["inputSchema"]["additionalProperties"] is False for one in schemas)
 
 
 def test_an_unknown_tool_is_an_error(agent: Agent) -> None:
@@ -276,7 +298,9 @@ def test_an_unknown_tool_is_an_error(agent: Agent) -> None:
     assert "error" in response or response["result"]["isError"]
 
 
-def test_an_unexpected_error_reveals_nothing(agent: Agent, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_an_unexpected_error_is_only_in_the_log(
+    agent: Agent, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
     def fail(*_: object) -> None:
         raise RuntimeError("private details")
 
@@ -286,14 +310,37 @@ def test_an_unexpected_error_reveals_nothing(agent: Agent, monkeypatch: pytest.M
 
     assert result["isError"]
     assert result["content"][0]["text"] == "Error executing tool list_courses"
+    assert "private details" in caplog.text
 
 
-def test_no_key_is_written_to_the_log(agent: Agent, caplog: pytest.LogCaptureFixture) -> None:
+def test_no_key_is_written_to_the_log(
+    agent: Agent, student: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
     caplog.set_level(logging.DEBUG)
     key = agent.headers["Authorization"].removeprefix("Bearer ")
 
     agent.use("list_courses")
     agent.send("tools/list", Host="example.com")
+    new_key = student.post("/api/keys", json={"name": "New"}).json()["key"]
+    wrong_key = "shelf_wrong"
+    assert agent.send("tools/list", Authorization=f"Bearer {wrong_key}").status_code == 401
 
     assert caplog.text
-    assert key not in caplog.text
+    assert not [one for one in (key, new_key, wrong_key) if one in caplog.text]
+
+
+def test_the_agent_waits_when_the_limit_of_requests_is_reached(
+    agent: Agent, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert mcp_server.free_connections is database.free_connections
+    nothing_free = asyncio.Semaphore(0)
+    monkeypatch.setattr(mcp_server, "free_connections", nothing_free)
+
+    with ThreadPoolExecutor() as pool:
+        answer = pool.submit(agent.use, "list_courses")
+        try:
+            with pytest.raises(TimeoutError):
+                answer.result(timeout=0.3)
+        finally:
+            agent.server.portal.call(nothing_free.release)
+        assert answer.result(timeout=5) == []

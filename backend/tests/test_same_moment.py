@@ -77,6 +77,17 @@ def test_every_change_waits_for_the_one_before_it(
     assert response.status_code == {"POST": 201, "PATCH": 200, "DELETE": 204}[method]
 
 
+@pytest.mark.parametrize("method", ["POST", "DELETE"])
+def test_a_change_of_the_keys_waits_too(student: TestClient, during: Callable, method: str) -> None:
+    path, body = "/api/keys", {"name": "Laptop"}
+    if method == "DELETE":
+        path, body = f"{path}/{student.post(path, json=body).json()['id']}", None
+
+    response = during("SELECT 1", lambda: student.request(method, path, json=body))
+
+    assert response.status_code == {"POST": 201, "DELETE": 204}[method]
+
+
 def test_reading_and_other_students_never_wait(
     student: TestClient, other_student: TestClient, shelf: dict[str, int], engine: Engine
 ) -> None:

@@ -117,7 +117,7 @@ Study Shelf has an MCP server, so an AI agent can work with your notes. These st
 
 **1. Create an access key.** Start the API with `make api`. At <http://localhost:8000/docs>, log in with `POST /api/auth/login`, then run `POST /api/keys` with a name, for example `{"name": "My laptop"}`. Copy the `key` from the answer. It is shown only once.
 
-**2. Connect Claude Code.** Run this in your own terminal, not in a chat with an agent, because the key opens your shelf. Paste the key when it asks and press `Enter`. Nothing appears while you paste.
+**2. Connect Claude Code.** Run this in your own terminal (zsh, the default on a Mac), not in a chat with an agent, because the key opens your shelf. Paste the key when it asks and press `Enter`. Nothing appears while you paste.
 
 ```bash
 read -s "KEY?Paste your key: "

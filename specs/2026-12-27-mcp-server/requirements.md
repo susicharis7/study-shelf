@@ -72,6 +72,7 @@ It is part of the API, at `/mcp`. It uses the official MCP SDK for Python and St
 ### Errors
 
 - A tool that can't do its work **raises an error**, so the agent knows that it failed. Example: `Course not found`.
+- An input that a tool doesn't have, such as a misspelled name, is an error too. Otherwise a search would find every note, and a note would be saved without its text.
 - Another student's course or note gives the same error as one that does not exist.
 - An unexpected error says only that the tool failed. The details are in the API's log.
 
@@ -124,8 +125,10 @@ In pull request 1, a key is created at <http://localhost:8000/docs>.
 - For every tool: a second student never sees or uses the first student's data
 - `search_notes`: several words, capital letters, `%` and `_`, each filter, `limit` and `total`
 - `add_note`: every limit of the web form, and another student's course
+- An input that a tool doesn't have
 - A missing, wrong and removed key, and requests with another host or from a web page
-- An unexpected error reveals nothing, and no key is in the log
+- An unexpected error reveals nothing but is in the log, and no key is in the log, also not a wrong one
+- The agent waits when the limit of requests is reached
 - Many requests at once from two students never mix their data
 
 **Page**
