@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     test_db_name: str = ""
     cors_origins: str
     jwt_secret: SecretStr = Field(min_length=32)
+    digest_secret: SecretStr = Field(min_length=32)
     cookie_secure: bool = True
     seed_password: SecretStr = SecretStr("")
 

@@ -29,9 +29,11 @@ for folder in backend frontend; do
   done < <(grep -E '^[A-Z_]+=' "$folder/.env.example")
 done
 
-if ! has_setting backend/.env JWT_SECRET; then
-  # On its own line, so the script stops here if openssl fails.
-  secret="$(openssl rand -hex 32)"
-  add_line backend/.env "JWT_SECRET=$secret"
-  echo "Created a random JWT_SECRET in backend/.env"
-fi
+for name in JWT_SECRET DIGEST_SECRET; do
+  if ! has_setting backend/.env "$name"; then
+    # On its own line, so the script stops here if openssl fails.
+    secret="$(openssl rand -hex 32)"
+    add_line backend/.env "$name=$secret"
+    echo "Created a random $name in backend/.env"
+  fi
+done

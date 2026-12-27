@@ -45,6 +45,6 @@ Pull requests follow `.github/pull_request_template.md`. Titles are `Feature: Ph
 ## Code
 
 - Follow the rules in `specs/tech-stack.md`. List any library that is missing there in `plan.md`. Approving the spec approves it.
-- Every query for user data is limited to the logged-in user, and a test with a second user proves it.
+- Every query for user data is limited to the logged-in user, and a test with a second user proves it. The one exception is `GET /api/digest`, which n8n uses for all students and only a secret opens.
 - Every phase adds tests for its backend logic, and all earlier tests must still pass.
 - Update the README in the same phase when the way to run, test or connect something changes.

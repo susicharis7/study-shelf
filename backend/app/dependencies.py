@@ -1,8 +1,11 @@
+import secrets
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
+from fastapi.security import APIKeyHeader
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import get_db
 from app.models import User
 from app.services import auth
@@ -21,3 +24,15 @@ def get_current_user(request: Request, db: Database) -> User:
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+digest_secret_header = APIKeyHeader(
+    name="X-Digest-Secret", auto_error=False, description="DIGEST_SECRET from backend/.env"
+)
+
+
+def require_digest_secret(sent: Annotated[str | None, Depends(digest_secret_header)]) -> None:
+    """Let in only n8n, which knows the secret. A student's login is not enough."""
+    expected = settings.digest_secret.get_secret_value()
+    # As bytes, because comparing text fails on letters outside ASCII.
+    if not secrets.compare_digest((sent or "").encode(), expected.encode()):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Missing or wrong secret")
