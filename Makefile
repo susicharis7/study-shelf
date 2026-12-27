@@ -1,4 +1,4 @@
-.PHONY: setup db db-stop migrate seed api web test test-api test-web lint lint-api lint-web
+.PHONY: setup db db-stop migrate seed api web n8n n8n-stop n8n-import test test-api test-web lint lint-api lint-web
 
 setup: ## Install packages and add missing settings
 	cd backend && uv sync
@@ -24,6 +24,15 @@ api: ## Run the API on port 8000
 
 web: ## Run the React app on port 5173
 	cd frontend && npm run dev
+
+n8n: ## Start n8n on port 5678, in its own Docker machine
+	@scripts/n8n.sh start
+
+n8n-stop: ## Stop n8n and its Docker machine
+	@scripts/n8n.sh stop
+
+n8n-import: ## Load the workflows into n8n. This replaces them there and switches them off
+	@scripts/n8n.sh import
 
 test: test-api test-web ## Run all tests
 
