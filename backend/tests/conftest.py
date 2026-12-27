@@ -1,10 +1,12 @@
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from httpx2 import Response
 from sqlalchemy import Connection, Engine, text
 from sqlalchemy.orm import Session
 
@@ -87,3 +89,49 @@ def student(new_client: Callable[[], TestClient]) -> TestClient:
 def other_student(new_client: Callable[[], TestClient]) -> TestClient:
     """A second student, who must never reach the first one's data."""
     return register(new_client(), "tarik@example.com")
+
+
+class Agent:
+    """An AI agent that knows one access key."""
+
+    def __init__(self, server: TestClient, key: str) -> None:
+        self.server = server
+        self.headers = {"Authorization": f"Bearer {key}"}
+
+    def send(self, method: str, params: dict | None = None, **headers: str) -> Response:
+        body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params or {}}
+        return self.server.post("/mcp", json=body, headers=self.headers | headers)
+
+    def call(self, tool: str, **arguments: object) -> dict:
+        """Use a tool, and return its result. `isError` says if it failed."""
+        response = self.send("tools/call", {"name": tool, "arguments": arguments})
+        assert response.status_code == 200
+        return response.json()["result"]
+
+    def use(self, tool: str, **arguments: object) -> Any:
+        """Use a tool that must work, and return only its answer."""
+        result = self.call(tool, **arguments)
+        assert not result["isError"], result
+        answer = result["structuredContent"]
+        # The SDK puts a list in an object.
+        return answer["result"] if answer.keys() == {"result"} else answer
+
+
+@pytest.fixture
+def mcp_server() -> Iterator[TestClient]:
+    with TestClient(app, base_url="http://localhost:8000") as server:
+        yield server
+
+
+def connect(server: TestClient, student: TestClient) -> Agent:
+    return Agent(server, student.post("/api/keys", json={"name": "Laptop"}).json()["key"])
+
+
+@pytest.fixture
+def agent(mcp_server: TestClient, student: TestClient) -> Agent:
+    return connect(mcp_server, student)
+
+
+@pytest.fixture
+def other_agent(mcp_server: TestClient, other_student: TestClient) -> Agent:
+    return connect(mcp_server, other_student)

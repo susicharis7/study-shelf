@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Shelf: Phase 7 design preview</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--cream:#fff8f1;--sand:#f8ead8;--ink:#3c3633;--muted:#6b5d54;--wood:#8a5a34;--border:#a08c78;--red:#c5221f;--blue:#1967d2;--green:#137333}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;color:var(--ink);background:var(--cream)}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+svg{width:20px;height:20px;flex:none}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 14px 14px;background:var(--sand);overflow-y:auto}
+.logo{display:flex;align-items:flex-end;gap:10px;font-weight:700;font-size:20px;padding:0 10px 20px}
+.books{display:flex;align-items:flex-end;gap:2px}.books i{border-radius:2px 2px 0 0}
+nav{flex:1}.link{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 10px;border-radius:8px;text-align:left;line-height:1.25}
+.link:hover{background:#ffffff80}.link[aria-current]{background:#fff;font-weight:600}.link span{flex:1;min-width:0;overflow-wrap:anywhere}.link small{font-size:13px}
+.section{display:flex;align-items:center;justify-content:space-between;padding:12px 0 4px 10px;font-weight:600;font-size:14px}
+.pile{border-bottom:8px solid var(--wood);border-radius:0 0 3px 3px;padding-right:10px}
+.pile .link{position:relative;margin-top:3px;padding-left:26px;border-radius:4px 2px 2px 4px;color:#fff;font-weight:600;font-size:15px}
+.pile .link::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:6px;background:#ffffff8c}
+.pile li:nth-child(3n+2) .link{width:94%}.pile li:nth-child(3n) .link{width:98%}
+.pile .link[aria-current]{width:calc(100% + 10px);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.account{margin-top:16px;padding:12px;border-radius:12px;background:#fff;font-size:14px}.account p{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.main{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:8px;background:var(--red);color:#fff;font-weight:600;white-space:nowrap}
+.quiet{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--border);border-radius:8px;background:#fff;font-weight:600}
+.icon{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:8px;flex:none}.icon:hover{background:#0000000f}.danger{color:var(--red)}
+main{padding:26px 32px 48px}.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:18px}.top h1{font-size:28px;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere;margin-right:4px}.top .main{margin-left:auto}.menu{display:none}
+input,select,textarea,.date{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:8px;background:#fff;text-align:left}
+.hint{margin-top:6px;font-size:14px;color:var(--muted)}
+.list{max-width:720px;border-radius:8px;background:#fff;box-shadow:0 4px 14px #78502814}.list li{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 16px}.list li+li{border-top:1px solid var(--sand)}.list span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.danger{color:var(--red)}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.top h1{font-size:28px;letter-spacing:-.02em}
+.about{max-width:720px;margin-bottom:18px;color:var(--muted)}.list li{padding-block:10px}.list small{font-size:14px;font-weight:400;color:var(--muted)}
+.back{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#3c281480}.win{width:min(560px,100%);padding:20px 24px 24px;border-radius:12px;background:#fff;box-shadow:0 20px 60px #3c281466}
+.win h2{font-size:22px;margin-bottom:6px}.win label{display:block;margin:16px 0 6px;font-weight:600;font-size:15px}.copy{display:flex;align-items:flex-start;gap:8px}.copy code{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--cream);font-size:14px;overflow-wrap:anywhere}
+.end{display:flex;justify-content:flex-end;margin-top:20px}
+</style>
+</head>
+<body>
+<!-- An example key, not a real one. Icons: Lucide, ISC License. -->
+<div class="app"><aside><div class="logo"><span class="books"><i style="background:#ea4335;width:6px;height:24px"></i><i style="background:#fbbc05;width:4px;height:20px"></i><i style="background:#4285f4;width:7px;height:26px"></i><i style="background:#34a853;width:5px;height:22px"></i></span>Study Shelf</div>
+<nav><button class="link"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14" /> <path d="M12 6v14" /> <path d="M8 8v12" /> <path d="M4 4v16" /></svg><span>All notes</span><small>42</small></button><button class="link"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /> <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg><span>Tags</span></button><button class="link" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" /><path d="m21 2-9.6 9.6" /><circle cx="7.5" cy="15.5" r="5.5" /></svg><span>Access keys</span></button>
+<div class="section">Courses<button class="icon" aria-label="Add course"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="M12 5v14" /></svg></button></div>
+<ul class="pile"><li><button class="link" style="background:var(--blue)"><span>AI-Driven Software Engineering</span><small>25</small></button></li><li><button class="link" style="background:var(--red)"><span>Databases</span><small>3</small></button></li><li><button class="link" style="background:var(--green)"><span>Software Architecture</span><small>14</small></button></li></ul></nav>
+<div class="account"><p><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" /></svg>student@example.com</p><button class="main" style="width:100%"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg>Log out</button></div></aside>
+<main><header class="top"><h1>Access keys</h1><button class="main"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="M12 5v14" /></svg>Add key</button></header>
+<p class="about">With a key, an AI agent such as Claude Code can read your notes and add new ones. It can’t change or delete anything. Remove a key you no longer use.</p>
+<ul class="list"><li><span><b>Claude Code on my laptop</b><br><small>Created 27 December 2026</small></span><button class="icon danger" aria-label="Remove Claude Code on my laptop"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg></button></li><li><span><b>University computer</b><br><small>Created 22 December 2026</small></span><button class="icon danger" aria-label="Remove University computer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg></button></li></ul></main></div>
+<!--WINDOW--><div class="back"><div class="win" role="dialog" aria-labelledby="t"><h2 id="t">Your new key</h2><p><b>Copy it now.</b> You can’t see it again after you close this window.</p>
+<label>Key</label><div class="copy"><code>shelf_EXAMPLE-not-a-real-key-0000000000000000000</code><button class="quiet"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>Copy</button></div>
+<label>Command for Claude Code</label><div class="copy"><code>claude mcp add --scope user --transport http study-shelf http://localhost:8000/mcp --header "Authorization: Bearer shelf_EXAMPLE-not-a-real-key-0000000000000000000"</code><button class="quiet"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>Copy</button></div>
+<p class="hint">Run it in your own terminal. Never paste a key into a chat with an agent.</p>
+<div class="end"><button class="main">Done</button></div></div></div><!--END-->
+</body>
+</html>

@@ -98,7 +98,7 @@ All three have loading, empty and error states, on phone and computer screens.
 
 **Done when** a student can do everything from Phase 4 in the browser.
 
-## Phase 6: Automation (n8n)
+## Phase 6: Automation (n8n) ✅
 
 - An endpoint that returns the notes that are overdue or due soon and not Done, protected by a secret
 - A scheduled n8n workflow that emails them to each student as a digest
@@ -110,10 +110,15 @@ All three have loading, empty and error states, on phone and computer screens.
 
 ## Phase 7: MCP server
 
-- At least three tools: list courses, search notes and add a note
+**Pull request 1: MCP server**
+- Access keys, so an agent can prove which student it works for
+- Four tools: list courses, search notes, read a note and add a note
 - The same services and privacy rules as the API
 - README steps for connecting the server to an agent
 - Tests for every tool, including one with a second user
+
+**Pull request 2: Access keys page**
+- A page where a student creates and removes keys
 
 **Done when** all the tools work from Claude Code, including the one that writes, and the tests pass.
 
@@ -130,9 +135,11 @@ All three have loading, empty and error states, on phone and computer screens.
 
 - Terraform for the hosting
 - Automatic deployment of every merge to `main`, followed by a health check
+- n8n hosted online too, so the digest does not depend on a laptop
 - The digest and Ask working against the live app, and the MCP server connected to it
+- A limit on slow note searches, so one student can't slow down the app for the others
 
-**Done when** Terraform creates the hosting, CI tests every pull request and deploys every merge, and the live URL works.
+**Done when** Terraform creates the hosting, CI tests every pull request and deploys every merge, the live URL works, and the hosted n8n sends the digest from the live app.
 
 ## Phase 10: Final polish
 

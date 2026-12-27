@@ -11,6 +11,7 @@ from sqlalchemy import Engine, event, text
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
+from tests.conftest import Agent
 
 # Every change of a student starts by locking the student's row.
 TAKE_THE_TURN = text("SELECT id FROM users WHERE email = 'amina@example.com' FOR NO KEY UPDATE")
@@ -74,6 +75,17 @@ def test_every_change_waits_for_the_one_before_it(
     )
 
     assert response.status_code == {"POST": 201, "PATCH": 200, "DELETE": 204}[method]
+
+
+@pytest.mark.parametrize("method", ["POST", "DELETE"])
+def test_a_change_of_the_keys_waits_too(student: TestClient, during: Callable, method: str) -> None:
+    path, body = "/api/keys", {"name": "Laptop"}
+    if method == "DELETE":
+        path, body = f"{path}/{student.post(path, json=body).json()['id']}", None
+
+    response = during("SELECT 1", lambda: student.request(method, path, json=body))
+
+    assert response.status_code == {"POST": 201, "DELETE": 204}[method]
 
 
 def test_reading_and_other_students_never_wait(
@@ -231,3 +243,22 @@ def test_many_changes_to_the_same_note_at_once(student: TestClient, shelf: dict[
         requests = [pool.submit(student.patch, path, json=change) for change in changes]
 
     assert {request.result().status_code for request in requests} == {200}
+
+
+def test_agents_of_two_students_at_once_never_mix_their_data(
+    student: TestClient, other_student: TestClient, agent: Agent, other_agent: Agent
+) -> None:
+    courses = {
+        one: browser.post("/api/courses", json={"name": name}).json()["id"]
+        for one, browser, name in ((agent, student, "Mine"), (other_agent, other_student, "Theirs"))
+    }
+
+    def add_and_look(one: Agent) -> set[str]:
+        one.use("add_note", course_id=courses[one], title="Same title")
+        return {note["course"] for note in one.use("search_notes", limit=50)["notes"]}
+
+    with ThreadPoolExecutor(12) as pool:
+        answers = list(pool.map(add_and_look, [agent, other_agent] * 25))
+
+    assert answers == [{"Mine"}, {"Theirs"}] * 25
+    assert [one.use("search_notes")["total"] for one in (agent, other_agent)] == [25, 25]

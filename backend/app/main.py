@@ -1,13 +1,26 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.routing import Route
 
+from app import mcp_server
 from app.config import settings
-from app.routers import auth, courses, digest, health, notes, tags
+from app.routers import auth, courses, digest, health, keys, notes, tags
 from app.services.errors import NameTakenError, NotFoundError, UnusableError
 
-app = FastAPI(title="Study Shelf API")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    app.state.mcp = mcp_server.create_app()
+    async with mcp_server.mcp.session_manager.run():
+        yield
+
+
+app = FastAPI(title="Study Shelf API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -48,4 +61,7 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(courses.router, prefix="/api")
 app.include_router(tags.router, prefix="/api")
 app.include_router(notes.router, prefix="/api")
+app.include_router(keys.router, prefix="/api")
 app.include_router(digest.router, prefix="/api")
+# One exact address. `app.mount` would answer it with a redirect to `/mcp/`.
+app.router.routes.append(Route("/mcp", mcp_server.Endpoint()))

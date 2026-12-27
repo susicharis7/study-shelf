@@ -4,9 +4,9 @@ A personal study library for students. Keep notes for each course, organize them
 
 This is the course project for IT 502 AI-Driven Software Engineering at International Burch University. It is built phase by phase from written specs.
 
-**Status:** Phase 6, automation. In the browser you can register, log in, organize courses and tags, and write, edit, delete and filter your notes. An n8n workflow emails students the notes that are due for review. See the [roadmap](specs/roadmap.md).
+**Status:** Phase 7, MCP server. In the browser you can register, log in, organize courses and tags, and write, edit, delete and filter your notes. An n8n workflow emails students the notes that are due for review. An AI agent, such as Claude Code, can search, read and add notes. See the [roadmap](specs/roadmap.md).
 
-**Built with:** FastAPI, React with Vite, Tailwind CSS, PostgreSQL, and n8n.
+**Built with:** FastAPI, React with Vite, Tailwind CSS, PostgreSQL, n8n, and the MCP SDK for Python.
 
 ## What you need
 
@@ -65,6 +65,7 @@ make web
 | <http://localhost:5173> | The web app |
 | <http://localhost:8000/api/health> | The health check |
 | <http://localhost:8000/docs> | The API documentation |
+| `http://localhost:8000/mcp` | The MCP server, for AI agents with an access key. A browser gets an error here |
 
 ### Try the login
 
@@ -106,9 +107,58 @@ Every endpoint and rule is in the [Phase 4 spec](specs/2026-12-24-core-backend/r
 
 ### Try the review reminder
 
-Every morning, n8n can email students the notes that are overdue or due in the next 3 days. This part is optional, and the app works without it. It needs Docker and a Google account.
+Every morning, n8n can email students the notes that are overdue or due in the next 3 days. It needs Docker and a Google account. The rest of the app also works without it.
 
 Follow the [n8n guide](n8n/README.md) to set it up and send yourself a test email.
+
+### Connect an AI agent
+
+Study Shelf has an MCP server, so an AI agent can work with your notes. These steps are for [Claude Code](https://code.claude.com/docs/en/setup), used with your own Claude account. Study Shelf itself needs no AI key. The rest of the app also works without an agent.
+
+**1. Create an access key.** Start the API with `make api`. At <http://localhost:8000/docs>, log in with `POST /api/auth/login`, then run `POST /api/keys` with a name, for example `{"name": "My laptop"}`. Copy the `key` from the answer. It is shown only once.
+
+**2. Connect Claude Code.** Run this in your own terminal (zsh, the default on a Mac), not in a chat with an agent, because the key opens your shelf. Paste the key when it asks and press `Enter`. Nothing appears while you paste.
+
+```bash
+read -s "KEY?Paste your key: "
+```
+
+Then run this as it is, without changing `$KEY`:
+
+```bash
+claude mcp add --scope user --transport http study-shelf http://localhost:8000/mcp --header "Authorization: Bearer $KEY"
+```
+
+Claude Code saves the key in its settings on your computer.
+
+**3. Check the connection.** This should show `study-shelf` as connected:
+
+```bash
+claude mcp list
+```
+
+**4. Try it.** Open a new Claude Code chat. `/mcp` shows `study-shelf` with four tools. Then ask, for example:
+
+| Ask | Tool | What it does |
+|---|---|---|
+| "List my courses in Study Shelf" | `list_courses` | Shows your courses and how many notes each has |
+| "Find my notes about joins" | `search_notes` | Finds notes by words, course and status |
+| "Read the note about joins and summarize it" | `read_note` | Reads one whole note |
+| "Save a note about MCP in one of my courses" | `add_note` | Adds a note, which you then see in the web app |
+
+Claude Code asks before it uses a tool, unless you allow it. The agent sees only your own shelf and can't change or delete a note.
+
+**5. Disconnect.** Remove the server from Claude Code:
+
+```bash
+claude mcp remove --scope user study-shelf
+```
+
+Then remove the key, so that nobody can use it again: `GET /api/keys` shows its `id`, and `DELETE /api/keys/{key_id}` removes it.
+
+If the connection fails, check that `make api` is running. If the key is wrong or removed, disconnect and start again from step 1.
+
+Other agents can connect too if they accept an address and a header, but only Claude Code is tested. The [Phase 7 spec](specs/2026-12-27-mcp-server/requirements.md) has every tool and rule.
 
 ### Update and stop
 
