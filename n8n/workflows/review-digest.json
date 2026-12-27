@@ -246,6 +246,7 @@
   },
   "settings": {
     "executionOrder": "v1",
-    "timezone": "Europe/Sarajevo"
+    "timezone": "Europe/Sarajevo",
+    "errorWorkflow": "StudyShelfAlerts"
   }
 }

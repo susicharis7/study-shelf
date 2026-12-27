@@ -22,7 +22,7 @@ def settings_of(workflow: dict) -> dict:
 
 
 def test_the_workflows_are_found() -> None:
-    assert [file.stem for file in FILES] == ["review-digest"]
+    assert [file.stem for file in FILES] == ["digest-alert", "review-digest"]
 
 
 @pytest.mark.parametrize("file", FILES, ids=lambda file: file.stem)
@@ -47,6 +47,14 @@ def test_the_digest_sends_nothing_to_students_until_it_is_turned_on() -> None:
 
     assert settings["send_to_users"] is False
     assert settings["test_recipient"] == ""
+
+
+def test_a_failed_digest_starts_the_alert() -> None:
+    alert = read("digest-alert")
+
+    assert read("review-digest")["settings"]["errorWorkflow"] == alert["id"]
+    assert any(node["type"].endswith("errorTrigger") for node in alert["nodes"])
+    assert settings_of(alert) == {"alert_recipient": ""}
 
 
 def test_the_digest_runs_every_day_at_eight() -> None:
