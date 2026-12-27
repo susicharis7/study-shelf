@@ -17,7 +17,8 @@ Branch: `feature/phase-6-automation`, one pull request
 ### 2. n8n on this computer
 
 - Add `scripts/n8n.sh` and the commands `make n8n`, `make n8n-stop` and `make n8n-import`.
-- The script stops with a clear message if Docker is not running or port 5678 is in use. It never touches other containers.
+- The script gives n8n its own Colima machine, and every Docker command in it names that machine.
+- It stops with a clear message if Colima or Docker is missing, or if port 5678 is in use.
 
 **Look:** run `make n8n`, open <http://localhost:5678> and create the n8n account.
 
@@ -59,7 +60,7 @@ These files change: `app/config.py` and `.env.example` for the secret, `app/depe
 
 ## Libraries
 
-None for the app. n8n runs in Docker, which must be installed on the computer.
+None for the app. n8n needs Colima, Docker and Docker Compose, from Homebrew.
 
 ## Size
 

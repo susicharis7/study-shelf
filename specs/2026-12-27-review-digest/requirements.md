@@ -114,14 +114,20 @@ Both workflows use the time zone `Europe/Sarajevo`.
 
 ## Running n8n
 
-- n8n runs in Docker on the developer's computer, set up with n8n's own one-line script. The version is **3.7.6**.
+- n8n runs in Docker on the developer's computer, set up with n8n's own setup script. The version is **3.7.6**.
 - It is installed in `~/.study-shelf/n8n`, next to the database folder and outside the repository.
 - It is reachable only from the same computer, at <http://localhost:5678>.
 
+**It is separate from other projects.** Colima runs Docker in small virtual machines, and Study Shelf has its own, named `study-shelf`, with 2 CPUs, 3 GB of memory and up to 20 GB of disk.
+
+- Containers, images and data of other projects are in another machine, which the commands below never use.
+- Starting it does not change which machine the `docker` command uses in a terminal.
+- The machine can read only `~/.study-shelf/n8n`, no other folder of the computer.
+
 | Command | What it does |
 |---|---|
-| `make n8n` | Installs n8n the first time, then starts it |
-| `make n8n-stop` | Stops it and keeps its data |
+| `make n8n` | Creates the machine and installs n8n the first time, then starts them |
+| `make n8n-stop` | Stops n8n and its machine, which frees the memory, and keeps the data |
 | `make n8n-import` | Loads both workflows from `n8n/workflows/` |
 
 Importing replaces both workflows, switches them off and empties their recipients. Other workflows and all credentials stay.
@@ -172,5 +178,6 @@ The workflows themselves are checked by hand with [validation.md](validation.md)
 | Overdue notes stay in the digest | A missed review is the one a student most needs to see |
 | At most 20 notes in an email | A longer list is not read, and the total still shows the rest |
 | Test mode, off by default | Nobody gets an email by accident |
+| A separate Docker machine for n8n | One of its containers has extra system rights, and other projects on the same computer must not be affected |
 | n8n's official setup script | One command, and the same kind of setup as the course's example |
 | No new index | The query runs once a day and reads a small table |

@@ -15,6 +15,7 @@ Follow `n8n/README.md` from the start. Keep `send_to_users` **off** in every che
 - [ ] `make n8n` starts n8n at <http://localhost:5678>
 - [ ] `make n8n-import` loads both workflows, switched off
 - [ ] After `make n8n-stop` and `make n8n`, the account, workflows and credentials are still there
+- [ ] `docker ps` shows the same containers before and after `make n8n`, and none of n8n's
 
 ## The digest
 

@@ -121,7 +121,7 @@ frontend/src/
 - PostgreSQL 17 from Homebrew runs on **port 5433**, not the default 5432. Study Shelf has its own server and data folder, `~/.study-shelf/postgres`.
 - `make` commands start the database, the API and the React app, and run the tests.
 - Node 24 runs the frontend tools.
-- n8n runs in Docker on port 5678, with its data and settings outside the repository in Docker and `~/.study-shelf/n8n`.
+- n8n runs in Docker on port 5678, in its own Colima machine named `study-shelf`, apart from other projects. Its settings are in `~/.study-shelf/n8n`.
 - DBeaver is used to look at the data, never to change the schema.
 - `uv` manages Python and the backend packages. `npm` manages the frontend packages.
 - `backend/.env.example` and `frontend/.env.example` list every setting and contain no secrets. The local database has no password.
