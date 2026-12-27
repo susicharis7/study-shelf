@@ -31,9 +31,9 @@ Prepare five unfinished notes: one overdue, one due today, one due in 3 days, on
 
 ## The schedule and the alert
 
-- [ ] Set the schedule a few minutes ahead and publish both workflows. The digest arrives on its own
-- [ ] Do the same with the API stopped. The alert arrives, and its link opens the failed run
-- [ ] The schedule is set back to 08:00
+- [x] Set the schedule a few minutes ahead and publish both workflows. The digest arrives on its own
+- [x] Do the same with the API stopped. The alert arrives, and its link opens the failed run
+- [x] The schedule is set back to 08:00
 
 ## Privacy and safety
 
