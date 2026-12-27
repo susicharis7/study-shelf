@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.routers import auth, courses, digest, health, notes, tags
+from app.routers import auth, courses, digest, health, keys, notes, tags
 from app.services.errors import NameTakenError, NotFoundError, UnusableError
 
 app = FastAPI(title="Study Shelf API")
@@ -48,4 +48,5 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(courses.router, prefix="/api")
 app.include_router(tags.router, prefix="/api")
 app.include_router(notes.router, prefix="/api")
+app.include_router(keys.router, prefix="/api")
 app.include_router(digest.router, prefix="/api")
