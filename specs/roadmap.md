@@ -80,7 +80,7 @@ Phases 1 to 5 need no new course material. Phases 6 to 9 start when their course
 
 **Done when** every endpoint is validated, private to its user and tested.
 
-## Phase 5: Core frontend
+## Phase 5: Core frontend ✅
 
 **Pull request 1: courses and tags**
 - Courses in the sidebar, with a page for each one
