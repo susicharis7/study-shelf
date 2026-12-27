@@ -38,7 +38,7 @@ Follow the README from the start, with the test account.
 
 - [x] `make lint` reports no problems
 - [x] `make test` passes, including the tests from earlier phases
-- [ ] Both CI jobs are green on the pull request
+- [x] Both CI jobs are green on the pull request
 
 ### In the browser
 
