@@ -59,7 +59,7 @@ console.log(JSON.stringify(emails.map((email) => email.json)));
 """
 
 
-def write_emails(**changes) -> subprocess.CompletedProcess[str]:
+def write_emails(students: object = None, **changes) -> subprocess.CompletedProcess[str]:
     """Run the code of "Write emails" for one student."""
     digest = read("review-digest")
     [node] = [node for node in digest["nodes"] if node["name"] == "Write emails"]
@@ -68,7 +68,7 @@ def write_emails(**changes) -> subprocess.CompletedProcess[str]:
     data = {
         "code": node["parameters"]["jsCode"],
         "settings": settings_of(digest) | {"test_recipient": "me@example.com"} | changes,
-        "students": [student],
+        "students": [student] if students is None else students,
     }
     return subprocess.run(
         ["node", "-e", RUN_CODE], input=json.dumps(data), capture_output=True, text=True, timeout=30
@@ -94,6 +94,17 @@ def test_the_run_stops_without_an_address_for_test_emails() -> None:
 
     assert result.returncode != 0
     assert "Fill in test_recipient" in result.stderr
+
+
+def test_the_run_stops_when_the_answer_is_not_a_digest() -> None:
+    result = write_emails(students="<html>")
+
+    assert result.returncode != 0
+    assert "Check api_url" in result.stderr
+
+
+def test_nobody_gets_an_email_when_nothing_is_due() -> None:
+    assert json.loads(write_emails(students=[]).stdout) == []
 
 
 def test_html_in_a_title_or_course_is_shown_as_text() -> None:

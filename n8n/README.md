@@ -140,5 +140,6 @@ Importing replaces both workflows, switches them off and empties the addresses, 
 | Google shows `redirect_uri_mismatch` | Compare the redirect address with step 2. A change can take a few minutes to work |
 | `Fill in test_recipient in the Settings node` | Fill in the address in step 6, and check that the setting is still named `test_recipient` |
 | **Get due notes** says the connection was refused | Start the API with `make api` |
+| `The answer is not a digest` | Check that `api_url` in the digest's **Settings** is the address of the API, not of the web app |
 | **Get due notes** answers `401` | Copy the secret again, as in step 3 |
 | The digest fails, but no alert arrives | Check that the alert is published and that the run was a scheduled one. If Gmail itself fails, the alert can't be sent either. Every failed run is under **Executions** |
