@@ -82,7 +82,7 @@ This is the **only** endpoint that reads the notes of more than one student, so 
 
 | Setting | Value in the repository | Meaning |
 |---|---|---|
-| `api_url` | `http://host.docker.internal:8000` | Where n8n finds the API |
+| `api_url` | `http://host.docker.internal:8000` | Where n8n finds the API. A slash at the end does no harm. If the answer is not a digest, the run stops with a clear message |
 | `app_url` | `http://localhost:5173` | Where the button in the email leads |
 | `send_to_users` | off | Off: every email goes to `test_recipient`. On: every student gets their own. Anything but a real `true` counts as off |
 | `test_recipient` | empty | The address for test emails. If it is empty while `send_to_users` is off, the run stops with a clear message |
@@ -152,7 +152,7 @@ These steps are done by hand. No key or password goes into the repository or int
 - "Today" in Sarajevo when it is still yesterday in UTC, in winter and in summer
 - `make setup` creates the secret, keeps an existing one and never shows it
 - The two workflow files are switched off, contain no email address, have `send_to_users` off, use the right time zone, and the digest names the alert as its error workflow
-- The code of **Write emails**, run with Node: test mode never writes to a student, an empty `test_recipient` stops the run, and HTML in a title or course is shown as text
+- The code of **Write emails**, run with Node: test mode never writes to a student, an empty `test_recipient` or an answer that is not a digest stops the run, and HTML in a title or course is shown as text
 
 The rest of the workflows is checked by hand with [validation.md](validation.md).
 
@@ -167,6 +167,7 @@ The rest of the workflows is checked by hand with [validation.md](validation.md)
 ## For Phase 9
 
 - Automation earns its points only when it works with the **deployed** app. n8n only makes outgoing calls, so changing `api_url`, `app_url` and the secret is enough to point it at the live app.
+- Anyone can register with an address that is not theirs. Before `send_to_users` is turned on, Phase 9 decides how addresses are confirmed or who gets emails.
 - On a laptop, the schedule runs only while the computer and Docker are on. Phase 9 decides where n8n runs.
 - `DIGEST_SECRET` must be in the hosting's secret settings, with a different value than the local one.
 
