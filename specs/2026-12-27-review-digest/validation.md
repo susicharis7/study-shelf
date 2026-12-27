@@ -4,18 +4,18 @@ The branch can be merged when every box is ticked.
 
 ## Automated checks
 
-- [ ] `make lint` reports no problems
-- [ ] `make test` passes, including the tests from earlier phases
+- [x] `make lint` reports no problems
+- [x] `make test` passes, including the tests from earlier phases
 - [ ] Both CI jobs are green on the pull request
 
 ## Set up
 
 Follow `n8n/README.md` from the start. Keep `send_to_users` **off** in every check.
 
-- [ ] `make n8n` starts n8n at <http://localhost:5678>
-- [ ] `make n8n-import` loads both workflows, switched off
-- [ ] After `make n8n-stop` and `make n8n`, the account, workflows and credentials are still there
-- [ ] `docker ps` shows the same containers before and after `make n8n`, and none of n8n's
+- [x] `make n8n` starts n8n at <http://localhost:5678>
+- [x] `make n8n-import` loads both workflows, switched off
+- [x] After `make n8n-stop` and `make n8n`, the account, workflows and credentials are still there
+- [x] `docker ps` shows the same containers before and after `make n8n`, and none of n8n's
 
 ## The digest
 
@@ -37,10 +37,10 @@ Prepare five unfinished notes: one overdue, one due today, one due in 3 days, on
 
 ## Privacy and safety
 
-- [ ] `GET /api/digest` answers `401` without the secret, also for a logged-in student
-- [ ] The answer in n8n contains no note text
-- [ ] The Google app's audience is **Internal**, or its publishing status is **In production**
-- [ ] The workflow files contain no secret and no email address
-- [ ] The pull request has no database migration
-- [ ] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
-- [ ] The pull request contains no keys, passwords or connection strings
+- [x] `GET /api/digest` answers `401` without the secret, also for a logged-in student
+- [x] The answer in n8n contains no note text
+- [x] The Google app's audience is **Internal**, or its publishing status is **In production**
+- [x] The workflow files contain no secret and no email address
+- [x] The pull request has no database migration
+- [x] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
+- [x] The pull request contains no keys, passwords or connection strings
