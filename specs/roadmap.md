@@ -110,10 +110,15 @@ All three have loading, empty and error states, on phone and computer screens.
 
 ## Phase 7: MCP server
 
-- At least three tools: list courses, search notes and add a note
+**Pull request 1: MCP server**
+- Access keys, so an agent can prove which student it works for
+- Four tools: list courses, search notes, read a note and add a note
 - The same services and privacy rules as the API
 - README steps for connecting the server to an agent
 - Tests for every tool, including one with a second user
+
+**Pull request 2: Access keys page**
+- A page where a student creates and removes keys
 
 **Done when** all the tools work from Claude Code, including the one that writes, and the tests pass.
 

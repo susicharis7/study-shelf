@@ -17,7 +17,7 @@ This stack is fixed. To change it, record the decision in [Decisions](#decisions
 | Code style | Ruff for the backend, ESLint for the frontend |
 | CI/CD | GitHub Actions |
 | Automation | n8n |
-| Agent access | MCP server |
+| Agent access | MCP server inside the API, with the official MCP SDK for Python |
 | Infrastructure | Terraform |
 
 ## Repository layout
@@ -36,7 +36,7 @@ study-shelf/
 
 ## Backend rules
 
-- All endpoints live under `/api`. Request and response bodies are JSON.
+- All endpoints live under `/api`, except the MCP server at `/mcp`. Request and response bodies are JSON.
 - Pydantic validates all input. Status codes are meaningful: `201` created, `204` deleted, `401` not logged in, `404` not found, `409` conflict, `422` invalid input.
 - Routers stay thin. Logic lives in `services/`, so the API, MCP server and Ask share the same rules.
 - Endpoints get their database session from `get_db`, which lets at most 15 requests in at a time. The others wait their turn.
@@ -55,6 +55,7 @@ study-shelf/
 
 - Passwords are stored only as Argon2 hashes.
 - Login sets a signed JWT with a unique token ID (`jti`) in an httpOnly, `SameSite=Lax` cookie. It lasts 8 hours and is never in the body of an answer.
+- An AI agent uses an access key instead, which opens only `/mcp`. The database holds only its hash. The rules are in the [Phase 7 spec](2026-12-27-mcp-server/requirements.md).
 - Logout saves that `jti` in PostgreSQL until the token expires. Protected endpoints reject a saved `jti` with `401`.
 - A test confirms that the same token is rejected immediately after logout.
 - There are no refresh tokens. When a token expires, the user logs in again.
@@ -71,10 +72,11 @@ Alembic migrations make every schema change. The app never creates tables on its
 | `tags` | A user's tags | `id`, `user_id`, `name` |
 | `note_tags` | Which tags are on which notes | `note_id`, `tag_id`, `user_id` |
 | `revoked_tokens` | Logged-out tokens | `jti`, `expires_at` |
+| `access_keys` | Keys for AI agents | `id`, `user_id`, `name`, `key_hash` |
 
 - **One-to-many:** a user has many courses and tags, and a course has many notes.
 - **Many-to-many:** notes and tags, through `note_tags`.
-- The first five tables are the main data model. `revoked_tokens` only supports logout.
+- The first five tables are the main data model. `revoked_tokens` only supports logout, and `access_keys` only the MCP server.
 - Foreign keys include `user_id`, so the database refuses a note that uses another user's course or tag.
 - Exact types, limits and delete rules are in the [Phase 2 spec](2026-12-23-database-schema/requirements.md).
 
@@ -141,7 +143,6 @@ frontend/src/
 
 | Question | Decided in |
 |---|---|
-| How the MCP server knows which user it acts for | Phase 7 spec |
 | Search method and AI model for Ask | Phase 8 spec |
 | Hosting for the app, the database and n8n, with the web app and the API on the same site so the login cookie works | Phase 9 spec |
 
@@ -170,3 +171,4 @@ frontend/src/
 | 2026-12-25 | React DayPicker for the review date | Set in the Phase 5 spec |
 | 2026-12-27 | n8n in Docker, which reads the due notes through the API with a secret | Set in the Phase 6 spec |
 | 2026-12-27 | The digest goes out by Gmail, with a test mode | Set in the Phase 6 spec |
+| 2026-12-27 | The MCP server is part of the API, and access keys show which student an agent works for | Set in the Phase 7 spec |

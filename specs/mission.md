@@ -35,6 +35,7 @@ Students who collect notes across several courses and want one place to keep the
 
 ### AI agent access (Phase 7)
 - An MCP server lets an agent, such as Claude Code, read the student's shelf and add to it.
+- The student creates an access key for the agent and can remove it at any time.
 
 ### Ask (Phase 8)
 - Ask a question and get an answer based on the student's saved notes, with links to the notes used.
