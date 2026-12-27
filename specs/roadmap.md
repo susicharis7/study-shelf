@@ -137,6 +137,7 @@ All three have loading, empty and error states, on phone and computer screens.
 - Automatic deployment of every merge to `main`, followed by a health check
 - n8n hosted online too, so the digest does not depend on a laptop
 - The digest and Ask working against the live app, and the MCP server connected to it
+- A limit on slow note searches, so one student can't slow down the app for the others
 
 **Done when** Terraform creates the hosting, CI tests every pull request and deploys every merge, the live URL works, and the hosted n8n sends the digest from the live app.
 

@@ -147,6 +147,7 @@ In pull request 1, a key is created at <http://localhost:8000/docs>.
 
 - `/mcp` must be told the public host name. Until then it answers `421` there.
 - The live app needs HTTPS, because the key is sent with every request.
+- `search_notes` needs a limit, such as fewer words or a maximum time. 100 different short words in 2,000 very long notes took 12 seconds.
 
 ## Decisions
 

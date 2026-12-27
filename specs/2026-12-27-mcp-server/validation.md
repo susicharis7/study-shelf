@@ -6,10 +6,10 @@ Each pull request can be merged when every box in its part is ticked.
 
 ### Automated checks
 
-- [ ] `make lint` reports no problems
-- [ ] `make test` passes, including the tests from earlier phases
+- [x] `make lint` reports no problems
+- [x] `make test` passes, including the tests from earlier phases
 - [ ] Both CI jobs are green on the pull request
-- [ ] `make migrate` adds the table to a database that already has notes, and the notes stay
+- [x] `make migrate` adds the table to a database that already has notes, and the notes stay
 
 ### In Claude Code
 
@@ -29,8 +29,8 @@ Follow the README from the start, with the test account.
 - [x] <http://localhost:8000/mcp> answers `401` in the browser, also for a logged-in student
 - [x] In DBeaver, `access_keys` shows no key, only hashes
 - [x] The terminal of `make api` shows no key
-- [ ] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
-- [ ] The pull request contains no keys, passwords or connection strings
+- [x] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
+- [x] The pull request contains no keys, passwords or connection strings
 
 ## Pull request 2: Access keys page
 
