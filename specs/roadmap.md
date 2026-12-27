@@ -130,9 +130,10 @@ All three have loading, empty and error states, on phone and computer screens.
 
 - Terraform for the hosting
 - Automatic deployment of every merge to `main`, followed by a health check
+- n8n hosted online too, so the digest does not depend on a laptop
 - The digest and Ask working against the live app, and the MCP server connected to it
 
-**Done when** Terraform creates the hosting, CI tests every pull request and deploys every merge, and the live URL works.
+**Done when** Terraform creates the hosting, CI tests every pull request and deploys every merge, the live URL works, and the hosted n8n sends the digest from the live app.
 
 ## Phase 10: Final polish
 
