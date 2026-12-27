@@ -98,7 +98,7 @@ All three have loading, empty and error states, on phone and computer screens.
 
 **Done when** a student can do everything from Phase 4 in the browser.
 
-## Phase 6: Automation (n8n)
+## Phase 6: Automation (n8n) ✅
 
 - An endpoint that returns the notes that are overdue or due soon and not Done, protected by a secret
 - A scheduled n8n workflow that emails them to each student as a digest
