@@ -27,6 +27,7 @@ Branch: `feature/phase-6-automation`, one pull request
 ### 3. Digest workflow
 
 - Add the workflow file and its test.
+- Give the second example user in `app/seed.py` an address that no real person has.
 
 **Look:** add the two credentials in n8n, run the workflow by hand and read the test email.
 
@@ -56,7 +57,7 @@ Branch: `feature/phase-6-automation`, one pull request
 | `n8n/` | `README.md`, `workflows/review-digest.json`, `workflows/digest-alert.json` |
 | `scripts/` | `n8n.sh` |
 
-These files change: `app/config.py` and `.env.example` for the secret, `app/dependencies.py` for its check, `app/main.py` for the new address, `scripts/env.sh`, `tests/test_config.py`, `tests/test_env_script.py`, `Makefile`, `CLAUDE.md` and `README.md`.
+These files change: `app/seed.py`, `app/config.py` and `.env.example` for the secret, `app/dependencies.py` for its check, `app/main.py` for the new address, `scripts/env.sh`, `tests/test_config.py`, `tests/test_env_script.py`, `Makefile`, `CLAUDE.md` and `README.md`.
 
 ## Libraries
 

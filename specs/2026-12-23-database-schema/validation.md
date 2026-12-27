@@ -41,10 +41,10 @@ This tries to put a note from one user into the other user's course:
 
 ```sql
 INSERT INTO notes (user_id, course_id, title, body)
-SELECT becir.id, course.id, 'Should fail', ''
-FROM users becir, users haris
+SELECT amina.id, course.id, 'Should fail', ''
+FROM users amina, users haris
 JOIN courses course ON course.user_id = haris.id
-WHERE becir.email = 'becir.isakovic@ibu.edu.ba' AND haris.email = 'haris.susic@stu.ibu.edu.ba'
+WHERE amina.email = 'amina.student@example.com' AND haris.email = 'haris.susic@stu.ibu.edu.ba'
 LIMIT 1;
 ```
 

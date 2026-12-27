@@ -165,7 +165,7 @@ Primary keys and unique rules already have an index. PostgreSQL does not add one
 | User | Email |
 |---|---|
 | Haris Susic | `haris.susic@stu.ibu.edu.ba` |
-| Becir Isakovic | `becir.isakovic@ibu.edu.ba` |
+| Amina Student | `amina.student@example.com` |
 
 - Only the email is stored, because `users` has no name column.
 - Each user has 2 courses, 3 tags and 4 notes. Both have a course called "Databases" and a tag called "Exam".

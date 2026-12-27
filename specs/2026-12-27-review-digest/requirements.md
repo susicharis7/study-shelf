@@ -87,7 +87,7 @@ This is the **only** endpoint that reads the notes of more than one student, so 
 | `send_to_users` | off | Off: every email goes to `test_recipient`. On: every student gets their own |
 | `test_recipient` | empty | The address for test emails. If it is empty while `send_to_users` is off, the run stops with a clear message |
 
-**`send_to_users` stays off on a development computer.** The example users have real addresses.
+**`send_to_users` stays off on a development computer.** The database there can hold real addresses.
 
 ### 2. Study Shelf · Digest alert
 
@@ -180,5 +180,6 @@ The workflows themselves are checked by hand with [validation.md](validation.md)
 | At most 20 notes in an email | A longer list is not read, and the total still shows the rest |
 | Test mode, off by default | Nobody gets an email by accident |
 | A separate Docker machine for n8n | One of its containers has extra system rights, and other projects on the same computer must not be affected |
+| The second example user has an `example.com` address | Nobody can receive mail there, so a mistake can't reach a real person |
 | n8n's official setup script | One command, and the same kind of setup as the course's example |
 | No new index | The query runs once a day and reads a small table |
