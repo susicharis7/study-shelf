@@ -109,6 +109,24 @@ def test_each_note_is_only_under_its_owner(
     ]
 
 
+def test_a_note_is_listed_once_with_its_own_course(student: TestClient, n8n: TestClient) -> None:
+    for title, course in (("Joins", "Databases"), ("Routing", "Networks")):
+        add_note(student, add_course(student, course), title, 0)
+
+    [amina] = get_students(n8n)
+
+    assert [(note["title"], note["course"]) for note in amina["notes"]] == [
+        ("Joins", "Databases"),
+        ("Routing", "Networks"),
+    ]
+
+
+def test_today_follows_summer_time_in_sarajevo(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(digest, "now", lambda: datetime(2026, 7, 1, 22, 30, tzinfo=UTC))
+
+    assert digest.today() == date(2026, 7, 2)
+
+
 def test_a_student_without_due_notes_is_left_out(
     student: TestClient, other_student: TestClient, n8n: TestClient
 ) -> None:
@@ -174,6 +192,12 @@ def test_a_missing_or_wrong_secret_is_refused(client: TestClient, secret: str | 
 
     assert response.status_code == 401
     assert response.json() == {"detail": "Missing or wrong secret"}
+
+
+def test_a_part_of_the_secret_is_refused(n8n: TestClient) -> None:
+    n8n.headers["X-Digest-Secret"] = n8n.headers["X-Digest-Secret"][:-1]
+
+    assert n8n.get("/api/digest").status_code == 401
 
 
 def test_a_login_does_not_open_the_digest(student: TestClient) -> None:

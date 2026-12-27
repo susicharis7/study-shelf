@@ -43,5 +43,10 @@ def test_a_short_secret_is_refused_without_showing_it(name: str) -> None:
     assert "sss" not in str(error.value)
 
 
+@pytest.mark.parametrize("name", ["jwt_secret", "digest_secret"])
+def test_a_secret_has_no_default(name: str) -> None:
+    assert Settings.model_fields[name].is_required()
+
+
 def test_the_cookie_is_secure_unless_a_setting_turns_it_off() -> None:
     assert Settings.model_fields["cookie_secure"].default is True
