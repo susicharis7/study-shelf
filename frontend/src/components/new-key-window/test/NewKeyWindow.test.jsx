@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { click, pressEsc } from '../../../test/fakeApi'
 import NewKeyWindow from '../NewKeyWindow'
@@ -20,6 +20,7 @@ test('shows the key and the complete command, and starts on Copy', () => {
   expect(screen.getByRole('dialog', { name: 'Your new key' })).toHaveTextContent('Copy it now.')
   expect(screen.getByText(KEY)).toBeInTheDocument()
   expect(screen.getByText(COMMAND)).toBeInTheDocument()
+  expect(screen.getByText(/Never paste a key into a chat/)).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Copy key' })).toHaveFocus()
 })
 
@@ -35,11 +36,12 @@ test('each button copies its text, and only the last one says so', async () => {
   expect(screen.getByRole('button', { name: 'Copy key' })).toBeInTheDocument()
 })
 
-test('says when the browser can not copy, and can try again', async () => {
+test('when the browser can not copy, the text is selected, and the student can try again', async () => {
   writeText.mockRejectedValueOnce(new DOMException('No permission', 'NotAllowedError'))
   click('button', 'Copy key')
   expect(await screen.findByRole('alert')).toHaveTextContent("Your browser didn't copy it")
   expect(screen.getByRole('button', { name: 'Copy key' })).toBeInTheDocument()
+  expect(window.getSelection().toString()).toBe(KEY)
 
   click('button', 'Copy key')
   await screen.findByRole('button', { name: 'Copied key' })
@@ -51,6 +53,15 @@ test('a browser without a clipboard says so too', async () => {
   click('button', 'Copy command')
 
   expect(await screen.findByRole('alert')).toHaveTextContent("Your browser didn't copy it")
+})
+
+test('the browser asks before a reload, until the window is closed', () => {
+  const reload = () => fireEvent(window, new Event('beforeunload', { cancelable: true }))
+  // `false` means that the browser asks first.
+  expect(reload()).toBe(false)
+
+  cleanup()
+  expect(reload()).toBe(true)
 })
 
 test('only Done closes the window', () => {

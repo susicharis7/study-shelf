@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { createKey, deleteKey, getKeys } from '../../services/api'
 
 const START = { status: 'loading', keys: [] }
@@ -27,17 +28,19 @@ export function useKeys() {
     load()
   }
 
-  /** Runs `update` when the API confirms the change. */
+  /**
+   * Runs `update` when the API confirms the change, then loads the list again. After an error too:
+   * the change can be saved although its answer got lost.
+   */
   async function change(request, update) {
     try {
       const answer = await request
-      newest.current++
-      setList(({ status, keys }) => ({ status, keys: update(keys, answer) }))
+      // Drawn before the window closes, so that the window knows if the button that opened it is
+      // gone, and the keyboard continues in the right place.
+      flushSync(() => setList(({ status, keys }) => ({ status, keys: update(keys, answer) })))
       return answer
-    } catch (error) {
-      // The change can be saved although its answer got lost.
+    } finally {
       load()
-      throw error
     }
   }
 

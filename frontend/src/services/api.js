@@ -2,7 +2,7 @@ const API_URL = import.meta.env.VITE_API_URL
 const TIMEOUT_MS = 10_000
 
 /** Where an AI agent connects. It is part of the same API. */
-export const MCP_URL = API_URL.replace(/\/api$/, '/mcp')
+export const MCP_URL = API_URL?.replace(/\/api$/, '/mcp')
 
 export const UNREACHABLE = "Study Shelf isn't answering. Check your connection and try again."
 

@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import {
   answers,
   click,
@@ -13,9 +13,11 @@ import {
 } from '../../../test/fakeApi'
 
 const KEY = 'shelf_EXAMPLE-not-a-real-key'
-const LAPTOP = { id: 4, name: 'Claude Code on my laptop', created_at: '2026-12-27T12:00:00Z' }
+// Half past midnight in Sarajevo, but still the day before in UTC.
+const LAPTOP = { id: 4, name: 'Claude Code on my laptop', created_at: '2026-12-26T23:30:00Z' }
 const UNIVERSITY = { id: 2, name: 'University computer', created_at: '2026-12-22T12:00:00Z' }
 const NEW = { id: 9, name: 'Tablet', created_at: '2026-12-28T12:00:00Z' }
+const NEVER = new Promise(() => {})
 
 const rows = () =>
   within(screen.getByRole('main'))
@@ -25,11 +27,14 @@ const LAPTOP_ROW = 'Claude Code on my laptopCreated 27 December 2026'
 const UNIVERSITY_ROW = 'University computerCreated 22 December 2026'
 
 beforeEach(() => {
+  vi.stubEnv('TZ', 'Europe/Sarajevo')
   resetApi()
   localStorage.clear()
   sessionStorage.clear()
   answers({ 'GET /auth/me': [200, USER], 'GET /keys': [200, [LAPTOP, UNIVERSITY]] })
 })
+
+afterEach(() => vi.unstubAllEnvs())
 
 async function openKeys() {
   openApp('/keys')
@@ -37,7 +42,7 @@ async function openKeys() {
 }
 
 async function addKey() {
-  answers({ 'POST /keys': [201, { ...NEW, key: KEY }] })
+  answers({ 'POST /keys': [201, { ...NEW, key: KEY }], 'GET /keys': NEVER })
   click('button', 'Add key')
   saveName('  Tablet ')
   await screen.findByRole('dialog', { name: 'Your new key' })
@@ -112,6 +117,35 @@ test('when the answer to a new key gets lost, the list shows if it was created',
   await waitFor(() => expect(rows()).toHaveLength(3))
 })
 
+test('after a change the newest list counts, and a failed reload keeps the list', async () => {
+  await openKeys()
+  let answerLate
+  const late = new Promise((resolve) => (answerLate = resolve))
+  answers({ 'POST /keys': undefined, 'GET /keys': late })
+  click('button', 'Add key')
+  saveName('Lost')
+  await screen.findByText(/Study Shelf isn't answering/)
+
+  // The first try was saved too, so the page must load the list again.
+  const lost = { ...NEW, id: 8, name: 'Lost' }
+  answers({
+    'POST /keys': [201, { ...NEW, key: KEY }],
+    'GET /keys': [200, [NEW, lost, LAPTOP, UNIVERSITY]],
+  })
+  saveName('Tablet')
+  await screen.findByRole('dialog', { name: 'Your new key' })
+  await waitFor(() => expect(rows()).toHaveLength(4))
+  click('button', 'Done')
+
+  answers({ 'DELETE /keys/8': [204, null], 'GET /keys': undefined })
+  click('button', 'Remove Lost')
+  click('button', 'Remove key')
+  answerLate([200, [LAPTOP]])
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  expect(rows()).toEqual(['TabletCreated 28 December 2026', LAPTOP_ROW, UNIVERSITY_ROW])
+})
+
 test('removing a key asks first and says what happens', async () => {
   await openKeys()
   const button = screen.getByRole('button', { name: `Remove ${LAPTOP.name}` })
@@ -124,12 +158,14 @@ test('removing a key asks first and says what happens', async () => {
   expect(button).toHaveFocus()
   expect(requests('DELETE /keys/4')).toHaveLength(0)
 
-  answers({ 'DELETE /keys/4': [204, null] })
+  answers({ 'DELETE /keys/4': [204, null], 'GET /keys': NEVER })
   fireEvent.click(button)
   click('button', 'Remove key')
   expect(screen.getByRole('button', { name: 'Removing…' })).toBeInTheDocument()
   await waitFor(() => expect(rows()).toEqual([UNIVERSITY_ROW]))
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  // Its button is gone, so the keyboard continues at the start of the page.
+  await waitFor(() => expect(screen.getByRole('main')).toHaveFocus())
 })
 
 test('a key that was already removed counts as removed, and another error does not', async () => {
@@ -141,6 +177,7 @@ test('a key that was already removed counts as removed, and another error does n
   expect(rows()).toHaveLength(2)
   click('button', 'Cancel')
 
+  answers({ 'GET /keys': NEVER })
   click('button', `Remove ${LAPTOP.name}`)
   click('button', 'Remove key')
   await waitFor(() => expect(rows()).toEqual([UNIVERSITY_ROW]))

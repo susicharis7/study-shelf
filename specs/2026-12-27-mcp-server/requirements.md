@@ -102,9 +102,9 @@ claude mcp add --scope user --transport http study-shelf http://localhost:8000/m
 | ![The Access keys page](design/keys.png) | ![The window with a new key](design/new-key.png) |
 
 - The page says what the keys are for, then lists them with the date they were created.
-- **Add key** asks for a name. Then a window shows the key and the complete command for Claude Code, each with a **Copy** button that confirms the copy. If the browser can't copy, the window says so, and the student selects the text.
+- **Add key** asks for a name. Then a window shows the key and the complete command for Claude Code, each with a **Copy** button that confirms the copy. If the browser can't copy, the window says so under that text and selects it, so the student can copy it with the keyboard.
 - The command has the address of the API that the web app uses.
-- That window closes only with **Done**, so nobody loses a key by clicking next to it. After that, the key can't be shown again.
+- That window closes only with **Done**, so nobody loses a key by clicking next to it. After that, the key can't be shown again. Before a reload, the browser asks. The back button still leaves the page, and the student then removes that key and adds another.
 - **Remove** asks first, and says that the agent with this key loses access at once. A key that was already removed, for example in another tab, counts as removed.
 - The page has loading, empty and error states and works on a phone and with the keyboard, like the other pages.
 - The key is never kept in the browser's storage or in the address.
@@ -148,6 +148,7 @@ In pull request 1, a key is created at <http://localhost:8000/docs>.
 
 - `/mcp` must be told the public host name. Until then it answers `421` there.
 - The live app needs HTTPS, because the key is sent with every request.
+- `VITE_API_URL` must be a full address, not only `/api`, because the command for Claude Code is made from it.
 - `search_notes` needs a limit, such as fewer words or a maximum time. 100 different short words in 2,000 very long notes took 12 seconds.
 
 ## Decisions
