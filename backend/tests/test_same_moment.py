@@ -11,6 +11,7 @@ from sqlalchemy import Engine, event, text
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
+from tests.conftest import Agent
 
 # Every change of a student starts by locking the student's row.
 TAKE_THE_TURN = text("SELECT id FROM users WHERE email = 'amina@example.com' FOR NO KEY UPDATE")
@@ -231,3 +232,19 @@ def test_many_changes_to_the_same_note_at_once(student: TestClient, shelf: dict[
         requests = [pool.submit(student.patch, path, json=change) for change in changes]
 
     assert {request.result().status_code for request in requests} == {200}
+
+
+def test_agents_of_two_students_at_once_never_mix_their_data(
+    student: TestClient, other_student: TestClient, agent: Agent, other_agent: Agent
+) -> None:
+    student.post("/api/courses", json={"name": "Databases"})
+    other_student.post("/api/courses", json={"name": "Networks"})
+    agents = [agent, other_agent] * 50
+
+    with ThreadPoolExecutor(12) as pool:
+        answers = list(pool.map(lambda one: one.use("list_courses"), agents))
+
+    assert [[course["name"] for course in courses] for courses in answers] == [
+        ["Databases"],
+        ["Networks"],
+    ] * 50

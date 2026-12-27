@@ -39,6 +39,10 @@ def create_key(db: Session, user_id: UUID, name: str) -> tuple[Row, str]:
     return created, key
 
 
+def find_owner(db: Session, key: str) -> UUID | None:
+    return db.scalar(select(AccessKey.user_id).where(AccessKey.key_hash == _hash(key)))
+
+
 def delete_key(db: Session, user_id: UUID, key_id: int) -> None:
     wait_for_turn(db, user_id)
     deleted = db.execute(
