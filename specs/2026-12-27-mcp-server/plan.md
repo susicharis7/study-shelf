@@ -70,9 +70,9 @@ Branch: `feature/phase-7-keys-page`, started from `main` after pull request 1 is
 | `backend/app/` | `mcp_server.py`, `models/access_key.py`, `routers/keys.py`, `schemas/keys.py`, `schemas/mcp.py`, `services/keys.py` |
 | `backend/migrations/versions/` | `0003_create_access_keys_table.py` |
 | `backend/tests/` | `test_access_keys.py`, `test_mcp_server.py`, `test_note_search.py` |
-| `frontend/src/` | `pages/keys/KeysPage.jsx`, `components/new-key-window/NewKeyWindow.jsx`, and their tests |
+| `frontend/src/` | `pages/keys/KeysPage.jsx`, `pages/keys/useKeys.js`, `components/new-key-window/NewKeyWindow.jsx`, and their tests |
 
-These files change: `app/main.py`, `app/services/notes.py`, `app/models/__init__.py`, `app/models/note.py`, `pyproject.toml`, `uv.lock`, `tests/conftest.py`, `tests/test_same_moment.py`, `App.jsx`, `Sidebar.jsx`, `services/api.js` and `README.md`.
+These files change: `app/main.py`, `app/services/notes.py`, `app/models/__init__.py`, `app/models/note.py`, `pyproject.toml`, `uv.lock`, `tests/conftest.py`, `tests/test_same_moment.py`, `App.jsx`, `Sidebar.jsx`, `Window.jsx` (a wider window), `DeleteWindow.jsx` (also for **Remove**), `NameWindow.jsx`, `services/names.js`, `services/api.js` and `README.md`.
 
 ## Libraries
 

@@ -4,7 +4,7 @@ import Button from '../button/Button'
 import Field from '../field/Field'
 import Window from '../window/Window'
 
-/** Asks for the name of a new or existing course or tag. `item` is "course" or "tag". */
+/** Asks for the name of a new or existing `item`: a "course", "tag" or "key". */
 export default function NameWindow({ item, name = '', maxLength, onSave, onClose }) {
   const input = useRef(null)
   const [busy, setBusy] = useState(false)

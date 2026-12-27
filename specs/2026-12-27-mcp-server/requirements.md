@@ -102,9 +102,10 @@ claude mcp add --scope user --transport http study-shelf http://localhost:8000/m
 | ![The Access keys page](design/keys.png) | ![The window with a new key](design/new-key.png) |
 
 - The page says what the keys are for, then lists them with the date they were created.
-- **Add key** asks for a name. Then a window shows the key and the complete command for Claude Code, each with a **Copy** button that confirms the copy.
+- **Add key** asks for a name. Then a window shows the key and the complete command for Claude Code, each with a **Copy** button that confirms the copy. If the browser can't copy, the window says so, and the student selects the text.
+- The command has the address of the API that the web app uses.
 - That window closes only with **Done**, so nobody loses a key by clicking next to it. After that, the key can't be shown again.
-- **Remove** asks first, and says that the agent with this key loses access at once.
+- **Remove** asks first, and says that the agent with this key loses access at once. A key that was already removed, for example in another tab, counts as removed.
 - The page has loading, empty and error states and works on a phone and with the keyboard, like the other pages.
 - The key is never kept in the browser's storage or in the address.
 

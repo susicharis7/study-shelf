@@ -3,8 +3,8 @@ import { UNREACHABLE } from '../../services/api'
 import Button from '../button/Button'
 import Window from '../window/Window'
 
-/** Asks before something is deleted. `children` says what happens. */
-export default function DeleteWindow({ name, button, onDelete, onClose, children }) {
+/** Asks before something is deleted. `children` says what happens. `verb` can be "Remove". */
+export default function DeleteWindow({ verb = 'Delete', name, button, onDelete, onClose, children }) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -21,7 +21,7 @@ export default function DeleteWindow({ name, button, onDelete, onClose, children
   }
 
   return (
-    <Window title={`Delete “${name}”?`} busy={busy} onClose={onClose}>
+    <Window title={`${verb} “${name}”?`} busy={busy} onClose={onClose}>
       <p>{children}</p>
       {failed && (
         <p role="alert" className="mt-3.5 font-semibold text-red">
@@ -33,7 +33,7 @@ export default function DeleteWindow({ name, button, onDelete, onClose, children
           Cancel
         </Button>
         <Button aria-disabled={busy} onClick={handleDelete}>
-          {busy ? 'Deleting…' : button}
+          {busy ? `${verb.replace(/e$/, 'ing')}…` : button}
         </Button>
       </div>
     </Window>

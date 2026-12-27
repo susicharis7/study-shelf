@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'rea
 import AppLayout from './components/app-layout/AppLayout'
 import ConnectionPage from './pages/connection/ConnectionPage'
 import CoursePage from './pages/course/CoursePage'
+import KeysPage from './pages/keys/KeysPage'
 import LoginPage from './pages/login/LoginPage'
 import NoteFormPage from './pages/note-form/NoteFormPage'
 import NotesPage from './pages/notes/NotesPage'
@@ -86,6 +87,7 @@ export default function App() {
             <Route path="/notes/new" element={<NoteFormPage />} />
             <Route path="/notes/:id/edit" element={<NoteFormPage />} />
             <Route path="/tags" element={<TagsPage />} />
+            <Route path="/keys" element={<KeysPage />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
