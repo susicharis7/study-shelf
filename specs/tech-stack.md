@@ -26,9 +26,9 @@ This stack is fixed. To change it, record the decision in [Decisions](#decisions
 study-shelf/
 ├── backend/      # FastAPI app, migrations and tests
 ├── frontend/     # React app and tests
-├── n8n/          # Exported workflow (Phase 6)
+├── n8n/          # Exported workflows and their setup (Phase 6)
 ├── infra/        # Terraform (Phase 9)
-├── scripts/      # Local database and settings scripts
+├── scripts/      # Local database, n8n and settings scripts
 ├── specs/        # Constitution and one folder per phase
 ├── Makefile      # Commands to run and test the app
 └── CLAUDE.md     # Rules for AI agents
@@ -49,6 +49,7 @@ study-shelf/
 - Another user's item returns `404`, so the API does not reveal that it exists.
 - A note can use only a course and tags that belong to the same user.
 - Every endpoint that touches user data has a test with a second user.
+- The one exception to the first rule is `GET /api/digest`, which n8n uses for all students. Only a secret opens it, and it never sends the text of a note.
 
 ### Login and logout
 
@@ -120,6 +121,7 @@ frontend/src/
 - PostgreSQL 17 from Homebrew runs on **port 5433**, not the default 5432. Study Shelf has its own server and data folder, `~/.study-shelf/postgres`.
 - `make` commands start the database, the API and the React app, and run the tests.
 - Node 24 runs the frontend tools.
+- n8n runs in Docker on port 5678, in its own Colima machine named `study-shelf`, apart from other projects. Its settings are in `~/.study-shelf/n8n`.
 - DBeaver is used to look at the data, never to change the schema.
 - `uv` manages Python and the backend packages. `npm` manages the frontend packages.
 - `backend/.env.example` and `frontend/.env.example` list every setting and contain no secrets. The local database has no password.
@@ -139,9 +141,6 @@ frontend/src/
 
 | Question | Decided in |
 |---|---|
-| What counts as "due soon", and whether overdue notes are included | Phase 6 spec |
-| Whose notes one digest covers, without breaking the privacy rules | Phase 6 spec |
-| How n8n logs in to the app, and how the digest is delivered | Phase 6 spec |
 | How the MCP server knows which user it acts for | Phase 7 spec |
 | Search method and AI model for Ask | Phase 8 spec |
 | Hosting for the app, the database and n8n, with the web app and the API on the same site so the login cookie works | Phase 9 spec |
@@ -149,7 +148,7 @@ frontend/src/
 ## Not used
 
 - TypeScript, Redux or a UI component library
-- Docker for local development
+- Docker for the app or its database in local development. Only n8n runs in Docker
 
 ## Decisions
 
@@ -169,3 +168,5 @@ frontend/src/
 | 2026-12-24 | Google's colors on cream, and Lucide icons | Set in the Phase 3 spec |
 | 2026-12-24 | Tailwind CSS instead of plain CSS files | The styles are next to the elements they belong to |
 | 2026-12-25 | React DayPicker for the review date | Set in the Phase 5 spec |
+| 2026-12-27 | n8n in Docker, which reads the due notes through the API with a secret | Set in the Phase 6 spec |
+| 2026-12-27 | The digest goes out by Gmail, with a test mode | Set in the Phase 6 spec |

@@ -80,7 +80,7 @@ Phases 1 to 5 need no new course material. Phases 6 to 9 start when their course
 
 **Done when** every endpoint is validated, private to its user and tested.
 
-## Phase 5: Core frontend
+## Phase 5: Core frontend ✅
 
 **Pull request 1: courses and tags**
 - Courses in the sidebar, with a page for each one
@@ -100,9 +100,10 @@ All three have loading, empty and error states, on phone and computer screens.
 
 ## Phase 6: Automation (n8n)
 
-- An endpoint that returns notes due soon that are not Done
-- A scheduled n8n workflow that sends them as a digest
-- The workflow export, without credentials, in `n8n/`
+- An endpoint that returns the notes that are overdue or due soon and not Done, protected by a secret
+- A scheduled n8n workflow that emails them to each student as a digest
+- A second workflow that alerts the owner when the digest fails
+- Both workflow exports, without credentials, in `n8n/`
 - Tests that leave out Done notes, notes without a date and another user's notes
 
 **Done when** the workflow runs against the app, the digest contains only the notes that match the rule in the Phase 6 spec, and the tests pass.

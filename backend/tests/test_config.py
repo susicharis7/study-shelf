@@ -4,7 +4,9 @@ from pydantic import ValidationError
 from app.config import Settings
 
 
-def make_settings(password: str = "", jwt_secret: str = "x" * 32) -> Settings:
+def make_settings(
+    password: str = "", jwt_secret: str = "x" * 32, digest_secret: str = "y" * 32
+) -> Settings:
     return Settings(
         db_host="db.test",
         db_port=5433,
@@ -13,6 +15,7 @@ def make_settings(password: str = "", jwt_secret: str = "x" * 32) -> Settings:
         db_name="shelf",
         cors_origins="http://one.test, http://two.test",
         jwt_secret=jwt_secret,
+        digest_secret=digest_secret,
     )
 
 
@@ -32,11 +35,17 @@ def test_cors_origins_are_split_on_commas() -> None:
     assert make_settings("").cors_origin_list == ["http://one.test", "http://two.test"]
 
 
-def test_a_short_secret_is_refused_without_showing_it() -> None:
-    with pytest.raises(ValidationError, match="jwt_secret") as error:
-        make_settings(jwt_secret="s" * 31)
+@pytest.mark.parametrize("name", ["jwt_secret", "digest_secret"])
+def test_a_short_secret_is_refused_without_showing_it(name: str) -> None:
+    with pytest.raises(ValidationError, match=name) as error:
+        make_settings(**{name: "s" * 31})
 
     assert "sss" not in str(error.value)
+
+
+@pytest.mark.parametrize("name", ["jwt_secret", "digest_secret"])
+def test_a_secret_has_no_default(name: str) -> None:
+    assert Settings.model_fields[name].is_required()
 
 
 def test_the_cookie_is_secure_unless_a_setting_turns_it_off() -> None:

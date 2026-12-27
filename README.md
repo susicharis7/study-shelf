@@ -4,9 +4,9 @@ A personal study library for students. Keep notes for each course, organize them
 
 This is the course project for IT 502 AI-Driven Software Engineering at International Burch University. It is built phase by phase from written specs.
 
-**Status:** Phase 5, core frontend. In the browser you can register, log in, organize courses and tags, and write, edit, delete and filter your notes. See the [roadmap](specs/roadmap.md).
+**Status:** Phase 6, automation. In the browser you can register, log in, organize courses and tags, and write, edit, delete and filter your notes. An n8n workflow emails students the notes that are due for review. See the [roadmap](specs/roadmap.md).
 
-**Built with:** FastAPI, React with Vite, Tailwind CSS, and PostgreSQL.
+**Built with:** FastAPI, React with Vite, Tailwind CSS, PostgreSQL, and n8n.
 
 ## What you need
 
@@ -28,7 +28,7 @@ git clone https://github.com/susicharis7/study-shelf.git
 cd study-shelf
 ```
 
-**2. Install the packages.** This also creates `backend/.env` and `frontend/.env` from the examples and adds a random `JWT_SECRET`, which signs the login tokens. If you already have these files, it only adds missing settings.
+**2. Install the packages.** This also creates `backend/.env` and `frontend/.env` from the examples and adds two random secrets: `JWT_SECRET` signs the login tokens, and `DIGEST_SECRET` lets n8n ask for the notes that are due. If you already have these files, it only adds missing settings.
 
 ```bash
 make setup
@@ -96,7 +96,7 @@ make web
 
 The API documentation at <http://localhost:8000/docs> can send requests too. Open an endpoint, choose **Try it out**, then **Execute**. Your result is under **Server response**.
 
-1. `POST /api/auth/login` with an example user. The other endpoints need this login.
+1. `POST /api/auth/login` with an example user. The other endpoints need this login, except the digest, which only n8n's secret opens.
 2. `GET /api/courses` and `GET /api/tags` show the example data with its IDs.
 3. `POST /api/notes` creates a note. Use your own `course_id` and `tag_ids`.
 4. `PATCH /api/notes/{note_id}` changes only the fields you send, for example `{"status": "done"}`.
@@ -104,11 +104,17 @@ The API documentation at <http://localhost:8000/docs> can send requests too. Ope
 
 Every endpoint and rule is in the [Phase 4 spec](specs/2026-12-24-core-backend/requirements.md).
 
+### Try the review reminder
+
+Every morning, n8n can email students the notes that are overdue or due in the next 3 days. This part is optional, and the app works without it. It needs Docker and a Google account.
+
+Follow the [n8n guide](n8n/README.md) to set it up and send yourself a test email.
+
 ### Update and stop
 
 After getting new code, run `make setup` and `make migrate` to update the packages and tables.
 
-Press `Ctrl+C` to stop the API or the web app. Run `make db-stop` to stop the database.
+Press `Ctrl+C` to stop the API or the web app. Run `make db-stop` to stop the database and `make n8n-stop` to stop n8n.
 
 ## Run the tests
 
@@ -150,6 +156,8 @@ The tables are under **Schemas → public**. The local database accepts connecti
 | `make seed` | Checks that the database is local, then `make migrate`, then `uv run python -m app.seed` in `backend/` |
 | `make api` | `uv run uvicorn app.main:app --reload --port 8000` in `backend/` |
 | `make web` | `npm run dev` in `frontend/` |
+| `make n8n`, `make n8n-stop` | `scripts/n8n.sh start`, `scripts/n8n.sh stop` |
+| `make n8n-import` | `scripts/n8n.sh import`, which loads the workflows from `n8n/workflows/` |
 | `make test` | `uv run pytest` in `backend/`, `npm test` in `frontend/` |
 | `make lint` | `uv run ruff check .` and `uv run ruff format --check .` in `backend/`, `npm run lint` in `frontend/` |
 
@@ -159,5 +167,6 @@ The tables are under **Schemas → public**. The local database accepts connecti
 |---|---|
 | [backend](backend) | The API, database migrations and tests |
 | [frontend](frontend) | The web app and its tests |
-| [scripts](scripts) | The scripts for the local database and settings |
+| [n8n](n8n) | The workflows for the review reminder and their guide |
+| [scripts](scripts) | The scripts for the local database, settings and n8n |
 | [specs](specs) | The mission, tech stack, roadmap and one spec for each phase |

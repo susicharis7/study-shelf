@@ -54,7 +54,7 @@ SEED_DATA = {
             ),
         ],
     },
-    "becir.isakovic@ibu.edu.ba": {
+    "amina.student@example.com": {
         "Databases": [
             (
                 "Indexes",

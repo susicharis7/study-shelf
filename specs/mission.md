@@ -30,7 +30,8 @@ Students who collect notes across several courses and want one place to keep the
 - Put several tags on a note, and use the same tag on several notes.
 
 ### Review reminder (Phase 6)
-- An n8n workflow sends a digest of notes that are due soon and not Done.
+- Every morning, an n8n workflow emails each student their notes that are overdue or due in the next 3 days, and not Done.
+- If the workflow fails, the owner of the app gets an alert.
 
 ### AI agent access (Phase 7)
 - An MCP server lets an agent, such as Claude Code, read the student's shelf and add to it.

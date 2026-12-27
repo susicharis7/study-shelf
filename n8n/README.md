@@ -1,0 +1,145 @@
+# The review reminder in n8n
+
+Every day at 08:00, n8n asks Study Shelf which notes are due for review and emails each student their own list. If that fails, the owner of the app gets an alert.
+
+| File | What it does |
+|---|---|
+| [review-digest.json](workflows/review-digest.json) | **Study Shelf · Review digest** sends the daily emails |
+| [digest-alert.json](workflows/digest-alert.json) | **Study Shelf · Digest alert** emails the owner when a scheduled digest fails |
+
+The rules and the reasons behind them are in the [Phase 6 spec](../specs/2026-12-27-review-digest/requirements.md).
+
+## Before you start
+
+First [run Study Shelf locally](../README.md#run-it-locally), and keep `make api` and `make web` running. You also need:
+
+- **A Google account** that may send the emails
+- **Colima and Docker**, which run n8n:
+
+  ```bash
+  brew install colima docker docker-compose
+  ```
+
+  Then follow the note that Homebrew shows for `docker-compose`. Without it, Docker can't find Compose. `docker compose version` should show a version.
+
+Run every command below from the `study-shelf` folder.
+
+## Set it up
+
+### 1. Start n8n
+
+```bash
+make n8n
+```
+
+The first time, this downloads about 760 MB. Open <http://localhost:5678> and create the owner account. It exists only on your computer. You can skip the offer for a free licence.
+
+n8n runs in its own small virtual machine, `study-shelf`, apart from any other containers you have. Its settings are in `~/.study-shelf/n8n`, and your account, workflows and credentials are inside the virtual machine. Only your own computer can open it.
+
+### 2. Let n8n send with Gmail
+
+In the [Google Cloud console](https://console.cloud.google.com). Google may ask you to turn on 2-step verification first.
+
+1. Create a project named `study-shelf` and select it.
+2. Search for **Gmail API** and choose **Enable**.
+3. Search for **Google Auth Platform** and choose **Get started**. Enter `Study Shelf` as the app name and your address as the contact.
+4. Choose the audience:
+   - **Internal** if your account belongs to an organization, such as a university.
+   - **External** otherwise. Then set the publishing status to **In production**, because with **Testing** Google ends the access after 7 days.
+5. Under **Clients**, create a client of the type **Web application** and add this **Authorized redirect URI**:
+
+   ```text
+   http://localhost:5678/rest/oauth2-credential/callback
+   ```
+
+6. Keep the window with the **Client ID** and **Client secret** open for the next step.
+
+In n8n:
+
+1. Add a credential of the type **Gmail OAuth2 API**.
+2. Paste the Client ID and Client secret, choose **Sign in with Google** and allow the access. With **External**, Google first warns that it hasn't verified the app. Choose **Advanced** and continue.
+3. Name the credential `Gmail` and save it.
+
+### 3. Let n8n ask for the due notes
+
+`make setup` created a random `DIGEST_SECRET` in `backend/.env`. This copies it without showing it:
+
+```bash
+grep '^DIGEST_SECRET=' backend/.env | cut -d= -f2 | tr -d '\n' | pbcopy
+```
+
+In n8n, add a credential of the type **Header Auth**:
+
+| Field | Value |
+|---|---|
+| Name | `X-Digest-Secret` |
+| Value | Paste the secret |
+
+Name the credential itself `Study Shelf API` and save it.
+
+### 4. Load the workflows
+
+```bash
+make n8n-import
+```
+
+Refresh n8n. Both workflows are there, switched off.
+
+### 5. Choose your credentials
+
+The workflow files name the credentials but don't contain them. Open these nodes and choose yours:
+
+| Workflow | Node | Credential |
+|---|---|---|
+| Review digest | **Get due notes** | `Study Shelf API` |
+| Review digest | **Send email** | `Gmail` |
+| Digest alert | **Send alert** | `Gmail` |
+
+### 6. Fill in the addresses
+
+Open the **Settings** node of each workflow and fill in only the value. The names must stay as they are.
+
+| Workflow | Setting | Value |
+|---|---|---|
+| Review digest | `test_recipient` | The address for test emails |
+| Digest alert | `alert_recipient` | The address for alerts |
+
+**Leave `send_to_users` off on a development computer.** While it is off, every email goes to `test_recipient`. When it is on, every student in the database gets a real email.
+
+## Try it
+
+**By hand:** open the digest and choose **Execute workflow**. You get one email for each student with due notes. The example data from `make seed` has some.
+
+**On a schedule:**
+
+1. Publish the alert, then the digest.
+2. In the digest, open **Every day at 08:00**, set a time a few minutes ahead and choose **Publish** again. A change counts only after you publish it.
+3. The emails arrive on their own.
+
+**The alert:** stop the API with `Ctrl+C` and set a new time in the same way. The alert arrives, with a link to the failed run. n8n sends it only for scheduled runs, not for runs by hand.
+
+Afterwards, start the API, set the schedule back to 08:00 and publish. If you don't want an email every morning, unpublish the digest.
+
+The schedule runs only while your computer, n8n and the API are on. A missed digest is not sent later.
+
+## Stop, start and update
+
+| Command | What it does |
+|---|---|
+| `make n8n-stop` | Stops n8n and its virtual machine, and keeps all its data |
+| `make n8n` | Starts them again |
+| `make n8n-import` | Loads the workflow files again |
+
+Importing replaces both workflows, switches them off and empties the addresses, so repeat steps 5 and 6. Your credentials stay.
+
+## If something doesn't work
+
+| What you see | What to do |
+|---|---|
+| `Port 5678 is already used by another program` | Stop the other program, then run `make n8n` again |
+| Google shows `redirect_uri_mismatch` | Compare the redirect address with step 2. A change can take a few minutes to work |
+| `Fill in test_recipient in the Settings node` | Fill in the address in step 6, and check that the setting is still named `test_recipient` |
+| **Get due notes** says the connection was refused | Start the API with `make api` |
+| `The answer is not a digest` | Check that `api_url` in the digest's **Settings** is the address of the API, not of the web app |
+| **Get due notes** answers `401` | Copy the secret again, as in step 3 |
+| The digest fails, but no alert arrives | Check that the alert is published and that the run was a scheduled one. If Gmail itself fails, the alert can't be sent either. Every failed run is under **Executions** |

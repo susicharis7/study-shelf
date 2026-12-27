@@ -1,0 +1,112 @@
+{
+  "id": "StudyShelfAlerts",
+  "name": "Study Shelf · Digest alert",
+  "active": false,
+  "nodes": [
+    {
+      "id": "note",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -300
+      ],
+      "parameters": {
+        "content": "## Digest alert\nn8n starts this when a **scheduled** run of *Study Shelf · Review digest* fails. It emails the owner of the app.\n\n**Settings:** fill in `alert_recipient`.\n\n**Needs:** the credential *Gmail* in *Send alert*. Publish this workflow before the digest.",
+        "width": 460,
+        "height": 240
+      }
+    },
+    {
+      "id": "digest-fails",
+      "name": "When the digest fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "settings",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "alert-recipient",
+              "name": "alert_recipient",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "send-alert",
+      "name": "Send alert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $json.alert_recipient }}",
+        "subject": "Study Shelf: the review digest failed",
+        "emailType": "text",
+        "message": "=The workflow \"{{ $('When the digest fails').first().json.workflow.name }}\" failed, so some or all students did not get their digest.\n\nError: {{ $('When the digest fails').first().json.execution?.error?.message ?? $('When the digest fails').first().json.trigger?.error?.message ?? 'unknown' }}\nLast step: {{ $('When the digest fails').first().json.execution?.lastNodeExecuted ?? 'the start' }}\n\nSee the failed run: {{ $('When the digest fails').first().json.execution?.url ?? 'open Executions in n8n' }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Study Shelf"
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "manRK6AdrR4hbK3R",
+          "name": "Gmail"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When the digest fails": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Send alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Sarajevo"
+  }
+}
