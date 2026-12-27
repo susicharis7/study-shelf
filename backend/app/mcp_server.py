@@ -23,9 +23,9 @@ from starlette.types import Receive, Scope, Send
 from app.database import SessionLocal, free_connections
 from app.schemas.common import FilterId, Text
 from app.schemas.mcp import CourseResult, FoundNote, SearchResult, WholeNote
-from app.schemas.notes import Status
+from app.schemas.notes import Body, ReviewDate, Status, Title
 from app.services import courses, keys, notes
-from app.services.errors import NotFoundError
+from app.services.errors import NotFoundError, UnusableError
 
 INSTRUCTIONS = """\
 Study Shelf holds one student's courses and study notes. You work only with the shelf of the \
@@ -60,9 +60,13 @@ mcp = MCPServer(
     # The SDK asks for an issuer, but there is no OAuth here and this address is never sent.
     auth=AuthSettings(issuer_url="http://localhost", resource_server_url=None),
     log_level=None,
+    # The tools never change. Without this, each agent keeps a connection open to hear about
+    # changes, and the API waits for it forever when it stops or reloads.
+    subscriptions=False,
 )
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
+ONLY_ADDS = ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=False)
 
 CourseId = Annotated[FilterId, Field(description="The ID of a course, from list_courses.")]
 NoteId = Annotated[FilterId, Field(description="The ID of a note, from search_notes.")]
@@ -81,7 +85,7 @@ async def for_student[Result](work: Callable[[Session, UUID], Result]) -> Result
     user_id = UUID(get_access_token().subject)
     try:
         return await use_database(lambda db: work(db, user_id))
-    except NotFoundError as error:
+    except (NotFoundError, UnusableError) as error:
         # Raised, not returned: only then does the agent know that the tool failed.
         raise ToolError(str(error)) from error
 
@@ -131,6 +135,36 @@ async def read_note(note_id: NoteId) -> WholeNote:
         return WholeNote.of(note, body=note.body)
 
     return await for_student(read)
+
+
+@mcp.tool(annotations=ONLY_ADDS)
+async def add_note(
+    course_id: CourseId,
+    title: Title,
+    body: Annotated[Body, Field(description="The text of the note, without formatting.")] = "",
+    status: Status = "to_study",
+    review_due_date: Annotated[
+        ReviewDate, Field(description="When to review the note, such as 2026-12-31.")
+    ] = None,
+) -> WholeNote:
+    """Save a new note in one of the student's courses, and return it as it was saved.
+
+    Tags can be added only in the web app. A saved note can't be changed or deleted here.
+    """
+
+    def add(db: Session, user_id: UUID) -> WholeNote:
+        note = notes.create_note(
+            db,
+            user_id,
+            course_id=course_id,
+            title=title,
+            body=body,
+            status=status,
+            review_due_date=review_due_date,
+        )
+        return WholeNote.of(note, body=note.body)
+
+    return await for_student(add)
 
 
 def create_app() -> Starlette:

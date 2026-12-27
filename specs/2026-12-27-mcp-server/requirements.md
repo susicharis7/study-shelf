@@ -50,7 +50,7 @@ The answer with the new key tells browsers not to store it.
 It is part of the API, at `/mcp`. It uses the official MCP SDK for Python and Streamable HTTP.
 
 - Every request needs the header `Authorization: Bearer <key>`. A missing, wrong or removed key gets `401`.
-- It keeps nothing between requests.
+- It keeps nothing between requests, and an agent can't hold a connection open. Otherwise the API could not stop or reload.
 - It accepts only requests that are addressed to this computer, and none from a web page. Phase 9 adds the public address.
 - Its database use counts towards the same limit of 15 requests at a time as the API.
 
