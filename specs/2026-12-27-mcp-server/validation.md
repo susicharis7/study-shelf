@@ -8,7 +8,7 @@ Each pull request can be merged when every box in its part is ticked.
 
 - [x] `make lint` reports no problems
 - [x] `make test` passes, including the tests from earlier phases
-- [ ] Both CI jobs are green on the pull request
+- [x] Both CI jobs are green on the pull request
 - [x] `make migrate` adds the table to a database that already has notes, and the notes stay
 
 ### In Claude Code
