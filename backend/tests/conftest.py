@@ -14,10 +14,11 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import SessionLocal, make_engine
 from app.main import app
-from app.services import embeddings, reranker
+from app.services import embeddings, openrouter, reranker
 
 REAL_EMBED_TEXTS = embeddings.embed_texts
 REAL_SCORE = reranker.score
+REAL_WRITE_ANSWER = openrouter.write_answer
 ALEMBIC_INI = Path(__file__).resolve().parent.parent / "alembic.ini"
 
 
@@ -99,6 +100,21 @@ def no_reranker(monkeypatch: pytest.MonkeyPatch) -> None:
         return [float(len(words & set(text.lower().split()))) for text in texts]
 
     monkeypatch.setattr(reranker, "score", score)
+
+
+@pytest.fixture
+def real_write_answer() -> Callable:
+    return REAL_WRITE_ANSWER
+
+
+@pytest.fixture(autouse=True)
+def no_openrouter(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No test may send a real question, even with a key in `.env`."""
+
+    async def refuse(_: object) -> str:
+        pytest.fail("This test must replace OpenRouter")
+
+    monkeypatch.setattr(openrouter, "write_answer", refuse)
 
 
 @pytest.fixture

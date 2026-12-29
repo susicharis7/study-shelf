@@ -9,6 +9,7 @@ dependencies = [
     "email-validator>=2.4.0",
     "fastapi>=0.168.4",
     "fastembed>=0.10.0",
+    "httpx2>=2.18.1",
     "mcp>=2.4.1",
     "pgvector>=0.5.1",
     "psycopg[binary]>=3.3.11",
@@ -33,7 +34,6 @@ select = ["E", "F", "I", "B", "UP"]
 
 [dependency-groups]
 dev = [
-    "httpx2>=2.18.1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",

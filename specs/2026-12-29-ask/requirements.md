@@ -78,7 +78,7 @@ The reranker also runs inside the API, so it sends nothing to anyone.
 
 ### Models
 
-Three free models, in this order. If one fails, OpenRouter tries the next one.
+Three free models, in this order. If one fails, OpenRouter tries the next one. Free models are often busy for a few seconds, so if all three are, the API waits and tries again, within the 45 seconds below.
 
 1. `google/gemma-4-31b-it:free`
 2. `z-ai/glm-5.3:free`
