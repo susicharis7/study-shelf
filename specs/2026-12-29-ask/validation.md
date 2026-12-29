@@ -47,7 +47,7 @@ At <http://localhost:8000/docs>, logged in as the first example student from `ma
 
 - [x] `make lint` reports no problems
 - [x] `make test` passes, including the tests from earlier phases
-- [ ] Both CI jobs are green on the pull request
+- [x] Both CI jobs are green on the pull request
 
 ### In the browser
 
