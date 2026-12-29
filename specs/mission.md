@@ -31,6 +31,7 @@ Students who collect notes across several courses and want one place to keep the
 
 ### Review reminder (Phase 6)
 - Every morning, an n8n workflow emails each student their notes that are overdue or due in the next 3 days, and not Done.
+- From Phase 9, only students who turned the email on and confirmed their address with a link get it.
 - If the workflow fails, the owner of the app gets an alert.
 
 ### AI agent access (Phase 7)
@@ -54,7 +55,7 @@ Students who collect notes across several courses and want one place to keep the
 
 - PDF or other file uploads, saved web links, and formatted (rich text) notes
 - Sharing, teams and public pages
-- Social login, password reset by email and email verification
+- Social login, password reset by email, and email verification for anything but the daily email
 - Flashcards, quizzes and calendar views
 - Native mobile apps and payments
 

@@ -19,6 +19,7 @@ This stack is fixed. To change it, record the decision in [Decisions](#decisions
 | Automation | n8n |
 | Agent access | MCP server inside the API, with the official MCP SDK for Python |
 | Ask | Search by meaning and by words, small models for embeddings and reranking inside the API, and AI models at Groq, on its free plan, for the answers |
+| Hosting | One DigitalOcean server with Docker, and Caddy for HTTPS |
 | Infrastructure | Terraform |
 
 ## Repository layout
@@ -28,6 +29,7 @@ study-shelf/
 ├── backend/      # FastAPI app, migrations and tests
 ├── frontend/     # React app and tests
 ├── n8n/          # Exported workflows and their setup (Phase 6)
+├── deploy/       # What runs on the server (Phase 9)
 ├── infra/        # Terraform (Phase 9)
 ├── scripts/      # Local database, n8n and settings scripts
 ├── specs/        # Constitution and one folder per phase
@@ -50,7 +52,7 @@ study-shelf/
 - Another user's item returns `404`, so the API does not reveal that it exists.
 - A note can use only a course and tags that belong to the same user.
 - Every endpoint that touches user data has a test with a second user.
-- The one exception to the first rule is `GET /api/digest`, which n8n uses for all students. Only a secret opens it, and it never sends the text of a note.
+- The one exception to the first rule is `GET /api/digest`, which n8n uses for all students who turned on the daily email and confirmed their address. Only a secret opens it, and it never sends the text of a note.
 
 ### Ask
 
@@ -75,7 +77,7 @@ Alembic migrations make every schema change. The app never creates tables on its
 
 | Table | Holds | Main columns |
 |---|---|---|
-| `users` | Accounts | `id`, `email` (unique), `password_hash` |
+| `users` | Accounts | `id`, `email` (unique), `password_hash`, `daily_email`, `email_confirmed_at` (optional) |
 | `courses` | A user's courses | `id`, `user_id`, `name` |
 | `notes` | Notes in a course | `id`, `user_id`, `course_id`, `title`, `body`, `status`, `review_due_date` (optional) |
 | `tags` | A user's tags | `id`, `user_id`, `name` |
@@ -141,24 +143,21 @@ frontend/src/
 ## Secrets
 
 - API keys, passwords and connection strings never go into git or into a chat with an agent.
-- Local secrets live in `.env` files, which git ignores. Deployed secrets live in the hosting and GitHub secret settings.
+- Local secrets live in `.env` files, which git ignores. Deployed secrets live only on the server, which creates them itself, and the key for deploying in GitHub's secrets.
 - Terraform state and `.tfvars` files can contain secrets, so git ignores them too.
 
 ## Deployment rules
 
-- Terraform creates the infrastructure, and the app has a public URL.
+- Terraform creates the infrastructure, and the app has a public URL. Only the owner runs `terraform apply`, never CI.
 - Every merge to `main` runs the tests, deploys, then checks `/api/health`.
-
-## Still to decide
-
-| Question | Decided in |
-|---|---|
-| Hosting for the app, the database and n8n, with the web app and the API on the same site so the login cookie works | Phase 9 spec |
+- The web app and the API have the same address, so the login cookie works.
+- The database and n8n can't be reached from the internet.
+- The rules are in the [Phase 9 spec](2026-12-29-deployment/requirements.md).
 
 ## Not used
 
 - TypeScript, Redux or a UI component library
-- Docker for the app or its database in local development. Only n8n runs in Docker
+- Docker for the app or its database in local development. Locally, only n8n runs in Docker
 
 ## Decisions
 
@@ -185,3 +184,5 @@ frontend/src/
 | 2026-12-29 | The embedding model and the reranker run inside the API | They are free, have no daily limit and keep the notes at home until a question is asked |
 | 2026-12-29 | Groq writes the answers instead of OpenRouter | Answers in about a second instead of 9 to 25, about 200 free questions a day instead of 50, and no training with the notes |
 | 2026-12-29 | The local database moves from port 5433 to 5440 | Port 5433 is also needed by another program on the development machine |
+| 2026-12-29 | One DigitalOcean server with 2 GB for the app, the database and n8n | Set in the Phase 9 spec |
+| 2026-12-29 | The daily email is a switch, and a link confirms the address | Nobody gets an email they didn't ask for |

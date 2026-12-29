@@ -1,0 +1,80 @@
+# Phase 9: Deployment and CI/CD – Validation
+
+## Pull request 1: Deployment
+
+It can be merged when every box in the first four parts is ticked.
+
+### Automated checks
+
+- [ ] `make lint` reports no problems
+- [ ] `make test` passes, including the tests from earlier phases
+- [ ] All CI jobs are green on the pull request, including **Deployment files**
+- [ ] `terraform fmt -check` and `terraform validate` pass
+
+### Limits, on the development computer
+
+- [ ] The 21st question of a day is refused with the message from the spec, and another student can still ask
+- [ ] A second question at the same time is refused, and works after the first one is answered
+- [ ] A very slow search with `search_notes` ends after about 5 seconds with a clear message
+- [ ] 30 logins at the same time all get an answer, and the memory of the API stays below its limit
+
+### From the images, on the development computer
+
+- [ ] Registering, adding a note, Ask and `/mcp` work
+- [ ] All parts together stay below 1.7 GB of memory, also during Ask
+- [ ] After a restart of all containers, the data is still there
+- [ ] A version that doesn't start is replaced by the one before it
+- [ ] A backup can be loaded into an empty database, and the notes are there
+
+### Safety
+
+- [ ] The repository contains no key, password, state or `.tfvars` file
+- [ ] The deploy key can't open a terminal, and can't put a commit online that is not in `main`
+- [ ] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
+
+### After the merge
+
+- [ ] The merge deployed the app without any manual step, and the health check passed
+- [ ] `https://<domain>` opens with a valid certificate, and `http://` leads to it
+- [ ] Registering, logging in, adding a note with a tag and logging out work
+- [ ] Ask answers from the example notes, with sources
+- [ ] All four MCP tools work from Claude Code with the live address
+- [ ] The digest in n8n on the server arrives at the test address, started by its schedule
+- [ ] A second `terraform plan` says "No changes"
+- [ ] Only ports 22, 80 and 443 answer from outside
+- [ ] The server uses less than 1.7 GB of memory after a day
+
+## Pull request 2: Daily email
+
+It can be merged when every box in the first three parts is ticked.
+
+### Automated checks
+
+- [ ] `make lint` reports no problems
+- [ ] `make test` passes, including the tests from earlier phases
+- [ ] All CI jobs are green on the pull request
+- [ ] The migration works on a database with accounts. They keep their data and start with the switch off
+
+### In the browser
+
+- [ ] Turning on the switch sends the link, and the page shows "One step left"
+- [ ] The link works in a browser without a login, and only after the button is pressed
+- [ ] After that, the page shows the switch as on, without "One step left"
+- [ ] A changed link and a link older than 24 hours say that they don't work any more
+- [ ] The fourth link of a day is refused with the message from the spec
+- [ ] With n8n stopped, the page says that the email couldn't be sent
+- [ ] Both pages work at 390 pixels, and with only the keyboard
+
+### Privacy
+
+- [ ] A student who never confirmed is not in the digest, even with the switch on
+- [ ] A student who turned the switch off is not in the digest
+- [ ] A second student can't see or change the switch of the first one
+- [ ] The link doesn't work as a login, and a login doesn't work as a link
+- [ ] The pull request contains no keys, passwords or connection strings
+
+### After the merge
+
+- [ ] The merge deployed the new version, and the accounts and notes are still there
+- [ ] On the live app, a confirmed student gets the digest at 08:00 at their own address
+- [ ] On the live app, a student who didn't turn it on gets nothing
