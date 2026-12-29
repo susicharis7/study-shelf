@@ -18,6 +18,9 @@ HTMLDialogElement.prototype.close = function () {
   this.openedBy.focus()
 }
 
+// jsdom can't scroll.
+Element.prototype.scrollIntoView = () => {}
+
 // jsdom has no layout, so nothing ever changes its size.
 globalThis.ResizeObserver = class {
   observe() {}

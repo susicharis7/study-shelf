@@ -11,12 +11,12 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.models import User
-from app.services import openrouter, parts
+from app.services import groq, parts
 from app.services.ask import MAX_ANSWER, NO_ANSWER, RULES, read_answer
 from app.services.errors import AskUnavailableError
 from app.services.note_search import FoundPart
 
-KEY = "sk-or-secret"
+KEY = "gsk_secret"
 
 
 class FakeWriter:
@@ -44,9 +44,9 @@ class FakeWriter:
 @pytest.fixture(autouse=True)
 def writer(monkeypatch: pytest.MonkeyPatch) -> FakeWriter:
     fake = FakeWriter()
-    monkeypatch.setattr(openrouter, "write_answer", fake.write_answer)
-    monkeypatch.setattr(settings, "openrouter_api_key", SecretStr(KEY))
-    monkeypatch.setattr(settings, "ask_models", "first:free")
+    monkeypatch.setattr(groq, "write_answer", fake.write_answer)
+    monkeypatch.setattr(settings, "groq_api_key", SecretStr(KEY))
+    monkeypatch.setattr(settings, "groq_models", "first")
     return fake
 
 
@@ -86,7 +86,7 @@ def found(note_id: int, position: int = 0) -> FoundPart:
         ("A [3]. B [1]. C [3].", "A [1]. B [2]. C [1].", [30, 10]),
         ("A [2][1]. B [1, 2].", "A [1][2]. B [2][1].", [20, 10]),
         ("A [1, 1].", "A [1].", [10]),
-        ("A【2】.", "A[1].", [20]),
+        ("A【2】. B.【1】", "A [1]. B.[2]", [20, 10]),
         # Numbers that stand for no note
         ("A [1]. B [4]. C [0]. D [1000].", "A [1]. B. C. D.", [10]),
         ("A [9, 2].", "A [1].", [20]),
@@ -297,7 +297,7 @@ def test_nothing_private_is_in_the_log(
 # Problems
 
 
-@pytest.mark.parametrize("missing", ["openrouter_api_key", "ask_models"])
+@pytest.mark.parametrize("missing", ["groq_api_key", "groq_models"])
 def test_without_a_key_or_models_only_ask_is_off(
     student: TestClient, monkeypatch: pytest.MonkeyPatch, missing: str
 ) -> None:
@@ -319,7 +319,7 @@ def test_a_model_that_does_not_answer_gives_503(
         raise AskUnavailableError
 
     add_note(student, "Joins", "Joins join rows.")
-    monkeypatch.setattr(openrouter, "write_answer", fail)
+    monkeypatch.setattr(groq, "write_answer", fail)
 
     assert student.post("/api/ask", json={"question": "What?"}).status_code == 503
 

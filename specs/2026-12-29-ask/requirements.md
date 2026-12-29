@@ -15,7 +15,7 @@ Question → Prepare new notes → Search by meaning and by words → Rerank →
 | Step | Where it runs | Cost |
 |---|---|---|
 | Prepare notes, search, rerank | In the API and the database | Free |
-| Write the answer | A free AI model at OpenRouter | Free, up to 50 questions a day |
+| Write the answer | An AI model at Groq | Free, up to about 200 questions a day |
 
 ## Preparing the notes
 
@@ -78,13 +78,15 @@ The reranker also runs inside the API, so it sends nothing to anyone.
 
 ### Models
 
-Three free models, in this order. If one fails, OpenRouter tries the next one. Free models are often busy for a few seconds, so if all three are, the API waits and tries again, within the 45 seconds below.
+Two models at Groq, on its free plan. The API asks the first one. If it is busy, has no questions left, or fails, the API asks the second one.
 
-1. `google/gemma-4-31b-it:free`
-2. `z-ai/glm-5.3:free`
-3. `nvidia/nemotron-3.5-lightning:free`
+1. `openai/gpt-oss-120b`
+2. `qwen/qwen3.8-27b`
 
-The names are settings, so they can change without changing the code.
+- Each model answers at most 10 questions a minute and 100 a day. It also reads and writes at most 8,000 tokens a minute, so with long notes it is about 4 questions a minute.
+- One model has 15 seconds to answer, so a slow one leaves time for the other.
+- If both are busy, the API waits as long as Groq says for each model and tries again, within the 45 seconds below. A model that is not free again in that time is not asked again for this question.
+- The names are settings, so they can change without changing the code.
 
 ### Endpoint
 
@@ -101,7 +103,7 @@ The names are settings, so they can change without changing the code.
 ```
 
 - When the notes don't contain the answer, `answer` is `null` and `sources` is empty.
-- `503` means that Ask can't answer now: there is no API key, the two small models were not downloaded, the free questions of the day are used up, or no model answered correctly within 45 seconds.
+- `503` means that Ask can't answer now: there is no API key, the two small models were not downloaded, the free questions of both models are used up, or no model answered correctly within 45 seconds.
 - The history comes from the browser and is not saved. An earlier answer has at most 4,000 characters.
 - Ask uses none of the API's 15 database places while an AI model works. Otherwise 15 slow answers would stop the app for everyone.
 - Notes are prepared for one question at a time, and each small model is loaded only once, so the memory of the API stays small.
@@ -122,7 +124,7 @@ A student can still ask about something they wrote in a note themselves, because
 ## Privacy
 
 - Every query is limited to the logged-in student, and the database refuses a part that belongs to another student's note.
-- The question, the earlier questions and answers, and the 5 best parts go to **OpenRouter** and the company that runs the model. **Free models may keep them and use them for training.** The page says this before the first question.
+- The question, the earlier questions and answers, and the 5 best parts go to **Groq**, in the United States. Its [agreement](https://console.groq.com/docs/legal/services-agreement) does not let it train AI models with them. Normally it does not keep them, but it can for [up to 30 days](https://console.groq.com/docs/your-data) to look into errors or abuse. The page says this before the first question.
 - Nothing else is sent: no email, no name and no other notes. A student who never uses Ask sends nothing.
 - The log never contains a question, an answer, a note or the API key.
 
@@ -130,8 +132,8 @@ A student can still ask about something they wrote in a note themselves, because
 
 | Setting | Value |
 |---|---|
-| `OPENROUTER_API_KEY` | Empty in `.env.example`. Each developer adds their own to `backend/.env`. Without it, only Ask is off |
-| `ASK_MODELS` | The three models above, separated by commas |
+| `GROQ_API_KEY` | Empty in `.env.example`. Each developer adds their own to `backend/.env`. Without it, only Ask is off |
+| `GROQ_MODELS` | The two models above, separated by commas |
 
 `make db` adds pgvector to PostgreSQL 17 if it is missing. Homebrew has it only for versions 18 and 19, so the script builds version 1.0.0 from its source. This takes a few seconds and needs Apple's command line tools. `make setup` downloads the two small models once, about 150 MB, into `backend/.models`, which git ignores.
 
@@ -150,15 +152,16 @@ A student can still ask about something they wrote in a note themselves, because
 |---|---|
 | ![The reply when the notes don't contain the answer](design/ask-not-found.png) | ![The page of one note](design/note.png) |
 
+- The chat is a window in the middle of the page, with the title and **New chat** at its top. Behind it, light bookshelves fill the whole page. Small invented letters fly from the books to the chat, and more of them while Ask works. They stay away on small screens and for students who turned off motion on their device.
 - The questions and answers are listed from top to bottom, with the field for the next question at the bottom. `Enter` sends it.
 - Under each answer are its sources. Each one is a link to the note, and so is its number in the answer.
-- While Ask works, the page says "Reading your notes…" and the next question has to wait.
-- If Ask fails, the question stays, with the reason and a **Try again** button.
-- If some notes were not searched yet, the answer says how many, and that asking again includes more of them.
+- While Ask works, the page says "Reading your notes…" and that this takes a few seconds, or longer when many notes are new. The next question can be written already, but it has to wait.
+- If Ask fails, the question stays, with the reason and a **Try again** button. A question with characters that can't be used has no such button, because it would fail again. Only the last question can be sent again.
+- If some notes were not searched yet, the answer says how many. **Ask again** sends the question again and includes more of them. The new answer takes the place of the old one. If there is no new answer, the old one stays.
 - **New chat** clears the chat.
-- The chat is only in the browser's memory. It stays while the student reads a source, and is gone after a reload or after logging out. Another student never sees it.
-- A student without notes sees a button that adds one instead of the field.
-- The page of a note has **Edit** and, when the student came from an answer, **Back to Ask**. A note that was deleted or belongs to someone else gives "This note doesn't exist anymore".
+- The chat is only in the browser's memory. It stays while the student reads a source, also a question that is not sent yet, and is gone after a reload or after logging out. After an expired login, the same student finds it again. After logging out in another tab, that is the same here, because this tab can't tell the difference. Another student never sees it.
+- A student without notes sees a button that adds one instead of the field. Without a course, the button adds that first.
+- The page of a note has **Edit** and, when the student came from an answer, **Back to Ask**. Saving a change leads back to this page. Deleting the note leads to Ask or to All notes. A note that was deleted or belongs to someone else gives "This note doesn't exist anymore".
 - Both pages have loading, empty and error states and work on a phone, with the keyboard and with a screen reader.
 
 ## Tests
@@ -184,7 +187,8 @@ The tests replace all three AI models with simple imitations, so they need no in
 - An order inside a note is sent as data, below the rules
 - The text for the AI model contains no setting, key, email or ID of the student, also for questions that ask for them
 - A question that contains SQL is only searched as words
-- No key, a used-up limit, a timeout, an error inside a `200` answer, and an empty or broken answer
+- The second model answers when the first one is busy, has no questions left, is gone, is too slow or sends a broken answer
+- No key, a used-up limit of both models, a timeout, an error inside a `200` answer, and an empty or broken answer
 - Other requests work while 15 answers are waiting
 - No question, note or key in the log
 
@@ -200,20 +204,29 @@ The tests replace all three AI models with simple imitations, so they need no in
 - An MCP tool for Ask. An agent already has `search_notes` and `read_note`
 - Answers from the internet or from the model's own knowledge
 
-## Weak spot: the free models
+## Why Groq
 
-Measured on 29 December 2026 with real questions:
+The first pull request used free models at OpenRouter. On 29 December 2026, both services got real questions, including follow-ups, questions for secrets and two notes with tricks.
 
-- **Slow:** most answers took 9 to 25 seconds, the slowest 44.
-- **Often busy:** without trying again, 7 of 12 questions failed. With it, 15 of 17 got an answer.
-- **Few:** 50 questions a day for all students together.
+| | OpenRouter, free models | Groq, free plan |
+|---|---|---|
+| Time for the answer | Mostly 9 to 25 seconds, the slowest 44 | 0.3 to 1.0 seconds |
+| Questions without an answer | 2 of 17, although the API tried again | 0 of 17 |
+| Questions a day, for all students together | 50 | About 200: 100 for each of the two models |
+| Training with questions and notes | Allowed | [Not allowed](https://console.groq.com/docs/legal/services-agreement) |
 
-**Next step:** after both pull requests of this phase are merged, Groq is tested with the same questions. The test compares the speed, the failed questions, the daily limit, the quality of the answers and what happens to the data. If Groq is better, this spec changes first, and the switch gets its own pull request.
+Three models at Groq got the same 17 questions:
+
+| Model | Right | What went wrong |
+|---|---|---|
+| `openai/gpt-oss-120b` | 17 of 17 | Twice it added a few words that the note does not have |
+| `qwen/qwen3.8-27b` | 17 of 17 | Nothing. But it is a preview model, so Groq can remove it at any time |
+| `openai/gpt-oss-20b` | 13 of 17 | It followed the BANANA note, invented facts, and missed an answer. It is not used |
 
 ## For Phase 9
 
 - The host needs PostgreSQL with pgvector, and about 600 MB of memory for the API at most. Many free hosts give 512 MB. If that is all there is, the reranker is the part to leave out.
-- A limit of questions for each student, because all students share the 50 a day. Buying $10 of credit once raises it to 1,000 a day.
+- A limit of questions for each student, because all students share the 200 a day.
 - One running question at a time for each student. The reranker reads one question after the other, so 20 long questions from one student made another one wait 35 seconds.
 - The host must allow requests that take up to two minutes. The 45 seconds are only for the AI model, and preparing many notes or waiting for other questions comes on top.
 
@@ -221,14 +234,15 @@ Measured on 29 December 2026 with real questions:
 
 | Decision | Why |
 |---|---|
-| Free models at OpenRouter for the answers | They cost nothing, and three of them can replace each other |
-| A small model inside the API for the embeddings | The only free embedding model at OpenRouter was not working on 29 December 2026. This one has no daily limit, and preparing the notes sends them to nobody |
+| Two models at Groq for the answers | They are free, answer in about a second, and may not train on the notes. See [Why Groq](#why-groq) |
+| Only Groq, without OpenRouter as a reserve | One key and less code. The second model is the reserve |
+| A small model inside the API for the embeddings | It is free, has no daily limit, and preparing the notes sends them to nobody |
 | `bge-small-en-v1.5` | The best of four small models in a test with 30 notes: the right note was in the top 3 for 16 of 18 questions |
 | Both searches together | Search by meaning misses exact names, and search by words misses other wording |
 | Points by place | The scores of the two searches can't be compared, but their places can |
 | A reranker | In a test with 38 notes and 34 questions, the right note was in the top 3 for 30 questions instead of 27, and in first place for 25 instead of 22 |
 | The reranker's order is joined with the search, not used alone | Alone, it sometimes moved the right note far down |
-| A small reranker inside the API | OpenRouter has no free one. This one takes about a second for a question |
+| A small reranker inside the API | It is free and takes about a second for a question |
 | `title` and `text` in separate columns | Each column holds one thing, and the AI model gets the title once for each note. The search finds the same as with one column |
 | No index for the vectors | One student has few parts, so PostgreSQL compares all of them. An index could miss parts, because it looks at all students first |
 | Notes are prepared when the student asks | One place covers every way to add a note, with no background jobs |

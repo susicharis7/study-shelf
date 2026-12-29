@@ -1,10 +1,12 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import AppLayout from './components/app-layout/AppLayout'
+import AskPage from './pages/ask/AskPage'
 import ConnectionPage from './pages/connection/ConnectionPage'
 import CoursePage from './pages/course/CoursePage'
 import KeysPage from './pages/keys/KeysPage'
 import LoginPage from './pages/login/LoginPage'
+import NotePage from './pages/note/NotePage'
 import NoteFormPage from './pages/note-form/NoteFormPage'
 import NotesPage from './pages/notes/NotesPage'
 import RegisterPage from './pages/register/RegisterPage'
@@ -83,8 +85,10 @@ export default function App() {
         <Route element={<LoggedInOnly />}>
           <Route element={<AppLayout />}>
             <Route path="/" element={<NotesPage />} />
+            <Route path="/ask" element={<AskPage />} />
             <Route path="/courses/:id" element={<CoursePage />} />
             <Route path="/notes/new" element={<NoteFormPage />} />
+            <Route path="/notes/:id" element={<NotePage />} />
             <Route path="/notes/:id/edit" element={<NoteFormPage />} />
             <Route path="/tags" element={<TagsPage />} />
             <Route path="/keys" element={<KeysPage />} />

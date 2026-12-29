@@ -133,8 +133,7 @@ All three have loading, empty and error states, on phone and computer screens.
 **Pull request 2: Ask page**
 - A chat with follow-up questions
 - Links from each answer to the notes it used, and a page for one note
-
-**After both:** compare Groq with OpenRouter for the answers, because the free models at OpenRouter are slow and often busy. If it is better, the switch gets its own pull request
+- Answers from Groq instead of OpenRouter, because it is faster and allows more questions a day
 
 **Done when** Ask answers with sources, and a test shows it never uses another user's notes.
 

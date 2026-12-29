@@ -65,7 +65,7 @@ test('a new note is still there after leaving the form, with everything that was
   // From another course, the note keeps its own.
   click('link', /^Networks/)
   await screen.findByRole('heading', { name: 'Networks' })
-  fireEvent.click(screen.getAllByRole('link', { name: 'Add note' })[0])
+  fireEvent.click((await screen.findAllByRole('link', { name: 'Add note' }))[0])
   expect(await screen.findByLabelText('Title')).toHaveValue('Half a note')
   expect(message()).toBeInTheDocument()
   expect(field('Course')).toHaveDisplayValue('Software Architecture')
@@ -93,7 +93,7 @@ test('a new note without a course gets the one it is opened from next', async ()
   await leaveForm()
   click('link', /^Networks/)
   await screen.findByRole('heading', { name: 'Networks' })
-  fireEvent.click(screen.getAllByRole('link', { name: 'Add note' })[0])
+  fireEvent.click((await screen.findAllByRole('link', { name: 'Add note' }))[0])
 
   expect(await screen.findByLabelText('Title')).toHaveValue('Half a note')
   expect(field('Course')).toHaveDisplayValue('Networks')

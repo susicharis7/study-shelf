@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { createElement } from 'react'
 import { vi } from 'vitest'
 import App from '../App'
+import { useChat } from '../stores/chat'
 import { dropAllDrafts } from '../stores/drafts'
 import { useLogin } from '../stores/login'
 import { useShelf } from '../stores/shelf'
@@ -49,6 +50,7 @@ function nameOf(url, method) {
  */
 export function resetApi() {
   dropAllDrafts()
+  useChat.setState(useChat.getInitialState())
   useLogin.setState(useLogin.getInitialState())
   useShelf.setState(useShelf.getInitialState())
   api = { 'GET /auth/me': NOT_LOGGED_IN, 'GET /courses': [200, []], 'GET /tags': [200, []] }

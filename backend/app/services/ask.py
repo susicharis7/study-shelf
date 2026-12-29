@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from uuid import UUID
 
-from app.services import note_search, openrouter, parts
+from app.services import groq, note_search, parts
 from app.services.errors import AskUnavailableError
 from app.services.note_search import FoundPart
 
@@ -108,7 +108,9 @@ def read_answer(text: str, notes: Sequence[Sequence[FoundPart]]) -> tuple[str | 
         for number in real:
             new_numbers.setdefault(number, len(new_numbers) + 1)
         shown = "".join(f"[{new_numbers[number]}]" for number in dict.fromkeys(real))
-        return match["space"] + shown
+        # `A【1】` needs a space, because `A[1]` would look like code.
+        after_word = match.string[: match.start()][-1:].isalnum()
+        return (match["space"] or " " * after_word) + shown
 
     text = text[:MAX_ANSWER]
     answer = CITATION.sub(renumber, text).strip()
@@ -126,7 +128,7 @@ def read_answer(text: str, notes: Sequence[Sequence[FoundPart]]) -> tuple[str | 
 
 
 async def ask(user_id: UUID, question: str, history: Sequence[Turn] = ()) -> Answer:
-    if not openrouter.is_set_up():
+    if not groq.is_set_up():
         raise AskUnavailableError
     notes_left = await parts.prepare_notes(user_id)
     previous = history[-1].question if history else ""
@@ -134,6 +136,6 @@ async def ask(user_id: UUID, question: str, history: Sequence[Turn] = ()) -> Ans
     if not found:
         return Answer(None, [], notes_left)
     notes = group_by_note(found)
-    text = await openrouter.write_answer(build_messages(question, history, notes))
+    text = await groq.write_answer(build_messages(question, history, notes))
     answer, sources = read_answer(text, notes)
     return Answer(answer, sources, notes_left)

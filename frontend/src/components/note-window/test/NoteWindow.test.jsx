@@ -72,6 +72,7 @@ test('says when the note was deleted in another tab', async () => {
   click('button', 'Expand Note 1')
 
   expect(await screen.findByRole('alert')).toHaveTextContent("This note doesn't exist anymore")
+  expect(within(screen.getByRole('dialog')).queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
 })
 
