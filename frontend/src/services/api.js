@@ -1,5 +1,7 @@
 const API_URL = import.meta.env.VITE_API_URL
 const TIMEOUT_MS = 10_000
+// An AI model writes the answer, and new notes are prepared first.
+const ASK_TIMEOUT_MS = 120_000
 
 /** Where an AI agent connects. It is part of the same API. */
 export const MCP_URL = API_URL?.replace(/\/api$/, '/mcp')
@@ -23,7 +25,7 @@ export class ApiError extends Error {
 }
 
 /** Throws an ApiError for a refused request, and another error when the API does not answer. */
-async function request(path, { method = 'GET', body } = {}) {
+async function request(path, { method = 'GET', body, timeout = TIMEOUT_MS } = {}) {
   const handleLoggedOut = startRequest()
   const response = await fetch(`${API_URL}${path}`, {
     method,
@@ -31,7 +33,7 @@ async function request(path, { method = 'GET', body } = {}) {
     credentials: 'include',
     headers: body && { 'Content-Type': 'application/json' },
     body: body && JSON.stringify(body),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeout),
   })
   if (response.status === 204) return null
   if (response.ok) return response.json()
@@ -105,6 +107,12 @@ export function createKey(name) {
 
 export function deleteKey(id) {
   return request(`/keys/${id}`, { method: 'DELETE' })
+}
+
+/** `history` has the questions before this one with their answers, oldest first. */
+export function ask(question, history) {
+  const body = { question, history }
+  return request('/ask', { method: 'POST', body, timeout: ASK_TIMEOUT_MS })
 }
 
 /** One part of the notes that match, without their whole text: `{ items, total }`. */

@@ -1,4 +1,4 @@
-import { Key, Library, LogOut, Tag, UserRound } from 'lucide-react'
+import { Key, Library, LogOut, MessageCircleQuestionMark, Tag, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink } from 'react-router'
 import { useLogin } from '../../stores/login'
@@ -69,6 +69,10 @@ export default function Sidebar({ closeButton, onNavigate }) {
           <Library size={20} />
           <span className="flex-1">All notes</span>
           {ready && <NoteCount count={noteCount} />}
+        </NavLink>
+        <NavLink to="/ask" onClick={onNavigate} className={LINK}>
+          <MessageCircleQuestionMark size={20} />
+          Ask
         </NavLink>
         <NavLink to="/tags" onClick={onNavigate} className={LINK}>
           <Tag size={20} />

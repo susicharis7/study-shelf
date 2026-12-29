@@ -108,7 +108,9 @@ def read_answer(text: str, notes: Sequence[Sequence[FoundPart]]) -> tuple[str | 
         for number in real:
             new_numbers.setdefault(number, len(new_numbers) + 1)
         shown = "".join(f"[{new_numbers[number]}]" for number in dict.fromkeys(real))
-        return match["space"] + shown
+        # `A【1】` needs a space, because `A[1]` would look like code.
+        after_word = match.string[: match.start()][-1:].isalnum()
+        return (match["space"] or " " * after_word) + shown
 
     text = text[:MAX_ANSWER]
     answer = CITATION.sub(renumber, text).strip()

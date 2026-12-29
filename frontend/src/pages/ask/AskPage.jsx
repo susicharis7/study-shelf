@@ -1,0 +1,181 @@
+import { MessageCircleQuestionMark, Plus } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import AddNote from '../../components/add-note/AddNote'
+import Answer from '../../components/answer/Answer'
+import Button from '../../components/button/Button'
+import EmptyShelf from '../../components/empty-shelf/EmptyShelf'
+import Message from '../../components/message/Message'
+import PageHeader from '../../components/page-header/PageHeader'
+import ShelfStatus from '../../components/shelf-status/ShelfStatus'
+import { UNREACHABLE } from '../../services/api'
+import { cleanName, tooLong } from '../../services/names'
+import { useChat } from '../../stores/chat'
+import { useShelf } from '../../stores/shelf'
+
+const QUESTION_LENGTH = 500
+
+function explain(status) {
+  if (status === 503) {
+    return "Ask can't answer right now. The free AI models are busy, or today's free questions are used up. Try again later."
+  }
+  if (status === 422) return "This question has characters that can't be used."
+  if (status === 401) return 'Your login had expired.'
+  return UNREACHABLE
+}
+
+function Intro() {
+  return (
+    <div className="m-auto grid max-w-120 justify-items-center gap-2.5 py-6 text-center">
+      <MessageCircleQuestionMark size={36} />
+      <h2 className="text-[1.375rem] leading-tight font-bold">Ask your notes a question</h2>
+      <p>You get a short answer with links to the notes it comes from. Ask in English.</p>
+      <p className="mt-2 rounded-lg bg-sand px-4 py-3 text-left text-[0.9375rem]">
+        <strong>Before you ask:</strong> your question and the parts of your notes that match it go
+        to OpenRouter, an AI service. Its free models may keep them for training.
+      </p>
+    </div>
+  )
+}
+
+/** A question and what came back. Only the last one can be tried again. */
+function Turn({ turn, onRetry }) {
+  const { question, status, error } = turn
+
+  return (
+    <li className="grid scroll-mt-4 gap-4">
+      <p className="max-w-[80%] justify-self-end rounded-xl rounded-br-xs bg-sand px-4 py-2.5 font-semibold wrap-anywhere">
+        <span className="sr-only">You: </span>
+        {question}
+      </p>
+      <div className="min-w-0 rounded-lg bg-white px-5 py-4 shadow-md shadow-wood/10">
+        {status === 'waiting' && (
+          <>
+            <p className="font-semibold motion-safe:animate-pulse">Reading your notes…</p>
+            <p className="text-muted">This can take up to a minute.</p>
+          </>
+        )}
+        {status === 'answered' && <Answer {...turn} />}
+        {status === 'failed' && (
+          <div className="grid justify-items-start gap-3">
+            <p>{explain(error)}</p>
+            {onRetry && <Button onClick={onRetry}>Try again</Button>}
+          </div>
+        )}
+      </div>
+    </li>
+  )
+}
+
+function Chat({ field }) {
+  const { turns, typed, type, ask, tryAgain } = useChat()
+  const list = useRef(null)
+  const last = turns.at(-1)
+  const waiting = last?.status === 'waiting'
+  const question = cleanName(typed)
+  const mistake = tooLong(question, QUESTION_LENGTH, 'question')
+
+  // The newest question goes to the top, so there is room for its answer.
+  useEffect(() => {
+    if (last) list.current.lastElementChild.scrollIntoView({ block: 'start' })
+  }, [last])
+
+  function submit(event) {
+    event.preventDefault()
+    if (question && !mistake && !waiting) ask(question)
+    else field.current.focus()
+  }
+
+  function retry() {
+    // The button disappears, so the keyboard continues in the field.
+    field.current.focus()
+    tryAgain(last.id)
+  }
+
+  return (
+    <>
+      {!last && <Intro />}
+      {/* Screen readers read what is added to a `log`, also while the keyboard is in the field. */}
+      <div role="log" aria-label="Chat">
+        <ol ref={list} className="grid max-w-190 grid-cols-1 gap-4 pb-5">
+          {turns.map((turn) => (
+            <Turn key={turn.id} turn={turn} onRetry={turn === last ? retry : undefined} />
+          ))}
+        </ol>
+      </div>
+      <form
+        onSubmit={submit}
+        noValidate
+        className="sticky bottom-0 -mx-2 mt-auto max-w-194 bg-cream px-2 pt-3 pb-4.5"
+      >
+        <label htmlFor="question" className="sr-only">
+          Your question
+        </label>
+        <div className="flex gap-2">
+          <input
+            ref={field}
+            id="question"
+            autoComplete="off"
+            enterKeyHint="send"
+            placeholder={last ? 'Ask something else…' : 'What do you want to know?'}
+            value={typed}
+            onChange={(event) => type(event.target.value)}
+            aria-invalid={Boolean(mistake)}
+            aria-describedby="question-note"
+            className="min-h-11 min-w-0 flex-1 rounded-lg border border-border bg-white px-3 placeholder:text-muted aria-invalid:border-red"
+          />
+          <Button type="submit" aria-disabled={waiting}>
+            Ask
+          </Button>
+        </div>
+        <div id="question-note" className="mt-1.5 text-sm">
+          {mistake && <p className="text-red">{mistake}</p>}
+          <p className="text-muted">
+            AI can make mistakes, so check the sources. Questions and matching parts of your notes go
+            to OpenRouter.
+          </p>
+        </div>
+      </form>
+    </>
+  )
+}
+
+/** A chat with the student's own notes. The chat itself is in the store, so it outlives the page. */
+export default function AskPage() {
+  const status = useShelf((shelf) => shelf.status)
+  const empty = useShelf((shelf) => shelf.courses.length === 0)
+  const hasNotes = useShelf((shelf) => shelf.courses.some(({ note_count: count }) => count > 0))
+  const started = useChat((chat) => chat.turns.length > 0)
+  const clear = useChat((chat) => chat.clear)
+  const field = useRef(null)
+
+  function startAgain() {
+    clear()
+    field.current.focus()
+  }
+
+  return (
+    // As high as the window, with the field at its bottom. The margin covers the space under a page.
+    <div className="-mb-10 flex min-h-[calc(100dvh-1rem)] flex-col md:-mb-12 md:min-h-[calc(100dvh-1.625rem)]">
+      <PageHeader
+        title="Ask"
+        action={
+          hasNotes &&
+          started && (
+            <Button look="quiet" onClick={startAgain}>
+              <Plus size={20} />
+              New chat
+            </Button>
+          )
+        }
+      />
+      {status !== 'ready' && <ShelfStatus />}
+      {status === 'ready' && empty && <EmptyShelf />}
+      {status === 'ready' && !empty && !hasNotes && (
+        <Message title="No notes yet" text="Ask answers from your notes, so write the first one.">
+          <AddNote />
+        </Message>
+      )}
+      {status === 'ready' && hasNotes && <Chat field={field} />}
+    </div>
+  )
+}
