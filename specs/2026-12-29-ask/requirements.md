@@ -152,7 +152,7 @@ A student can still ask about something they wrote in a note themselves, because
 |---|---|
 | ![The reply when the notes don't contain the answer](design/ask-not-found.png) | ![The page of one note](design/note.png) |
 
-- The chat is a window in the middle of the page, with the title and **New chat** at its top. Behind it, light bookshelves fill the whole page. Small invented letters fly from the books to the chat, and more of them while Ask works. They stay away on small screens and for students who turned off motion on their device. The pictures above show the page before this change.
+- The chat is a window in the middle of the page, with the title and **New chat** at its top. Behind it, light bookshelves fill the whole page. Small invented letters fly from the books to the chat, and more of them while Ask works. They stay away on small screens and for students who turned off motion on their device.
 - The questions and answers are listed from top to bottom, with the field for the next question at the bottom. `Enter` sends it.
 - Under each answer are its sources. Each one is a link to the note, and so is its number in the answer.
 - While Ask works, the page says "Reading your notes…" and that this takes a few seconds, or longer when many notes are new. The next question can be written already, but it has to wait.

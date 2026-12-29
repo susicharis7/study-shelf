@@ -60,8 +60,8 @@ test('before the first question, the page says what leaves the app', async () =>
   await open()
 
   expect(intro()).toBeInTheDocument()
-  expect(screen.getByText(/go to OpenRouter, an AI service/)).toHaveTextContent(
-    'may keep them for training',
+  expect(screen.getByText(/go to Groq, an AI service/)).toHaveTextContent(
+    'can keep them for up to 30 days',
   )
   expect(screen.getByRole('link', { name: 'Ask' })).toHaveAttribute('aria-current', 'page')
   expect(screen.queryByRole('button', { name: 'New chat' })).not.toBeInTheDocument()

@@ -17,7 +17,7 @@ const QUESTION_LENGTH = 500
 
 function explain(status) {
   if (status === 503) {
-    return "Ask can't answer right now. The free AI models are busy, or today's free questions are used up. Try again later."
+    return "Ask can't answer right now. The AI models are busy, or today's free questions are used up. Try again later."
   }
   if (status === 422) return "This question has characters that can't be used."
   if (status === 401) return 'Your login had expired.'
@@ -32,7 +32,8 @@ function Intro() {
       <p>You get a short answer with links to the notes it comes from. Ask in English.</p>
       <p className="mt-2 rounded-lg bg-sand px-4 py-3 text-left text-[0.9375rem]">
         <strong>Before you ask:</strong> your question and the parts of your notes that match it go
-        to OpenRouter, an AI service. Its free models may keep them for training.
+        to Groq, an AI service. Groq may not train AI models with them, but it can keep them for up
+        to 30 days to look into errors or abuse.
       </p>
     </div>
   )
@@ -52,7 +53,7 @@ function Turn({ turn, onRetry }) {
         {status === 'waiting' && (
           <>
             <p className="font-semibold motion-safe:animate-pulse">Reading your notes…</p>
-            <p className="text-muted">This can take up to a minute.</p>
+            <p className="text-muted">This takes a few seconds, or longer when many notes are new.</p>
           </>
         )}
         {status === 'answered' && <Answer {...turn} />}
@@ -134,7 +135,7 @@ function Chat({ field }) {
           {mistake && <p className="text-red">{mistake}</p>}
           <p className="text-muted">
             AI can make mistakes, so check the sources. Questions and matching parts of your notes go
-            to OpenRouter.
+            to Groq.
           </p>
         </div>
       </form>

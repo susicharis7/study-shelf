@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import SessionLocal
 from app.main import app
-from app.services import note_search, openrouter, parts, reranker
+from app.services import groq, note_search, parts, reranker
 from tests.conftest import Agent
 
 # Every change of a student starts by locking the student's row.
@@ -273,8 +273,8 @@ def test_other_requests_work_while_many_answers_are_waiting(
     student: TestClient, shelf: dict[str, int], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """More answers than the 15 places in the database, so a waiting one must not keep its place."""
-    monkeypatch.setattr(settings, "openrouter_api_key", SecretStr("key"))
-    monkeypatch.setattr(settings, "ask_models", "first:free")
+    monkeypatch.setattr(settings, "groq_api_key", SecretStr("key"))
+    monkeypatch.setattr(settings, "groq_models", "first")
     waiting = 0
     everyone_waits, may_answer = asyncio.Event(), asyncio.Event()
 
@@ -289,7 +289,7 @@ def test_other_requests_work_while_many_answers_are_waiting(
     async def wait_for_everyone() -> None:
         await asyncio.wait_for(everyone_waits.wait(), 10)
 
-    monkeypatch.setattr(openrouter, "write_answer", slow)
+    monkeypatch.setattr(groq, "write_answer", slow)
     # One server for all requests, so they share the places.
     cookies = {"study_shelf_login": student.cookies["study_shelf_login"]}
     with (
@@ -313,8 +313,8 @@ def test_a_note_is_deleted_while_a_question_prepares_it(
     during: Callable,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(settings, "openrouter_api_key", SecretStr("key"))
-    monkeypatch.setattr(settings, "ask_models", "first:free")
+    monkeypatch.setattr(settings, "groq_api_key", SecretStr("key"))
+    monkeypatch.setattr(settings, "groq_models", "first")
 
     response = during(
         "DELETE FROM notes", lambda: student.post("/api/ask", json={"question": "Joins?"})

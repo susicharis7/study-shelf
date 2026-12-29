@@ -27,8 +27,8 @@ class Settings(BaseSettings):
     cookie_secure: bool = True
     seed_password: SecretStr = SecretStr("")
     # Without these two, only Ask is off.
-    openrouter_api_key: SecretStr = SecretStr("")
-    ask_models: str = ""
+    groq_api_key: SecretStr = SecretStr("")
+    groq_models: str = ""
 
     @property
     def database_url(self) -> URL:
@@ -46,8 +46,8 @@ class Settings(BaseSettings):
         return split(self.cors_origins)
 
     @property
-    def ask_model_list(self) -> list[str]:
-        return split(self.ask_models)
+    def groq_model_list(self) -> list[str]:
+        return split(self.groq_models)
 
 
 settings = Settings()

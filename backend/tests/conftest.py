@@ -16,11 +16,11 @@ from app import database
 from app.config import settings
 from app.database import SessionLocal, make_engine
 from app.main import app
-from app.services import embeddings, note_search, openrouter, parts, reranker
+from app.services import embeddings, groq, note_search, parts, reranker
 
 REAL_EMBED_TEXTS = embeddings.embed_texts
 REAL_SCORE = reranker.score
-REAL_WRITE_ANSWER = openrouter.write_answer
+REAL_WRITE_ANSWER = groq.write_answer
 ALEMBIC_INI = Path(__file__).resolve().parent.parent / "alembic.ini"
 
 
@@ -118,13 +118,13 @@ def real_write_answer() -> Callable:
 
 
 @pytest.fixture(autouse=True)
-def no_openrouter(monkeypatch: pytest.MonkeyPatch) -> None:
+def no_groq(monkeypatch: pytest.MonkeyPatch) -> None:
     """No test may send a real question, even with a key in `.env`."""
 
     async def refuse(_: object) -> str:
-        pytest.fail("This test must replace OpenRouter")
+        pytest.fail("This test must replace Groq")
 
-    monkeypatch.setattr(openrouter, "write_answer", refuse)
+    monkeypatch.setattr(groq, "write_answer", refuse)
 
 
 @pytest.fixture(autouse=True)
