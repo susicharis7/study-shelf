@@ -1,6 +1,9 @@
 const API_URL = import.meta.env.VITE_API_URL
 const TIMEOUT_MS = 10_000
 
+/** Where an AI agent connects. It is part of the same API. */
+export const MCP_URL = API_URL?.replace(/\/api$/, '/mcp')
+
 export const UNREACHABLE = "Study Shelf isn't answering. Check your connection and try again."
 
 let startRequest = () => () => {}
@@ -89,6 +92,19 @@ export function renameTag(id, name) {
 
 export function deleteTag(id) {
   return request(`/tags/${id}`, { method: 'DELETE' })
+}
+
+export function getKeys() {
+  return request('/keys')
+}
+
+/** The answer has the `key` itself, the only time the API sends it. */
+export function createKey(name) {
+  return request('/keys', { method: 'POST', body: { name } })
+}
+
+export function deleteKey(id) {
+  return request(`/keys/${id}`, { method: 'DELETE' })
 }
 
 /** One part of the notes that match, without their whole text: `{ items, total }`. */

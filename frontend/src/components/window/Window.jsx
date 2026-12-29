@@ -5,16 +5,18 @@ import IconButton from '../icon-button/IconButton'
 const BASE =
   'visible m-auto cursor-default rounded-xl bg-white text-left text-base font-normal text-ink shadow-2xl backdrop:bg-ink/50'
 const SMALL = 'w-[min(27.5rem,calc(100vw-2rem))] px-6 pt-5 pb-6'
+const WIDE = 'w-[min(35rem,calc(100vw-2rem))] px-6 pt-5 pb-6'
 const LARGE =
   'flex max-h-[min(47.5rem,calc(100dvh-3rem))] w-[min(42.5rem,calc(100vw-2rem))] max-w-none flex-col'
 
 /**
  * A window over the page. While it is open, only the window can be used.
  * `onClose` runs on Esc. While `busy`, the window stays open.
+ * A `wide` window has room for longer lines.
  * A `large` window is for reading. It has a close button, and `above` is a line over the title.
  * The keyboard starts at the element with `data-start`, or at the first field or button.
  */
-export default function Window({ title, above, large, busy, onClose, children }) {
+export default function Window({ title, above, wide, large, busy, onClose, children }) {
   const dialog = useRef(null)
   const titleId = useId()
 
@@ -47,7 +49,7 @@ export default function Window({ title, above, large, busy, onClose, children })
         // Browsers may close a window on the second Esc, whatever `onCancel` says.
         if (busy && event.key === 'Escape') event.preventDefault()
       }}
-      className={`${BASE} ${large ? LARGE : SMALL}`}
+      className={`${BASE} ${large ? LARGE : wide ? WIDE : SMALL}`}
     >
       {large ? (
         <div className="flex items-start gap-3 border-b border-sand py-3.5 pr-3 pl-6">

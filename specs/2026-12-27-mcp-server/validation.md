@@ -36,26 +36,26 @@ Follow the README from the start, with the test account.
 
 ### Automated checks
 
-- [ ] `make lint` reports no problems
-- [ ] `make test` passes, including the tests from earlier phases
-- [ ] Both CI jobs are green on the pull request
+- [x] `make lint` reports no problems
+- [x] `make test` passes, including the tests from earlier phases
+- [x] Both CI jobs are green on the pull request
 
 ### In the browser
 
-- [ ] A new key is shown once with its command, and both **Copy** buttons work
-- [ ] Claude Code connects with the copied command, without changing it
-- [ ] Clicking next to the window or pressing `Esc` does not close it before **Done**
-- [ ] After **Done** and after a reload, the key can't be seen anywhere
-- [ ] Removing a key asks first, and Claude Code then loses access
-- [ ] The second student sees none of the first student's keys
+- [x] A new key is shown once with its command, and both **Copy** buttons work
+- [x] Claude Code connects with the copied command, without changing it
+- [x] Clicking next to the window or pressing `Esc` does not close it before **Done**
+- [x] After **Done** and after a reload, the key can't be seen anywhere
+- [x] Removing a key asks first, and Claude Code then loses access
+- [x] The second student sees none of the first student's keys
 
 ### Design
 
-- [ ] The page and the window match the images in [requirements.md](requirements.md)
-- [ ] At 390 pixels wide, nothing is cut off and the page does not scroll sideways
-- [ ] Everything works with only the keyboard
+- [x] The page and the window match the images in [requirements.md](requirements.md)
+- [x] At 390 pixels wide, nothing is cut off and the page does not scroll sideways
+- [x] Everything works with only the keyboard
 
 ### Safety
 
-- [ ] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
-- [ ] The pull request contains no keys, passwords or connection strings
+- [x] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
+- [x] The pull request contains no keys, passwords or connection strings
