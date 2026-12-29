@@ -130,7 +130,7 @@ frontend/src/
 
 ## Local setup
 
-- PostgreSQL 17 from Homebrew runs on **port 5433**, not the default 5432. Study Shelf has its own server and data folder, `~/.study-shelf/postgres`.
+- PostgreSQL 17 from Homebrew runs on **port 5440**, not the default 5432. Study Shelf has its own server and data folder, `~/.study-shelf/postgres`.
 - `make` commands start the database, the API and the React app, and run the tests.
 - Node 24 runs the frontend tools.
 - n8n runs in Docker on port 5678, in its own Colima machine named `study-shelf`, apart from other projects. Its settings are in `~/.study-shelf/n8n`.
@@ -184,3 +184,4 @@ frontend/src/
 | 2026-12-29 | Ask searches by meaning with pgvector and by words, and free AI models write the answers | Set in the Phase 8 spec |
 | 2026-12-29 | The embedding model and the reranker run inside the API | They are free, have no daily limit and keep the notes at home until a question is asked |
 | 2026-12-29 | Groq writes the answers instead of OpenRouter | Answers in about a second instead of 9 to 25, about 200 free questions a day instead of 50, and no training with the notes |
+| 2026-12-29 | The local database moves from port 5433 to 5440 | Port 5433 is also needed by another program on the development machine |

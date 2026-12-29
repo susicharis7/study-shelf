@@ -12,7 +12,7 @@ Phase 1 has two pull requests that share this spec:
 ## In scope
 
 ### Local database
-- A PostgreSQL 17 server used only by Study Shelf, on port 5433, with its data in `~/.study-shelf/postgres`.
+- A PostgreSQL 17 server used only by Study Shelf, on port 5440, with its data in `~/.study-shelf/postgres`.
 - It accepts connections only from the same computer, so it needs no password.
 - Two databases: `study_shelf` for development and `study_shelf_test` for tests.
 - One command starts it. The first run also creates the data folder and both databases.

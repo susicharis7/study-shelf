@@ -46,7 +46,7 @@ Open `http://localhost:5173`:
 
 ## Database in DBeaver
 
-Connect to host `localhost`, port `5433`, user `study_shelf`, no password:
+Connect to host `localhost`, port `5440`, user `study_shelf`, no password:
 
 - [x] `study_shelf` and `study_shelf_test` both exist, and neither has any tables yet
 
