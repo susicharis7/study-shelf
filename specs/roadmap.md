@@ -108,7 +108,7 @@ All three have loading, empty and error states, on phone and computer screens.
 
 **Done when** the workflow runs against the app, the digest contains only the notes that match the rule in the Phase 6 spec, and the tests pass.
 
-## Phase 7: MCP server
+## Phase 7: MCP server ✅
 
 **Pull request 1: MCP server**
 - Access keys, so an agent can prove which student it works for
