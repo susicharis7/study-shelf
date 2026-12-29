@@ -122,7 +122,7 @@ All three have loading, empty and error states, on phone and computer screens.
 
 **Done when** all the tools work from Claude Code, including the one that writes, and the tests pass.
 
-## Phase 8: RAG (Ask)
+## Phase 8: RAG (Ask) ✅
 
 **Pull request 1: Ask API**
 - A search by meaning and by words in the user's own notes, with a reranker
