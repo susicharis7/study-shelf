@@ -54,9 +54,10 @@ function Letter({ index }) {
       strokeWidth="2"
       className="absolute size-6 opacity-0 motion-safe:animate-letter"
       style={{
-        [side]: `${1 + scatter(index, 41, 17)}%`,
+        // The chat is 47.5rem wide. The letters start next to it, where the books can be seen.
+        [side]: `calc((50% - 23.75rem) * ${0.05 + scatter(index, 41, 0.7)})`,
         top: `${6 + scatter(index, 53, 86)}%`,
-        '--letter-x': `${direction * 16}rem`,
+        '--letter-x': `calc(${direction} * min(16rem, 12vw))`,
         '--letter-y': `${scatter(index, 29, 12) - 8}rem`,
         animationDuration: `${6 + scatter(index, 37, 5)}s`,
         animationDelay: `${-scatter(index, 61, 11)}s`,
@@ -101,7 +102,7 @@ export default function Library({ busy }) {
         </pattern>
         <rect width="100%" height="100%" fill="url(#library)" />
       </svg>
-      <div className="text-enchanted max-lg:hidden">
+      <div className="text-enchanted max-xl:hidden">
         {Array.from({ length: busy ? 48 : 14 }, (_, index) => (
           <Letter key={index} index={index + 1} />
         ))}

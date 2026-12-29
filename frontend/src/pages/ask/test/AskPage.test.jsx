@@ -120,14 +120,28 @@ test('when the notes do not contain the answer, the page says so', async () => {
 })
 
 test.each([
-  [1, '1 note was not searched yet. Ask again to include more of them.'],
-  [250, '250 notes were not searched yet. Ask again to include more of them.'],
-])('says that %i notes were not searched yet', async (left, text) => {
-  answers({ 'POST /ask': answered(null, [], left) })
+  [1, '1 note was not searched yet.'],
+  [250, '250 notes were not searched yet.'],
+])('with %i notes not searched yet, the question can be asked again', async (left, text) => {
   await open()
-  ask('What?')
+  ask('First')
+  await chat().findByText(/They join rows/)
+  answers({ 'POST /ask': answered(null, [], left) })
+  ask('Second')
 
   expect(await chat().findByText(text)).toBeInTheDocument()
+  expect(chat().getByText("I couldn't find this in the notes searched so far.")).toBeInTheDocument()
+  expect(chat().queryByText(/add a note about it/)).not.toBeInTheDocument()
+
+  answers({ 'POST /ask': answered('Found [2].', [VIEWS]) })
+  click('button', 'Ask again')
+  expect(field()).toHaveFocus()
+  expect(await chat().findByText(/Found/)).toBeInTheDocument()
+  expect(chat().queryByText(text)).not.toBeInTheDocument()
+  expect(chat().getAllByText('Second')).toHaveLength(1)
+  // The old answer to the same question is not part of the history.
+  expect(sent()[2]).toEqual(sent()[1])
+  expect(sent()[2].history).toHaveLength(1)
 })
 
 test('an empty or too long question is not sent', async () => {
@@ -175,7 +189,6 @@ test('a follow-up question is sent with the last four that have an answer', asyn
 test.each([
   [[503, {}], "Ask can't answer right now."],
   [undefined, "Study Shelf isn't answering."],
-  [refused('question'), "This question has characters that can't be used."],
 ])('after a problem, the question stays and can be tried again', async (answer, reason) => {
   answers({ 'POST /ask': answer })
   await open()
@@ -190,6 +203,17 @@ test.each([
   expect(await chat().findByText(/They join rows/)).toBeInTheDocument()
   expect(chat().getAllByText('What do joins do?')).toHaveLength(1)
   expect(sent()[1]).toEqual(sent()[0])
+})
+
+test('a question that the API can not read has no **Try again**', async () => {
+  answers({ 'POST /ask': refused('question') })
+  await open()
+  ask('What?')
+
+  const reason = "This question has characters that can't be used."
+  expect(await chat().findByText(reason)).toBeInTheDocument()
+  expect(chat().getByText('What?')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
 })
 
 test('an answer may take longer than other requests', async () => {
@@ -276,7 +300,7 @@ test('after an expired login, the same student finds the chat again', async () =
 // Without notes
 
 test.each([
-  ['a course', [], 'Your shelf is empty'],
+  ['a course', [], /Ask answers from your notes. Add a course first/],
   ['a note', [{ id: 5, name: 'Databases', note_count: 0 }], 'No notes yet'],
 ])('a student without %s can add one instead of asking', async (_, courses, text) => {
   answers({ 'GET /courses': [200, courses] })

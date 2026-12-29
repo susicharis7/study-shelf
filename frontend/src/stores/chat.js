@@ -21,8 +21,11 @@ export const useChat = create((set, get) => {
 
   async function send(id) {
     const { turns } = get()
-    const { question } = turns.find((turn) => turn.id === id)
+    const place = turns.findIndex((turn) => turn.id === id)
+    const { question } = turns[place]
+    // Without its own old answer, when a question is sent again
     const history = turns
+      .slice(0, place)
       .filter(({ status }) => status === 'answered')
       .slice(-REMEMBERED)
       .map(({ question, answer }) => ({ question, answer }))

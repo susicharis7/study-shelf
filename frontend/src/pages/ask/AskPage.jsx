@@ -1,4 +1,4 @@
-import { MessageCircleQuestionMark, Plus } from 'lucide-react'
+import { MessageCircleQuestionMark, Plus, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import AddNote from '../../components/add-note/AddNote'
 import Answer from '../../components/answer/Answer'
@@ -14,12 +14,14 @@ import { useChat } from '../../stores/chat'
 import { useShelf } from '../../stores/shelf'
 
 const QUESTION_LENGTH = 500
+/** The status of a question that the API can't read. */
+const WRONG = 422
 
 function explain(status) {
   if (status === 503) {
-    return "Ask can't answer right now. The AI models are busy, or today's free questions are used up. Try again later."
+    return "Ask can't answer right now. The AI models are busy, or today's free questions are used up."
   }
-  if (status === 422) return "This question has characters that can't be used."
+  if (status === WRONG) return "This question has characters that can't be used."
   if (status === 401) return 'Your login had expired.'
   return UNREACHABLE
 }
@@ -39,7 +41,7 @@ function Intro() {
   )
 }
 
-/** A question and what came back. Only the last one can be tried again. */
+/** A question and what came back. Only the last one can be sent again. */
 function Turn({ turn, onRetry }) {
   const { question, status, error } = turn
 
@@ -56,11 +58,18 @@ function Turn({ turn, onRetry }) {
             <p className="text-muted">This takes a few seconds, or longer when many notes are new.</p>
           </>
         )}
-        {status === 'answered' && <Answer {...turn} />}
+        {status === 'answered' && <Answer {...turn} onAskAgain={onRetry} />}
         {status === 'failed' && (
           <div className="grid justify-items-start gap-3">
-            <p>{explain(error)}</p>
-            {onRetry && <Button onClick={onRetry}>Try again</Button>}
+            <p className="flex gap-2 font-semibold">
+              <TriangleAlert size={20} className="mt-0.5 flex-none text-red" />
+              {explain(error)}
+            </p>
+            {onRetry && error !== WRONG && (
+              <Button look="quiet" onClick={onRetry}>
+                Try again
+              </Button>
+            )}
           </div>
         )}
       </div>
@@ -133,10 +142,7 @@ function Chat({ field }) {
         </div>
         <div id="question-note" className="mt-1.5 text-sm">
           {mistake && <p className="text-red">{mistake}</p>}
-          <p className="text-muted">
-            AI can make mistakes, so check the sources. Questions and matching parts of your notes go
-            to Groq.
-          </p>
+          <p className="text-muted">AI can make mistakes, so check the sources.</p>
         </div>
       </form>
     </>
@@ -183,7 +189,9 @@ export default function AskPage() {
         ) : (
           <div className="overflow-y-auto p-6">
             {status !== 'ready' && <ShelfStatus />}
-            {status === 'ready' && empty && <EmptyShelf />}
+            {status === 'ready' && empty && (
+              <EmptyShelf text="Ask answers from your notes. Add a course first, then write a note in it." />
+            )}
             {status === 'ready' && !empty && (
               <Message title="No notes yet" text="Ask answers from your notes, so write the first one.">
                 <AddNote />

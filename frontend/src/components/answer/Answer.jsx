@@ -1,5 +1,6 @@
 import { FileText } from 'lucide-react'
 import { Link } from 'react-router'
+import Button from '../button/Button'
 
 // Brackets directly after a word, as in `nums[2]`, are code. The API leaves them alone too.
 const NUMBERS = /(\w(?:\[[^[\]\n]{1,40}\])+|\[\d+\])/
@@ -50,12 +51,17 @@ function Sources({ sources }) {
   )
 }
 
-/** What the API answered. Without `answer`, the notes don't contain it. */
-export default function Answer({ answer, sources, notesLeft }) {
+/**
+ * What the API answered. Without `answer`, the notes don't contain it. With `onAskAgain`, a button
+ * includes notes that were not searched yet.
+ */
+export default function Answer({ answer, sources, notesLeft, onAskAgain }) {
   return (
     <>
       {answer ? (
         <p className="whitespace-pre-wrap wrap-anywhere">{withLinks(answer, sources)}</p>
+      ) : notesLeft > 0 ? (
+        <p className="font-semibold">I couldn&apos;t find this in the notes searched so far.</p>
       ) : (
         <>
           <p className="font-semibold">I couldn&apos;t find this in your notes.</p>
@@ -64,10 +70,14 @@ export default function Answer({ answer, sources, notesLeft }) {
       )}
       {sources.length > 0 && <Sources sources={sources} />}
       {notesLeft > 0 && (
-        <p className="mt-3 rounded-lg bg-to-study px-3 py-2.5 text-to-study-text">
-          {notesLeft === 1 ? '1 note was' : `${notesLeft} notes were`} not searched yet. Ask again to
-          include more of them.
-        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-to-study px-3 py-2.5 text-to-study-text">
+          <p>{notesLeft === 1 ? '1 note was' : `${notesLeft} notes were`} not searched yet.</p>
+          {onAskAgain && (
+            <Button look="quiet" onClick={onAskAgain}>
+              Ask again
+            </Button>
+          )}
+        </div>
       )}
     </>
   )

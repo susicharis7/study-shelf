@@ -17,7 +17,7 @@ const LOOKS = {
  * With `to`, it is a link to that page.
  */
 export default function Button({ type = 'button', look = 'main', ...props }) {
-  const className = `inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg py-2 font-semibold aria-disabled:cursor-progress ${LOOKS[look]}`
+  const className = `inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg py-2 font-semibold aria-disabled:cursor-progress aria-disabled:opacity-60 ${LOOKS[look]}`
 
   if (props.to) return <Link className={className} {...props} />
   return <button type={type} className={className} {...props} />
