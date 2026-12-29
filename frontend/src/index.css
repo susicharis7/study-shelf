@@ -30,6 +30,25 @@
   --color-book-blue: #4285f4;
   --color-book-green: #34a853;
   --color-book-yellow: #fbbc05;
+
+  /* The letters that fly from the books to the chat with Ask */
+  --color-enchanted: #7b3fe4;
+  --animate-letter: letter 8s linear infinite;
+
+  @keyframes letter {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    25%,
+    60% {
+      opacity: 0.75;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--letter-x), var(--letter-y)) scale(1.1);
+    }
+  }
 }
 
 /* The outline of the selected element, the same everywhere */

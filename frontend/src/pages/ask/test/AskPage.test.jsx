@@ -90,6 +90,17 @@ test('a question gets an answer with links to its notes', async () => {
   expect(chat().getByText(/<b>Not HTML<\/b>/)).toBeInTheDocument()
 })
 
+test('more letters fly from the books while Ask works, and screen readers skip them', async () => {
+  const letters = () => document.querySelectorAll('[aria-hidden="true"] [class*="animate-letter"]').length
+  const answer = answerLater()
+  await open()
+  const calm = letters()
+  ask('What?')
+  expect(letters()).toBeGreaterThan(calm)
+  await answer(NOT_FOUND)
+  expect(letters()).toBe(calm)
+})
+
 test('code in an answer is not a link', async () => {
   answers({ 'POST /ask': answered('Use nums[1] or grid[0][1] [1]. Not [3].') })
   await open()

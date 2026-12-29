@@ -4,6 +4,7 @@ import AddNote from '../../components/add-note/AddNote'
 import Answer from '../../components/answer/Answer'
 import Button from '../../components/button/Button'
 import EmptyShelf from '../../components/empty-shelf/EmptyShelf'
+import Library from '../../components/library/Library'
 import Message from '../../components/message/Message'
 import PageHeader from '../../components/page-header/PageHeader'
 import ShelfStatus from '../../components/shelf-status/ShelfStatus'
@@ -47,7 +48,7 @@ function Turn({ turn, onRetry }) {
         <span className="sr-only">You: </span>
         {question}
       </p>
-      <div className="min-w-0 rounded-lg bg-white px-5 py-4 shadow-md shadow-wood/10">
+      <div className="min-w-0 rounded-lg border border-sand bg-cream px-5 py-4">
         {status === 'waiting' && (
           <>
             <p className="font-semibold motion-safe:animate-pulse">Reading your notes…</p>
@@ -93,20 +94,22 @@ function Chat({ field }) {
 
   return (
     <>
-      {!last && <Intro />}
-      {/* Screen readers read what is added to a `log`, also while the keyboard is in the field. */}
-      <div role="log" aria-label="Chat">
-        <ol ref={list} className="grid max-w-190 grid-cols-1 gap-4 pb-5">
-          {turns.map((turn) => (
-            <Turn key={turn.id} turn={turn} onRetry={turn === last ? retry : undefined} />
-          ))}
-        </ol>
-      </div>
-      <form
-        onSubmit={submit}
-        noValidate
-        className="sticky bottom-0 -mx-2 mt-auto max-w-194 bg-cream px-2 pt-3 pb-4.5"
+      {/* The keyboard can scroll it too. */}
+      <div
+        tabIndex={0}
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 focus-visible:-outline-offset-3 md:px-6"
       >
+        {!last && <Intro />}
+        {/* Screen readers read what is added to a `log`, also while the keyboard is in the field. */}
+        <div role="log" aria-label="Chat">
+          <ol ref={list} className="grid grid-cols-1 gap-4 py-5 empty:hidden">
+            {turns.map((turn) => (
+              <Turn key={turn.id} turn={turn} onRetry={turn === last ? retry : undefined} />
+            ))}
+          </ol>
+        </div>
+      </div>
+      <form onSubmit={submit} noValidate className="border-t border-sand px-4 pt-3.5 pb-3.5 md:px-6">
         <label htmlFor="question" className="sr-only">
           Your question
         </label>
@@ -145,6 +148,7 @@ export default function AskPage() {
   const empty = useShelf((shelf) => shelf.courses.length === 0)
   const hasNotes = useShelf((shelf) => shelf.courses.some(({ note_count: count }) => count > 0))
   const started = useChat((chat) => chat.turns.length > 0)
+  const waiting = useChat((chat) => chat.turns.at(-1)?.status === 'waiting')
   const clear = useChat((chat) => chat.clear)
   const field = useRef(null)
 
@@ -154,28 +158,39 @@ export default function AskPage() {
   }
 
   return (
-    // As high as the window, with the field at its bottom. The margin covers the space under a page.
-    <div className="-mb-10 flex min-h-[calc(100dvh-1rem)] flex-col md:-mb-12 md:min-h-[calc(100dvh-1.625rem)]">
-      <PageHeader
-        title="Ask"
-        action={
-          hasNotes &&
-          started && (
-            <Button look="quiet" onClick={startAgain}>
-              <Plus size={20} />
-              New chat
-            </Button>
-          )
-        }
-      />
-      {status !== 'ready' && <ShelfStatus />}
-      {status === 'ready' && empty && <EmptyShelf />}
-      {status === 'ready' && !empty && !hasNotes && (
-        <Message title="No notes yet" text="Ask answers from your notes, so write the first one.">
-          <AddNote />
-        </Message>
-      )}
-      {status === 'ready' && hasNotes && <Chat field={field} />}
+    // As high as the screen and as wide as the page, so the margins cover the space around a page.
+    <div className="relative -mx-4 -mt-4 -mb-10 flex h-dvh min-h-120 justify-center p-3 md:-mx-8 md:-mt-6.5 md:-mb-12 md:p-6.5">
+      <Library busy={waiting} />
+      <div className="relative flex w-full max-w-190 flex-col overflow-hidden rounded-xl border border-sand bg-white shadow-xl shadow-wood/25">
+        <div className="border-b border-sand px-3 py-2.5 md:px-6">
+          <PageHeader
+            compact
+            title="Ask"
+            action={
+              hasNotes &&
+              started && (
+                <Button look="quiet" onClick={startAgain}>
+                  <Plus size={20} />
+                  New chat
+                </Button>
+              )
+            }
+          />
+        </div>
+        {status === 'ready' && hasNotes ? (
+          <Chat field={field} />
+        ) : (
+          <div className="overflow-y-auto p-6">
+            {status !== 'ready' && <ShelfStatus />}
+            {status === 'ready' && empty && <EmptyShelf />}
+            {status === 'ready' && !empty && (
+              <Message title="No notes yet" text="Ask answers from your notes, so write the first one.">
+                <AddNote />
+              </Message>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

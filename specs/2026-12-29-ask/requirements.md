@@ -150,6 +150,7 @@ A student can still ask about something they wrote in a note themselves, because
 |---|---|
 | ![The reply when the notes don't contain the answer](design/ask-not-found.png) | ![The page of one note](design/note.png) |
 
+- The chat is a window in the middle of the page, with the title and **New chat** at its top. Behind it, light bookshelves fill the whole page. Small invented letters fly from the books to the chat, and more of them while Ask works. They stay away on small screens and for students who turned off motion on their device. The pictures above show the page before this change.
 - The questions and answers are listed from top to bottom, with the field for the next question at the bottom. `Enter` sends it.
 - Under each answer are its sources. Each one is a link to the note, and so is its number in the answer.
 - While Ask works, the page says "Reading your notes…" and that this can take up to a minute. The next question can be written already, but it has to wait.
@@ -208,7 +209,20 @@ Measured on 29 December 2026 with real questions:
 - **Often busy:** without trying again, 7 of 12 questions failed. With it, 15 of 17 got an answer.
 - **Few:** 50 questions a day for all students together.
 
-**Next step:** after both pull requests of this phase are merged, Groq is tested with the same questions. The test compares the speed, the failed questions, the daily limit, the quality of the answers and what happens to the data. If Groq is better, this spec changes first, and the switch gets its own pull request.
+**Next step:** Groq is tested with the same questions. The test compares the speed, the failed questions, the daily limit, the quality of the answers and what happens to the data. If Groq is better, this spec changes first.
+
+### The Groq test
+
+On 29 December 2026, three models at Groq got the same 17 questions, including follow-ups, questions for secrets and two notes with tricks.
+
+| Model | Right | Time for the answer | What went wrong |
+|---|---|---|---|
+| `openai/gpt-oss-120b` | 17 of 17 | 0.4 to 0.8 seconds | Twice it added a few words that the note does not have |
+| `qwen/qwen3.8-27b` | 17 of 17 | 0.3 to 1.0 seconds | Nothing. But it is a preview model, so Groq can remove it at any time |
+| `openai/gpt-oss-20b` | 13 of 17 | 0.3 to 0.6 seconds | It followed the BANANA note, invented facts, and missed an answer |
+
+- **Limits of the free plan:** 100 questions a day and 10 a minute for each model.
+- **Data:** Groq does not keep questions and answers by default. It may keep them for up to 30 days to look into errors or abuse, and this can be turned off in its settings.
 
 ## For Phase 9
 
