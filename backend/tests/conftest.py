@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
@@ -11,10 +12,11 @@ from httpx2 import Response
 from sqlalchemy import Connection, Engine, text
 from sqlalchemy.orm import Session
 
+from app import database
 from app.config import settings
 from app.database import SessionLocal, make_engine
 from app.main import app
-from app.services import embeddings, openrouter, reranker
+from app.services import embeddings, note_search, openrouter, parts, reranker
 
 REAL_EMBED_TEXTS = embeddings.embed_texts
 REAL_SCORE = reranker.score
@@ -115,6 +117,15 @@ def no_openrouter(monkeypatch: pytest.MonkeyPatch) -> None:
         pytest.fail("This test must replace OpenRouter")
 
     monkeypatch.setattr(openrouter, "write_answer", refuse)
+
+
+@pytest.fixture(autouse=True)
+def new_locks(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A lock works only for the server that used it first, and each test starts its own."""
+    for module in (note_search, parts):
+        monkeypatch.setattr(module, "one_at_a_time", asyncio.Lock())
+    places = asyncio.Semaphore(database.MAX_CONNECTIONS)
+    monkeypatch.setattr(database, "free_connections", places)
 
 
 @pytest.fixture
