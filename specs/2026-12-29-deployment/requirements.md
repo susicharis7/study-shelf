@@ -221,7 +221,7 @@ No key or password goes into the repository or into a chat.
 
 1. **A DigitalOcean account** with a way to pay, and a token
 2. **A domain at Cloudflare**, and a token that can change its DNS
-3. **Terraform** on the computer: `brew install terraform`
+3. **Terraform** on the computer: `brew install hashicorp/tap/terraform`
 4. In the Google Cloud project, a second redirect address: `http://localhost:5679/rest/oauth2-credential/callback`
 
 ## Out of scope

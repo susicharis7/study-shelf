@@ -1,3 +1,10 @@
+{
+	# HTTP/3 would need another open port.
+	servers {
+		protocols h1 h2
+	}
+}
+
 # Caddy gets the HTTPS certificate for this address and leads http:// to https://.
 {$DOMAIN} {
 	encode zstd gzip

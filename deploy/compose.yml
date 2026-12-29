@@ -1,4 +1,4 @@
-# Everything that runs on the server. The settings are in the .env file next to it.
+# Everything that runs on the server. The settings are in /opt/study-shelf/settings.env there.
 name: study-shelf
 
 x-common: &common
@@ -10,7 +10,7 @@ x-common: &common
 services:
   web:
     <<: *common
-    image: ${IMAGES:-ghcr.io/susicharis7/study-shelf}-web:${VERSION:?}
+    image: ${IMAGES:?}-web:${VERSION:?}
     environment:
       DOMAIN: ${DOMAIN:?}
     ports:
@@ -23,7 +23,7 @@ services:
 
   api:
     <<: *common
-    image: ${IMAGES:-ghcr.io/susicharis7/study-shelf}-api:${VERSION:?}
+    image: ${IMAGES:?}-api:${VERSION:?}
     environment:
       DB_HOST: db
       DB_USER: study_shelf
