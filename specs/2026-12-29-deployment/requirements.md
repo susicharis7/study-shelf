@@ -103,17 +103,17 @@ The existing CI workflow gets two more jobs.
 | Change | Rule |
 |---|---|
 | **MCP server** | `/mcp` also accepts the public address. Requests from web pages are still refused |
-| **Slow searches** | The database stops any request of the API after 5 seconds. `search_notes` then says that the search took too long and to use fewer words |
+| **Slow searches** | The database stops any query of the API after 5 seconds, and the API answers `503`. `search_notes` says that the search took too long and to use fewer words |
 | **Ask: questions a day** | 20 for each student, counted by the date in Sarajevo. A question that ends with an error doesn't count |
 | **Ask: one at a time** | A second question is refused while the first is still being answered |
 | **Passwords** | At most 2 are checked at the same time, and the others wait. Each check needs 64 MB of memory |
 | **API pages** | `/docs` is not public |
 | **Browser rules** | Caddy tells browsers to use only HTTPS, and not to show the app inside other pages |
 
-Both Ask limits answer `429`. The page says:
-
-- "You've asked 20 questions today. You can ask again tomorrow."
-- "Your last question is still being answered. Please wait a moment."
+| Ask limit | Status | What the page says |
+|---|---|---|
+| 20 questions a day | `429` | "You've asked 20 questions today. You can ask again tomorrow." |
+| One at a time | `409` | "Your last question is still being answered. Please wait a moment." |
 
 The counters are in the memory of the API, so they start again after a deploy.
 
