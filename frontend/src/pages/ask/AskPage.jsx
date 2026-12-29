@@ -43,7 +43,7 @@ function Intro() {
 
 /** A question and what came back. Only the last one can be sent again. */
 function Turn({ turn, onRetry }) {
-  const { question, status, error } = turn
+  const { question, status, error, sources } = turn
 
   return (
     <li className="grid scroll-mt-4 gap-4">
@@ -60,15 +60,23 @@ function Turn({ turn, onRetry }) {
         )}
         {status === 'answered' && <Answer {...turn} onAskAgain={onRetry} />}
         {status === 'failed' && (
-          <div className="grid justify-items-start gap-3">
+          <div className="grid gap-3">
+            {/* From before, when sending the question again failed */}
+            {sources && (
+              <div>
+                <Answer {...turn} />
+              </div>
+            )}
             <p className="flex gap-2 font-semibold">
               <TriangleAlert size={20} className="mt-0.5 flex-none text-red" />
               {explain(error)}
             </p>
             {onRetry && error !== WRONG && (
-              <Button look="quiet" onClick={onRetry}>
-                Try again
-              </Button>
+              <div>
+                <Button look="quiet" onClick={onRetry}>
+                  Try again
+                </Button>
+              </div>
             )}
           </div>
         )}
@@ -107,6 +115,8 @@ function Chat({ field }) {
       {/* The keyboard can scroll it too. */}
       <div
         tabIndex={0}
+        role="region"
+        aria-label="Questions and answers"
         className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 focus-visible:-outline-offset-3 md:px-6"
       >
         {!last && <Intro />}

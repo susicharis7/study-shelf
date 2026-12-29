@@ -6,6 +6,7 @@ import {
   COURSES,
   loginPage,
   logOut,
+  NOT_LOGGED_IN,
   note,
   openApp,
   refused,
@@ -88,6 +89,7 @@ test('a question gets an answer with links to its notes', async () => {
   expect(chat().getByRole('link', { name: /^1 ?Joins · Databases$/ })).toHaveAttribute('href', '/notes/7')
   expect(chat().getByRole('link', { name: /^2 ?Views · Databases$/ })).toHaveAttribute('href', '/notes/9')
   expect(chat().getByText(/<b>Not HTML<\/b>/)).toBeInTheDocument()
+  expect(chat().queryByText(/not searched yet/)).not.toBeInTheDocument()
 })
 
 test('more letters fly from the books while Ask works, and screen readers skip them', async () => {
@@ -102,12 +104,14 @@ test('more letters fly from the books while Ask works, and screen readers skip t
 })
 
 test('code in an answer is not a link', async () => {
-  answers({ 'POST /ask': answered('Use nums[1] or grid[0][1] [1]. Not [3].') })
+  answers({ 'POST /ask': answered('Use nums[1], grid[0][1] or café[1] [1]. Not [3].') })
   await open()
   ask('How?')
 
   expect(await chat().findAllByRole('link', { name: '[1] Joins' })).toHaveLength(1)
-  expect(chat().getByText(/Use nums/)).toHaveTextContent('Use nums[1] or grid[0][1] [1]. Not [3].')
+  expect(chat().getByText(/Use nums/)).toHaveTextContent(
+    'Use nums[1], grid[0][1] or café[1] [1]. Not [3].',
+  )
 })
 
 test('when the notes do not contain the answer, the page says so', async () => {
@@ -142,6 +146,27 @@ test.each([
   // The old answer to the same question is not part of the history.
   expect(sent()[2]).toEqual(sent()[1])
   expect(sent()[2].history).toHaveLength(1)
+})
+
+test('when **Ask again** fails, the answer from before stays', async () => {
+  answers({ 'POST /ask': answered('They join rows [1].', [JOINS], 5) })
+  await open()
+  ask('What do joins do?')
+  await chat().findByText(/They join rows/)
+  answers({ 'POST /ask': [503, {}] })
+  click('button', 'Ask again')
+
+  expect(await chat().findByText(/Ask can't answer right now/)).toBeInTheDocument()
+  expect(chat().getByText(/They join rows/)).toBeInTheDocument()
+  expect(chat().getByRole('link', { name: '[1] Joins' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Ask again' })).not.toBeInTheDocument()
+
+  answers({ 'POST /ask': answered('New [1].') })
+  ask('And then?')
+  await chat().findByText(/New/)
+  expect(sent().at(-1).history).toEqual([
+    { question: 'What do joins do?', answer: 'They join rows [1].' },
+  ])
 })
 
 test('an empty or too long question is not sent', async () => {
@@ -205,6 +230,17 @@ test.each([
   expect(sent()[1]).toEqual(sent()[0])
 })
 
+test('only the last question can be tried again', async () => {
+  answers({ 'POST /ask': [503, {}] })
+  await open()
+  ask('First')
+  await chat().findByText(/Ask can't answer right now/)
+  ask('Second')
+
+  await waitFor(() => expect(chat().getAllByText(/Ask can't answer right now/)).toHaveLength(2))
+  expect(chat().getAllByRole('button', { name: 'Try again' })).toHaveLength(1)
+})
+
 test('a question that the API can not read has no **Try again**', async () => {
   answers({ 'POST /ask': refused('question') })
   await open()
@@ -248,12 +284,14 @@ test('**New chat** clears the chat, and a late answer does not bring it back', a
   click('button', 'New chat')
   expect(intro()).toBeInTheDocument()
   expect(field()).toHaveFocus()
-  await answer(answered('Old answer [1].'))
-  expect(intro()).toBeInTheDocument()
 
-  answers({ 'POST /ask': answered('New [1].') })
+  const newAnswer = answerLater()
   ask('New question')
-  await chat().findByText(/New/, { selector: 'p.whitespace-pre-wrap' })
+  await answer(answered('Old answer [1].'))
+  expect(chat().queryByText(/Old/)).not.toBeInTheDocument()
+  expect(chat().getByText('Reading your notes…')).toBeInTheDocument()
+  await newAnswer(answered('It is new [1].'))
+  expect(chat().getByText(/It is new/)).toBeInTheDocument()
   expect(sent().at(-1)).toEqual({ question: 'New question', history: [] })
 })
 
@@ -261,6 +299,7 @@ test('logging out removes the chat', async () => {
   await open()
   ask('What do joins do?')
   await chat().findByText(/They join rows/)
+  fireEvent.change(field(), { target: { value: 'Half-written' } })
   answers({ 'POST /auth/logout': [204, null], 'POST /auth/login': [200, USER] })
   logOut()
   await loginPage()
@@ -295,6 +334,18 @@ test('after an expired login, the same student finds the chat again', async () =
   expect(await screen.findByText('Your login had expired.')).toBeInTheDocument()
   click('button', 'Try again')
   expect(await chat().findByText(/They join rows/)).toBeInTheDocument()
+})
+
+test('a half-written question survives an expired login too', async () => {
+  await open()
+  fireEvent.change(field(), { target: { value: 'What do jo' } })
+  answers({ 'GET /auth/me': NOT_LOGGED_IN })
+  fireEvent.focus(window)
+  await loginPage()
+  answers({ 'GET /auth/me': [200, USER], 'POST /auth/login': [200, USER] })
+  submitForm('Log in')
+
+  expect(await screen.findByLabelText('Your question')).toHaveValue('What do jo')
 })
 
 // Without notes

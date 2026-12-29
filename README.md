@@ -133,7 +133,7 @@ An answer usually takes a few seconds, and longer when many notes are new.
 
 - `GROQ_API_KEY` and `GROQ_MODELS` are in `backend/.env`, and you started `make api` again after adding them.
 - `make setup` finished, so the two small models are there.
-- The free questions of the day are not used up. There are about 200 for everyone together, and 10 a minute for each of the two models.
+- The free questions of the day are not used up. There are about 200 for everyone together, and only a few a minute.
 
 The endpoint behind the page is `POST /api/ask`. You can try it in the [API documentation](#try-the-api) too.
 

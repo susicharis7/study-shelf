@@ -107,9 +107,14 @@ test('after editing, the new text and the way back to Ask are there', async () =
   expect(screen.getByRole('link', { name: 'Back to Ask' })).toBeInTheDocument()
 })
 
-test('after deleting the note, its page is not opened again', async () => {
-  openApp('/notes/1')
+test.each([
+  ['All notes', () => openApp('/notes/1'), '/'],
+  ['All notes, also from an address with a slash', () => openApp('/notes/1/'), '/'],
+  ['Ask', openFromAsk, '/ask'],
+])('after deleting the note, its page is not opened again: %s', async (_, open, path) => {
+  open()
   await title()
+  const opened = requests('GET /notes/1').length
   click('link', 'Edit')
   await screen.findByLabelText('Title')
   answers({ 'DELETE /notes/1': [204, null], 'GET /notes/1': [404, {}] })
@@ -117,6 +122,7 @@ test('after deleting the note, its page is not opened again', async () => {
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete note' }))
 
   expect(await screen.findByText('Note deleted')).toBeInTheDocument()
-  await waitFor(() => expect(window.location.pathname).toBe('/'))
-  expect(requests('GET /notes/1')).toHaveLength(2)
+  await waitFor(() => expect(window.location.pathname).toBe(path))
+  // Once more by the form, and not again after that
+  expect(requests('GET /notes/1')).toHaveLength(opened + 1)
 })

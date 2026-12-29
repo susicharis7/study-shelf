@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import Button from '../button/Button'
 
 // Brackets directly after a word, as in `nums[2]`, are code. The API leaves them alone too.
-const NUMBERS = /(\w(?:\[[^[\]\n]{1,40}\])+|\[\d+\])/
+const NUMBERS = /([\p{L}\p{N}_](?:\[[^[\]\n]{1,40}\])+|\[\d+\])/u
 
 const linkTo = ({ note_id: id }) => ({ to: `/notes/${id}`, state: { fromAsk: true } })
 

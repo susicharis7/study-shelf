@@ -5,6 +5,7 @@ import json
 import logging
 import time
 from collections.abc import Callable
+from types import SimpleNamespace
 
 import httpx2
 import pytest
@@ -61,13 +62,14 @@ def groq_sends(
 
 @pytest.fixture
 def waits(monkeypatch: pytest.MonkeyPatch) -> list[float]:
-    """Don't really wait, and return how long it would have been."""
+    """Don't really wait, and return how long it would have been. The clock moves only then."""
     seconds: list[float] = []
 
     async def sleep(wait: float) -> None:
         seconds.append(wait)
 
     monkeypatch.setattr(groq.asyncio, "sleep", sleep)
+    monkeypatch.setattr(groq, "time", SimpleNamespace(monotonic=lambda: 1000 + sum(seconds)))
     monkeypatch.setattr(groq.random, "random", lambda: 0.5)
     return seconds
 
@@ -93,6 +95,8 @@ def test_the_request_goes_to_the_first_model_with_the_key_only_in_a_header(
     assert (body["model"], body["messages"]) == ("first", MESSAGES)
     # Otherwise the thoughts of a model could be in the answer.
     assert body["include_reasoning"] is False
+    # Room for an answer of 120 words and the thinking before it
+    assert body["max_completion_tokens"] == 1500
     assert request.headers["Authorization"] == f"Bearer {KEY}"
     assert KEY not in request.content.decode()
 
@@ -136,6 +140,7 @@ def test_the_second_model_answers_when_the_first_one_cannot(
 def test_a_slow_model_leaves_time_for_the_second_one(
     groq_sends: Callable, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    assert 2 * groq.MODEL_SECONDS < groq.SECONDS
     monkeypatch.setattr(groq, "MODEL_SECONDS", 0.05)
 
     async def post(_: object, __: str, json: dict) -> httpx2.Response:
@@ -153,15 +158,42 @@ def test_a_slow_model_leaves_time_for_the_second_one(
 # Problems of both models
 
 
+@pytest.mark.parametrize("status", [429, 502, 503])
 def test_when_both_are_busy_it_waits_and_asks_again(
-    groq_sends: Callable, waits: list[float]
+    groq_sends: Callable, waits: list[float], status: int
 ) -> None:
-    requests = groq_sends(busy(9), busy(7), busy(8), httpx2.Response(503), answer())
+    requests = groq_sends(httpx2.Response(status), httpx2.Response(status), answer())
 
     assert write() == "It is [1]."
 
-    assert models(requests) == ["first", "second", "first", "second", "first"]
-    assert waits == [7.5, groq.WAIT_SECONDS + 0.5]
+    assert models(requests) == ["first", "second", "first"]
+    assert waits == [groq.WAIT_SECONDS + 0.5]
+
+
+def test_no_model_is_asked_before_groq_allows_it(groq_sends: Callable, waits: list[float]) -> None:
+    requests = groq_sends(busy(20), busy(7), busy(7), answer())
+
+    assert write() == "It is [1]."
+
+    # After 7.5 and 15 seconds, the first model is still busy.
+    assert models(requests) == ["first", "second", "second", "second"]
+    assert waits == [7.5, 7.5]
+
+    waits.clear()
+    requests = groq_sends(busy(9), busy(20), answer())
+    assert write() == "It is [1]."
+    assert models(requests) == ["first", "second", "first"]
+    assert waits == [9.5]
+
+
+def test_other_problems_are_not_tried_again(groq_sends: Callable, waits: list[float]) -> None:
+    requests = groq_sends(httpx2.Response(500), httpx2.Response(500))
+
+    with pytest.raises(AskUnavailableError):
+        write()
+
+    assert len(requests) == 2
+    assert waits == []
 
 
 def test_only_a_model_that_is_free_again_soon_is_asked_again(

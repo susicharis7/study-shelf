@@ -88,25 +88,26 @@ async def _ask_model(
 
 
 async def _ask_models(messages: list[dict[str, str]]) -> str:
-    """Ask one model after the other, and the busy ones again while there is time left."""
+    """Ask one model after the other, and a busy one again as soon as Groq allows it."""
     end = time.monotonic() + SECONDS
-    models = settings.groq_model_list
+    # When each model can be asked. Without a time, it is not asked again.
+    free_at = dict.fromkeys(settings.groq_model_list, 0.0)
     headers = {"Authorization": f"Bearer {settings.groq_api_key.get_secret_value()}"}
     async with httpx2.AsyncClient(headers=headers, timeout=MODEL_SECONDS) as client:
-        while True:
-            waits: dict[str, float] = {}
-            for model in models:
+        while free_at:
+            for model in [one for one, start in free_at.items() if start <= time.monotonic()]:
                 answer, wait = await _ask_model(client, model, messages)
                 if answer:
                     return answer
+                del free_at[model]
                 # A model without questions left today is not worth asking again.
                 if wait is not None and time.monotonic() + wait < end:
-                    waits[model] = wait
-            if not waits:
-                raise AskUnavailableError
-            models = list(waits)
-            # Not exactly the same for everyone, so they don't all come back at once.
-            await asyncio.sleep(min(waits.values()) + random.random())
+                    free_at[model] = time.monotonic() + wait
+            if free_at:
+                # Not exactly the same for everyone, so they don't all come back at once.
+                pause = max(0, min(free_at.values()) - time.monotonic()) + random.random()
+                await asyncio.sleep(pause)
+    raise AskUnavailableError
 
 
 async def write_answer(messages: list[dict[str, str]]) -> str:

@@ -11,6 +11,7 @@ let lastId = 0
 /**
  * The chat with Ask, only in memory and only for the student who wrote it. `typed` is the question
  * that is not sent yet. Each turn has a question, and its `status` is waiting, failed or answered.
+ * A turn with `sources` has an answer, also when sending it again failed.
  */
 export const useChat = create((set, get) => {
   /** Does nothing for a turn that is gone, for example after **New chat** or logging out. */
@@ -26,7 +27,7 @@ export const useChat = create((set, get) => {
     // Without its own old answer, when a question is sent again
     const history = turns
       .slice(0, place)
-      .filter(({ status }) => status === 'answered')
+      .filter(({ sources }) => sources)
       .slice(-REMEMBERED)
       .map(({ question, answer }) => ({ question, answer }))
     change(id, { status: 'waiting' })

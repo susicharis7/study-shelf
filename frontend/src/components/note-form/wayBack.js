@@ -28,7 +28,8 @@ export function useLeave() {
     if (text) say(text)
     if (!open.current) return
     // `replace` keeps the finished form out of the Back button.
-    if (from === gone) navigate(before?.fromAsk ? '/ask' : '/', { replace: true })
+    // The address of the page can end with a slash.
+    if (from.replace(/\/+$/, '') === gone) navigate(before?.fromAsk ? '/ask' : '/', { replace: true })
     else navigate(from, { replace: true, state: before })
   }
 }

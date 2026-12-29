@@ -83,9 +83,9 @@ Two models at Groq, on its free plan. The API asks the first one. If it is busy,
 1. `openai/gpt-oss-120b`
 2. `qwen/qwen3.8-27b`
 
-- Each model answers 10 questions a minute and 100 a day.
+- Each model answers at most 10 questions a minute and 100 a day. It also reads and writes at most 8,000 tokens a minute, so with long notes it is about 4 questions a minute.
 - One model has 15 seconds to answer, so a slow one leaves time for the other.
-- If both are busy, the API waits as long as Groq says and tries again, within the 45 seconds below. A model that is not free again in that time is not asked again for this question.
+- If both are busy, the API waits as long as Groq says for each model and tries again, within the 45 seconds below. A model that is not free again in that time is not asked again for this question.
 - The names are settings, so they can change without changing the code.
 
 ### Endpoint
@@ -156,8 +156,8 @@ A student can still ask about something they wrote in a note themselves, because
 - The questions and answers are listed from top to bottom, with the field for the next question at the bottom. `Enter` sends it.
 - Under each answer are its sources. Each one is a link to the note, and so is its number in the answer.
 - While Ask works, the page says "Reading your notes…" and that this takes a few seconds, or longer when many notes are new. The next question can be written already, but it has to wait.
-- If Ask fails, the question stays, with the reason and a **Try again** button. A question with characters that can't be used has no such button, because it would fail again.
-- If some notes were not searched yet, the answer says how many. **Ask again** sends the question again and includes more of them. The new answer takes the place of the old one.
+- If Ask fails, the question stays, with the reason and a **Try again** button. A question with characters that can't be used has no such button, because it would fail again. Only the last question can be sent again.
+- If some notes were not searched yet, the answer says how many. **Ask again** sends the question again and includes more of them. The new answer takes the place of the old one. If there is no new answer, the old one stays.
 - **New chat** clears the chat.
 - The chat is only in the browser's memory. It stays while the student reads a source, also a question that is not sent yet, and is gone after a reload or after logging out. After an expired login, the same student finds it again. Another student never sees it.
 - A student without notes sees a button that adds one instead of the field. Without a course, the button adds that first.
