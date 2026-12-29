@@ -158,7 +158,7 @@ A student can still ask about something they wrote in a note themselves, because
 - **New chat** clears the chat.
 - The chat is only in the browser's memory. It stays while the student reads a source, and is gone after a reload or after logging out. Another student never sees it.
 - A student without notes sees a button that adds one instead of the field.
-- The page of a note has **Edit** and, when the student came from an answer, **Back to Ask**. A note that was deleted or belongs to someone else gives "This note doesn't exist anymore".
+- The page of a note has **Edit** and, when the student came from an answer, **Back to Ask**. Saving a change leads back to this page. Deleting the note leads to Ask or to All notes. A note that was deleted or belongs to someone else gives "This note doesn't exist anymore".
 - Both pages have loading, empty and error states and work on a phone, with the keyboard and with a screen reader.
 
 ## Tests

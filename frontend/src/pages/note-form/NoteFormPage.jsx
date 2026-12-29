@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { useLocation, useParams } from 'react-router'
 import Button from '../../components/button/Button'
 import EmptyShelf from '../../components/empty-shelf/EmptyShelf'
-import Message from '../../components/message/Message'
 import NoteForm from '../../components/note-form/NoteForm'
 import { useLeave } from '../../components/note-form/wayBack'
+import NoteNotFound from '../../components/note-not-found/NoteNotFound'
 import PageHeader from '../../components/page-header/PageHeader'
 import ShelfStatus from '../../components/shelf-status/ShelfStatus'
 import { getNote, UNREACHABLE } from '../../services/api'
@@ -53,7 +53,7 @@ function EditNote({ note }) {
   }
 
   async function remove() {
-    if (await deleteNote(note.id)) leave('Note deleted')
+    if (await deleteNote(note.id)) leave('Note deleted', `/notes/${note.id}`)
   }
 
   return (
@@ -104,7 +104,7 @@ function LoadNote({ id }) {
     setAttempt(attempt + 1)
   }
 
-  if (note === 'missing') return <NoteNotFound />
+  if (note === 'missing') return <Missing />
   return (
     <>
       <PageHeader title="Edit note" />
@@ -120,15 +120,11 @@ function LoadNote({ id }) {
   )
 }
 
-function NoteNotFound() {
+function Missing() {
   return (
     <>
       <PageHeader title="Note not found" />
-      <Message title="This note doesn't exist" text="It may have been deleted.">
-        <Link to="/" className="font-semibold text-red underline">
-          All notes
-        </Link>
-      </Message>
+      <NoteNotFound />
     </>
   )
 }
@@ -145,7 +141,7 @@ export default function NoteFormPage() {
         <LoadNote id={id} />
       </AfterSaving>
     ) : (
-      <NoteNotFound />
+      <Missing />
     )
   }
   return (

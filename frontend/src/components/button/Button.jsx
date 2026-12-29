@@ -7,6 +7,8 @@ const LOOKS = {
   danger: 'border border-border bg-white px-4.5 text-red hover:bg-cream',
   // For places with little room. It is as high as the others.
   narrow: 'border border-border bg-white px-2.5 text-sm hover:bg-cream',
+  // Leads to the page before, above everything else.
+  back: 'px-2 hover:underline',
   text: 'px-1.5 text-red underline',
 }
 
