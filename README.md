@@ -34,7 +34,7 @@ cd study-shelf
 make setup
 ```
 
-**3. Start the database.** The first run creates it. It uses port 5433 and its own folder, `~/.study-shelf/postgres`, so other PostgreSQL servers on your computer are not affected. If pgvector is missing, it is built and added to PostgreSQL 17 first, which takes a few seconds.
+**3. Start the database.** The first run creates it. It uses port 5440 and its own folder, `~/.study-shelf/postgres`, so other PostgreSQL servers on your computer are not affected. If pgvector is missing, it is built and added to PostgreSQL 17 first, which takes a few seconds.
 
 ```bash
 make db
@@ -213,7 +213,7 @@ In DBeaver, create a PostgreSQL connection with these settings:
 | Setting | Value |
 |---|---|
 | Host | `localhost` |
-| Port | `5433` |
+| Port | `5440` |
 | Database | `study_shelf` |
 | Username | `study_shelf` |
 | Password | Leave empty |
