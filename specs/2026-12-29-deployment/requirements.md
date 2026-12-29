@@ -44,13 +44,14 @@ The files are in `infra/`. Terraform creates:
 
 - the server and the SSH key for the owner
 - a firewall that lets in only ports 22, 80 and 443
-- the DNS records of the domain
+- the DNS record at Cloudflare that points the domain to the server
 
 Rules:
 
 - The owner runs `terraform apply` on their own computer. GitHub Actions never does.
 - **No secret goes through Terraform.** The server creates its own on the first start, so none is in the state file or in the settings that DigitalOcean stores.
-- The DigitalOcean token is only in the terminal, as `DIGITALOCEAN_TOKEN`.
+- The two tokens are only in the terminal, as `DIGITALOCEAN_TOKEN` and `CLOUDFLARE_API_TOKEN`. The one for Cloudflare can change only the DNS of this domain.
+- Cloudflare only answers where the domain is. Its proxy is off, because Caddy does HTTPS and the proxy would cut off long answers of Ask.
 - State and `.tfvars` files stay out of git. `terraform.tfvars.example` shows what to fill in.
 - Changing the start script of the server does not replace a running server, because that would delete its data.
 
@@ -219,7 +220,7 @@ The steps in the right order are in `infra/README.md`.
 No key or password goes into the repository or into a chat.
 
 1. **A DigitalOcean account** with a way to pay, and a token
-2. **A domain**, whose name servers are set to the ones of DigitalOcean
+2. **A domain at Cloudflare**, and a token that can change its DNS
 3. **Terraform** on the computer: `brew install terraform`
 4. In the Google Cloud project, a second redirect address: `http://localhost:5679/rest/oauth2-credential/callback`
 
@@ -240,6 +241,7 @@ No key or password goes into the repository or into a chat.
 | DigitalOcean, one server with 2 GB | The app, the database and n8n fit together for one fixed price. DigitalOcean is no longer in the GitHub Student Pack, and free plans have too little memory for Ask |
 | Not a ready-made platform such as Render | Ask needs more memory than the free plans give, their app sleeps after 15 minutes, and n8n would need another host |
 | The database on the same server, not a managed one | A managed database costs about as much again. The app is small, and backups are made every night |
+| The DNS stays at Cloudflare | The domain is bought there, and Cloudflare doesn't allow the name servers of another company |
 | Docker on the server | The same images are built in CI and run on the server |
 | Images are built by GitHub, not on the server | Building needs more memory than the server has free |
 | Caddy | HTTPS works without any setup, and one small file holds all rules |

@@ -101,7 +101,7 @@ The owner loads the workflows on the server again, turns on `send_to_users` ther
 
 | What | Used for |
 |---|---|
-| Terraform, with the provider `digitalocean/digitalocean` 2 | The server, the firewall and the domain |
+| Terraform, with the providers `digitalocean/digitalocean` 2 and `cloudflare/cloudflare` 5 | The server, the firewall and the DNS record |
 | Caddy 2 | HTTPS, the React app and the way to the API |
 | GitHub Actions `docker/login-action`, `docker/build-push-action` and `hashicorp/setup-terraform` | Building the images and checking the Terraform files |
 
