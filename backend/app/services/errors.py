@@ -31,6 +31,13 @@ class AskUnavailableError(Exception):
         super().__init__("Ask can't answer right now")
 
 
+class TooSlowError(Exception):
+    """The database stopped a query that took too long."""
+
+    def __init__(self) -> None:
+        super().__init__("This took too long")
+
+
 def save_name(db: Session, item: str, unique_rule: str) -> None:
     """Write a new or changed name, without a commit. The database decides if it is free."""
     try:

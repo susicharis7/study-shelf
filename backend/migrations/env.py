@@ -27,7 +27,8 @@ if test_connection is not None:
     run_migrations(test_connection)
 else:
     fileConfig(context.config.config_file_name, disable_existing_loggers=False)
-    engine = make_engine(settings.database_url)
+    # A change to a big table can take longer than any query of the app.
+    engine = make_engine(settings.database_url, max_query_seconds=0)
     with engine.connect() as connection:
         run_migrations(connection)
     engine.dispose()

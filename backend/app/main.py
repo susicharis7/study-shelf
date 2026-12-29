@@ -10,10 +10,12 @@ from starlette.routing import Route
 from app import mcp_server
 from app.config import settings
 from app.routers import ask, auth, courses, digest, health, keys, notes, tags
+from app.services.ask_limits import NoQuestionsLeftError, StillAnsweringError
 from app.services.errors import (
     AskUnavailableError,
     NameTakenError,
     NotFoundError,
+    TooSlowError,
     UnusableError,
 )
 
@@ -63,6 +65,21 @@ def unusable(request: Request, error: UnusableError) -> JSONResponse:
 
 @app.exception_handler(AskUnavailableError)
 def ask_unavailable(request: Request, error: AskUnavailableError) -> JSONResponse:
+    return JSONResponse({"detail": str(error)}, status_code=503)
+
+
+@app.exception_handler(StillAnsweringError)
+def still_answering(request: Request, error: StillAnsweringError) -> JSONResponse:
+    return JSONResponse({"detail": str(error)}, status_code=409)
+
+
+@app.exception_handler(NoQuestionsLeftError)
+def no_questions_left(request: Request, error: NoQuestionsLeftError) -> JSONResponse:
+    return JSONResponse({"detail": str(error)}, status_code=429)
+
+
+@app.exception_handler(TooSlowError)
+def too_slow(request: Request, error: TooSlowError) -> JSONResponse:
     return JSONResponse({"detail": str(error)}, status_code=503)
 
 

@@ -8,13 +8,15 @@ import anyio
 import pytest
 from fastapi.testclient import TestClient
 from httpx2 import ASGITransport, AsyncClient, Response
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, text
 from sqlalchemy.orm import Session
 
 from app import database
+from app.config import settings
+from app.main import app
 from app.models import AccessKey, User
 from app.services import courses
-from tests.conftest import Agent
+from tests.conftest import Agent, connect
 
 
 def add_course(student: TestClient, name: str) -> int:
@@ -134,7 +136,37 @@ def test_another_host_and_web_pages_are_refused(
     assert agent.send("tools/list", **headers).status_code == status
 
 
+def test_the_public_address_opens_the_server_but_not_for_web_pages(
+    student: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "app_url", "https://shelf.example")
+
+    with TestClient(app, base_url="https://shelf.example") as server:
+        agent = connect(server, student)
+        assert agent.use("list_courses") == []
+        assert agent.send("tools/list", Origin="https://shelf.example").status_code == 403
+        assert agent.send("tools/list", Host="other.example").status_code == 421
+
+
 # Tools
+
+
+def test_a_search_that_takes_too_long_says_what_to_do(
+    student: TestClient, agent: Agent, db: Session
+) -> None:
+    # Each word is only at the end of a long note, so the database has to read all of it.
+    words = " ".join(f"x{number}" for number in range(10, 60))
+    course = add_course(student, "Databases")
+    for number in range(20):
+        body = "ab " * 15_000 + words
+        note = {"course_id": course, "title": f"Note {number}", "body": body}
+        assert student.post("/api/notes", json=note).status_code == 201
+    db.execute(text("SET LOCAL statement_timeout = '50ms'"))
+
+    result = agent.call("search_notes", text=words)
+
+    assert result["isError"]
+    assert "The search took too long. Use fewer words." in result["content"][0]["text"]
 
 
 def test_list_courses_shows_only_the_students_own(

@@ -20,12 +20,13 @@ from sqlalchemy.orm import Session
 from starlette.applications import Starlette
 from starlette.types import Receive, Scope, Send
 
+from app.config import settings
 from app.database import use_database
 from app.schemas.common import BodyId, Text
 from app.schemas.mcp import CourseResult, FoundNote, SearchResult, WholeNote
 from app.schemas.notes import Body, ReviewDate, Status, Title
 from app.services import courses, keys, notes
-from app.services.errors import NotFoundError, UnusableError
+from app.services.errors import NotFoundError, TooSlowError, UnusableError
 
 INSTRUCTIONS = """\
 Study Shelf holds one student's courses and study notes. You work only with the shelf of the \
@@ -110,9 +111,12 @@ async def search_notes(
     def search(db: Session, user_id: UUID) -> SearchResult:
         if course_id is not None:
             courses.get_course(db, user_id, course_id)
-        found, total = notes.list_notes(
-            db, user_id, text=text, course_id=course_id, status=status, limit=limit
-        )
+        try:
+            found, total = notes.list_notes(
+                db, user_id, text=text, course_id=course_id, status=status, limit=limit
+            )
+        except TooSlowError as error:
+            raise ToolError("The search took too long. Use fewer words.") from error
         shown = [FoundNote.of(note, preview=note.preview, has_more=note.has_more) for note in found]
         return SearchResult(total=total, notes=shown)
 
@@ -165,8 +169,11 @@ def create_app() -> Starlette:
     return mcp.streamable_http_app(
         stateless_http=True,
         json_response=True,
-        # Only this computer, and no web page: a browser always sends an origin with a POST.
-        transport_security=TransportSecuritySettings(allowed_hosts=["localhost:*", "127.0.0.1:*"]),
+        # Only this computer and the address of the app, and no web page: a browser always sends
+        # an origin with a POST.
+        transport_security=TransportSecuritySettings(
+            allowed_hosts=["localhost:*", "127.0.0.1:*", settings.app_host]
+        ),
     )
 
 

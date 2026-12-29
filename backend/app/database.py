@@ -4,16 +4,26 @@ from typing import Annotated
 
 from fastapi import Depends
 from fastapi.concurrency import run_in_threadpool
-from sqlalchemy import URL, Engine, create_engine
+from psycopg.errors import QueryCanceled
+from sqlalchemy import URL, Engine, ExceptionContext, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import settings
+from app.services.errors import TooSlowError
 
 MAX_CONNECTIONS = 15
+# One slow search must not keep the database busy for everyone.
+MAX_QUERY_SECONDS = 5
 
 
-def make_engine(url: URL) -> Engine:
-    return create_engine(
+def report_slow_query(context: ExceptionContext) -> None:
+    if isinstance(context.original_exception, QueryCanceled):
+        raise TooSlowError from None
+
+
+def make_engine(url: URL, max_query_seconds: int = MAX_QUERY_SECONDS) -> Engine:
+    """Connect to a database. With 0 seconds, a query can take as long as it needs."""
+    engine = create_engine(
         url,
         pool_size=MAX_CONNECTIONS,
         max_overflow=0,
@@ -21,8 +31,13 @@ def make_engine(url: URL) -> Engine:
         pool_pre_ping=True,
         # Keeps emails and password hashes out of error messages and logs.
         hide_parameters=True,
-        connect_args={"connect_timeout": 2},
+        connect_args={
+            "connect_timeout": 2,
+            "options": f"-c statement_timeout={max_query_seconds}s",
+        },
     )
+    event.listen(engine, "handle_error", report_slow_query)
+    return engine
 
 
 SessionLocal = sessionmaker(bind=make_engine(settings.database_url))
