@@ -12,7 +12,7 @@ router = APIRouter(prefix="/ask", tags=["ask"])
     response_model=AskResponse,
     responses={
         401: {"description": "Not logged in"},
-        503: {"description": "No key, no free questions left, or no AI model answered"},
+        503: {"description": "No key or small models, no free questions left, or no answer"},
     },
 )
 async def ask_question(body: AskInput, user_id: CurrentUserId) -> ask.Answer:

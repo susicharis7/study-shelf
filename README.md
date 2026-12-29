@@ -130,7 +130,7 @@ Ask answers a question in English from your own notes and names the notes it use
 | `answer` with `sources` | The number `[1]` in the answer is the source with `number` 1 |
 | `answer` is `null` | The notes don't contain the answer |
 | `notes_left` is not 0 | Some notes were not searched yet. Ask again to include more |
-| `503` | The key is missing, the free models are busy, or the 50 free questions of the day are used up. Try again later |
+| `503` | The key is missing, `make setup` did not download the small models, the free models are busy, or the 50 free questions of the day are used up. Try again later |
 
 An answer can take up to a minute. For a follow-up question, send the earlier ones as `history`:
 
@@ -228,7 +228,7 @@ The tables are under **Schemas → public**. The local database accepts connecti
 
 | Command | What it runs |
 |---|---|
-| `make setup` | `uv sync` and `uv run python -m app.download_models` in `backend/`, `npm ci` in `frontend/`, then `scripts/env.sh`, which adds missing settings |
+| `make setup` | `uv sync` in `backend/`, `npm ci` in `frontend/`, `scripts/env.sh`, which adds missing settings, then `uv run python -m app.download_models` in `backend/` |
 | `make db`, `make db-stop` | `scripts/db.sh start`, `scripts/db.sh stop` |
 | `make migrate` | Starts the database, then `uv run alembic upgrade head` in `backend/` |
 | `make seed` | Checks that the database is local, then `make migrate`, then `uv run python -m app.seed` in `backend/` |

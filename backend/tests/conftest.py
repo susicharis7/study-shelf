@@ -61,6 +61,12 @@ def connection(engine: Engine) -> Iterator[Connection]:
         transaction.rollback()
 
 
+def check_thread() -> None:
+    """A model that works in the thread of the server would stop all other requests."""
+    with pytest.raises(RuntimeError, match="no running event loop"):
+        asyncio.get_running_loop()
+
+
 @pytest.fixture
 def real_embed_texts() -> Callable:
     return REAL_EMBED_TEXTS
@@ -75,6 +81,7 @@ def embedded(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     asked: list[str] = []
 
     def embed_texts(texts: Sequence[str]) -> list[list[float]]:
+        check_thread()
         asked.extend(texts)
         result = []
         for one in texts:
@@ -98,6 +105,7 @@ def no_reranker(monkeypatch: pytest.MonkeyPatch) -> None:
     """Replace the reranker with an imitation that counts the words both texts share."""
 
     def score(question: str, texts: Sequence[str]) -> list[float]:
+        check_thread()
         words = set(question.lower().split())
         return [float(len(words & set(text.lower().split()))) for text in texts]
 

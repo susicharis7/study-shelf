@@ -101,6 +101,17 @@ def test_it_tries_again_while_the_models_are_busy(
     assert waits == [openrouter.WAIT_SECONDS + 0.5, 7.5]
 
 
+@pytest.mark.parametrize("headers", [{"Retry-After": "0"}, {"X-RateLimit-Reset": "1000"}])
+def test_a_time_in_the_past_does_not_send_a_flood_of_requests(
+    openrouter_sends: Callable, waits: list[float], headers: dict[str, str]
+) -> None:
+    openrouter_sends(httpx2.Response(429, headers=headers), answer())
+
+    write()
+
+    assert waits == [openrouter.WAIT_SECONDS + 0.5]
+
+
 def test_it_waits_for_the_limit_of_a_minute_but_not_for_the_limit_of_a_day(
     openrouter_sends: Callable, waits: list[float]
 ) -> None:
@@ -125,6 +136,7 @@ def test_it_waits_for_the_limit_of_a_minute_but_not_for_the_limit_of_a_day(
         httpx2.Response(401),
         httpx2.Response(402),
         httpx2.Response(200, json={"error": {"code": 502}, "choices": []}),
+        httpx2.Response(200, json=answer().json() | {"error": {"code": 502}}),
         answer(error={"code": 502}),
         answer(finish_reason="length"),
         answer(None),

@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import SessionLocal
 from app.main import app
-from app.services import openrouter
+from app.services import note_search, openrouter, parts, reranker
 from tests.conftest import Agent
 
 # Every change of a student starts by locking the student's row.
@@ -305,3 +305,48 @@ def test_other_requests_work_while_many_answers_are_waiting(
             server.portal.call(may_answer.set)
         answers = [one.result(timeout=5).json()["answer"] for one in questions]
     assert answers == ["Rows [1]."] * 16
+
+
+def test_a_note_is_deleted_while_a_question_prepares_it(
+    student: TestClient,
+    shelf: dict[str, int],
+    during: Callable,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "openrouter_api_key", SecretStr("key"))
+    monkeypatch.setattr(settings, "ask_models", "first:free")
+
+    response = during(
+        "DELETE FROM notes", lambda: student.post("/api/ask", json={"question": "Joins?"})
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"answer": None, "sources": [], "notes_left": 0}
+
+
+def test_only_one_question_uses_the_reranker_at_a_time(
+    student: TestClient,
+    shelf: dict[str, int],
+    engine: Engine,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with engine.connect() as connection:
+        user_id = connection.scalar(text("SELECT id FROM users"))
+    now, most = 0, 0
+
+    def score(_: str, texts: list[str]) -> list[float]:
+        nonlocal now, most
+        now += 1
+        most = max(most, now)
+        time.sleep(0.05)
+        now -= 1
+        return [0.0] * len(texts)
+
+    async def search_many_times() -> list[list[note_search.FoundPart]]:
+        await parts.prepare_notes(user_id)
+        return await asyncio.gather(*(note_search.search(user_id, "Joins?") for _ in range(5)))
+
+    monkeypatch.setattr(reranker, "score", score)
+
+    assert [len(found) for found in asyncio.run(search_many_times())] == [1] * 5
+    assert most == 1

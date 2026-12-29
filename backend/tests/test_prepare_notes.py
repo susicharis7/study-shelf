@@ -1,7 +1,9 @@
 """Cutting notes into parts and preparing them for the search of Ask."""
 
 import asyncio
+import time
 from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from uuid import UUID
 
 import numpy
@@ -13,6 +15,7 @@ from sqlalchemy.orm import Session
 from app import database, download_models
 from app.models import NotePart, User
 from app.services import embeddings, parts, reranker
+from app.services.errors import AskUnavailableError
 from app.services.parts import cut
 
 
@@ -183,7 +186,8 @@ def test_a_note_that_changes_while_it_is_prepared_keeps_no_old_parts(
         return embed(texts)
 
     monkeypatch.setattr(embeddings, "embed_texts", change_then_embed)
-    prepare(db)
+    # A changed note is left for the next question, and a deleted one is gone.
+    assert prepare(db) == (0 if change == "delete" else 1)
 
     assert saved(db, note) == []
     assert saved(db, other) == ["Point to a row."]
@@ -264,10 +268,10 @@ def real_code(monkeypatch: pytest.MonkeyPatch, real_embed_texts: Callable) -> It
     monkeypatch.setattr(embeddings, "embed_texts", real_embed_texts)
     monkeypatch.setattr("fastembed.TextEmbedding", FakeModel)
     monkeypatch.setattr("fastembed.rerank.cross_encoder.TextCrossEncoder", FakeModel)
-    embeddings.load_model.cache_clear()
+    embeddings._load_once.cache_clear()
     reranker.load_model.cache_clear()
     yield
-    embeddings.load_model.cache_clear()
+    embeddings._load_once.cache_clear()
     reranker.load_model.cache_clear()
 
 
@@ -275,6 +279,41 @@ def test_a_question_gets_the_line_that_the_model_needs(real_code: None) -> None:
     assert embeddings.embed_question("What is a join?") == [0.0] * 384
 
     assert embeddings.load_model().texts == [embeddings.QUESTION_START + "What is a join?"]
+
+
+def test_many_first_questions_at_once_load_the_model_once(
+    real_code: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    loaded = []
+
+    def load_slowly(name: str, **_: object) -> FakeModel:
+        loaded.append(name)
+        time.sleep(0.1)
+        return FakeModel(name)
+
+    monkeypatch.setattr("fastembed.TextEmbedding", load_slowly)
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(embeddings.embed_question, ["What?"] * 8))
+
+    assert loaded == [embeddings.MODEL]
+
+
+def test_missing_models_mean_not_available(
+    real_code: None, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    def fail(name: str, **_: object) -> None:
+        raise ValueError(f"Could not load {name}")
+
+    monkeypatch.setattr("fastembed.TextEmbedding", fail)
+    monkeypatch.setattr("fastembed.rerank.cross_encoder.TextCrossEncoder", fail)
+
+    for model in (embeddings, reranker):
+        with pytest.raises(AskUnavailableError):
+            model.load_model()
+        assert f"Can't load {model.MODEL}, run make setup" in caplog.text
+    # `make setup` shows the real problem.
+    with pytest.raises(ValueError):
+        download_models.main()
 
 
 def test_only_make_setup_downloads_the_models(

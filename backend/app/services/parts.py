@@ -87,8 +87,11 @@ def _find_unprepared(db: Session, user_id: UUID) -> tuple[list[CutNote], int]:
     return chosen, total
 
 
-def _save(db: Session, user_id: UUID, notes: list[CutNote], numbers: list[list[float]]) -> None:
-    """Save the parts, except those of notes that were changed or deleted in the meantime."""
+def _save(db: Session, user_id: UUID, notes: list[CutNote], numbers: list[list[float]]) -> int:
+    """Save the parts, except those of notes that were changed or deleted in the meantime.
+
+    Return how many were changed, because they still have to be prepared.
+    """
     wait_for_turn(db, user_id)
     ids = [note.id for note in notes]
     now = {
@@ -117,6 +120,9 @@ def _save(db: Session, user_id: UUID, notes: list[CutNote], numbers: list[list[f
         # Another copy of the API can have saved the same parts.
         db.execute(insert(NotePart).on_conflict_do_nothing(), rows)
     db.commit()
+    return sum(
+        now.get(note.id, (note.title, note.body)) != (note.title, note.body) for note in notes
+    )
 
 
 async def prepare_notes(user_id: UUID) -> int:
@@ -135,5 +141,5 @@ async def prepare_notes(user_id: UUID) -> int:
             return 0
         texts = [f"{note.title}\n{part}" for note in notes for part in note.parts]
         numbers = await run_in_threadpool(embeddings.embed_texts, texts)
-        await use_database(lambda db: _save(db, user_id, notes, numbers))
-    return total - len(notes)
+        changed = await use_database(lambda db: _save(db, user_id, notes, numbers))
+    return total - len(notes) + changed

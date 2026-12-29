@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from functools import cache
 from typing import TYPE_CHECKING
 
-from app.services.embeddings import BATCH_SIZE, MODELS_FOLDER, THREADS
+from app.services.embeddings import BATCH_SIZE, load
 
 if TYPE_CHECKING:
     from fastembed.rerank.cross_encoder import TextCrossEncoder
@@ -20,9 +20,7 @@ def load_model(download: bool = False) -> "TextCrossEncoder":
     # Imported here, because it needs much memory and only Ask uses it.
     from fastembed.rerank.cross_encoder import TextCrossEncoder
 
-    return TextCrossEncoder(
-        MODEL, cache_dir=str(MODELS_FOLDER), threads=THREADS, local_files_only=not download
-    )
+    return load(TextCrossEncoder, MODEL, download)
 
 
 def score(question: str, texts: Sequence[str]) -> list[float]:

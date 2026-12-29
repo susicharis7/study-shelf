@@ -33,9 +33,12 @@ def _get_wait(response: httpx2.Response) -> float:
     # When the limit of our own account ends, in milliseconds: the one of a minute or of a day
     limit_ends = response.headers.get("X-RateLimit-Reset", "")
     if limit_ends.isdecimal():
-        return max(0, int(limit_ends) / 1000 - time.time())
-    seconds = response.headers.get("Retry-After", "")
-    return int(seconds) if seconds.isdecimal() else WAIT_SECONDS
+        seconds = int(limit_ends) / 1000 - time.time()
+    else:
+        retry_after = response.headers.get("Retry-After", "")
+        seconds = int(retry_after) if retry_after.isdecimal() else 0
+    # A time in the past must not start a flood of requests.
+    return max(WAIT_SECONDS, seconds)
 
 
 async def _send(request: dict, headers: dict[str, str]) -> httpx2.Response:

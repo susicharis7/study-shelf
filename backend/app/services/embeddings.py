@@ -3,10 +3,14 @@
 The model runs inside the API, so no text leaves it here.
 """
 
-from collections.abc import Sequence
+import logging
+from collections.abc import Callable, Sequence
 from functools import cache
 from pathlib import Path
-from typing import TYPE_CHECKING
+from threading import Lock
+from typing import TYPE_CHECKING, Any
+
+from app.services.errors import AskUnavailableError
 
 if TYPE_CHECKING:
     from fastembed import TextEmbedding
@@ -19,15 +23,35 @@ THREADS = 2
 # How many texts are in memory at once
 BATCH_SIZE = 8
 
+logger = logging.getLogger(__name__)
+loading = Lock()
+
+
+def load(model: Callable[..., Any], name: str, download: bool) -> Any:
+    """Load a model from the folder. Only `make setup` downloads it first."""
+    try:
+        return model(
+            name, cache_dir=str(MODELS_FOLDER), threads=THREADS, local_files_only=not download
+        )
+    except Exception as error:
+        if download:
+            raise
+        logger.warning("Can't load %s, run make setup: %s", name, type(error).__name__)
+        raise AskUnavailableError from None
+
 
 @cache
-def load_model(download: bool = False) -> "TextEmbedding":
+def _load_once(download: bool) -> "TextEmbedding":
     # Imported here, because it needs much memory and only Ask uses it.
     from fastembed import TextEmbedding
 
-    return TextEmbedding(
-        MODEL, cache_dir=str(MODELS_FOLDER), threads=THREADS, local_files_only=not download
-    )
+    return load(TextEmbedding, MODEL, download)
+
+
+def load_model(download: bool = False) -> "TextEmbedding":
+    # With only the cache, several first questions at once would each load the model.
+    with loading:
+        return _load_once(download)
 
 
 def embed_texts(texts: Sequence[str]) -> list[list[float]]:
