@@ -6,6 +6,8 @@ PORT=5433
 DB_USER=study_shelf
 DATA_DIR="$HOME/.study-shelf/postgres"
 LOG_FILE="$HOME/.study-shelf/postgres.log"
+PGVECTOR=1.0.0
+PGVECTOR_SHA256=4c51677b5620bce4544f06b34e354805ce05662be58927ae6119ce54c4d15952
 
 # PostgreSQL does not start on a Mac when the terminal has no valid locale.
 export LC_ALL=en_US.UTF-8
@@ -25,7 +27,28 @@ is_running() {
   [[ "$(ps -p "$pid" -o comm= 2>/dev/null)" == *postgres* ]]
 }
 
+# Homebrew has pgvector only for newer versions of PostgreSQL, so it is built here, once.
+# It does nothing in a database that does not turn it on.
+add_pgvector() {
+  if [ -f "$(pg_config --sharedir)/extension/vector.control" ]; then return; fi
+  echo "Adding pgvector $PGVECTOR to PostgreSQL 17"
+  local folder
+  folder=$(mktemp -d)
+  if ! {
+    curl -fsSL "https://github.com/pgvector/pgvector/archive/refs/tags/v$PGVECTOR.tar.gz" -o "$folder/source.tar.gz" &&
+      echo "$PGVECTOR_SHA256  $folder/source.tar.gz" | shasum -a 256 -c - &&
+      tar -xzf "$folder/source.tar.gz" -C "$folder" &&
+      make -C "$folder/pgvector-$PGVECTOR" PG_CONFIG="$(command -v pg_config)" &&
+      make -C "$folder/pgvector-$PGVECTOR" PG_CONFIG="$(command -v pg_config)" install
+  } >"$folder/build.log" 2>&1; then
+    echo "pgvector could not be added. See $folder/build.log" >&2
+    exit 1
+  fi
+  rm -rf "$folder"
+}
+
 start() {
+  add_pgvector
   if [ ! -f "$DATA_DIR/PG_VERSION" ]; then
     echo "Creating the database server in $DATA_DIR"
     mkdir -p "$(dirname "$DATA_DIR")"

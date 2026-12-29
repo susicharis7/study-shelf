@@ -1,6 +1,8 @@
-from collections.abc import Callable, Iterator
+import asyncio
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
+from zlib import crc32
 
 import pytest
 from alembic import command
@@ -10,10 +12,15 @@ from httpx2 import Response
 from sqlalchemy import Connection, Engine, text
 from sqlalchemy.orm import Session
 
+from app import database
 from app.config import settings
 from app.database import SessionLocal, make_engine
 from app.main import app
+from app.services import embeddings, note_search, openrouter, parts, reranker
 
+REAL_EMBED_TEXTS = embeddings.embed_texts
+REAL_SCORE = reranker.score
+REAL_WRITE_ANSWER = openrouter.write_answer
 ALEMBIC_INI = Path(__file__).resolve().parent.parent / "alembic.ini"
 
 
@@ -52,6 +59,81 @@ def connection(engine: Engine) -> Iterator[Connection]:
         SessionLocal.configure(bind=connection, join_transaction_mode="create_savepoint")
         yield connection
         transaction.rollback()
+
+
+def check_thread() -> None:
+    """A model that works in the thread of the server would stop all other requests."""
+    with pytest.raises(RuntimeError, match="no running event loop"):
+        asyncio.get_running_loop()
+
+
+@pytest.fixture
+def real_embed_texts() -> Callable:
+    return REAL_EMBED_TEXTS
+
+
+@pytest.fixture(autouse=True)
+def embedded(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Replace the embedding model, and return the texts it was asked for.
+
+    In this imitation, each number counts some words, so texts that share words are similar.
+    """
+    asked: list[str] = []
+
+    def embed_texts(texts: Sequence[str]) -> list[list[float]]:
+        check_thread()
+        asked.extend(texts)
+        result = []
+        for one in texts:
+            numbers = [0.0] * 383 + [0.01]
+            for word in one.lower().split():
+                numbers[crc32(word.encode()) % 383] += 1
+            result.append(numbers)
+        return result
+
+    monkeypatch.setattr(embeddings, "embed_texts", embed_texts)
+    return asked
+
+
+@pytest.fixture
+def real_score() -> Callable:
+    return REAL_SCORE
+
+
+@pytest.fixture(autouse=True)
+def no_reranker(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Replace the reranker with an imitation that counts the words both texts share."""
+
+    def score(question: str, texts: Sequence[str]) -> list[float]:
+        check_thread()
+        words = set(question.lower().split())
+        return [float(len(words & set(text.lower().split()))) for text in texts]
+
+    monkeypatch.setattr(reranker, "score", score)
+
+
+@pytest.fixture
+def real_write_answer() -> Callable:
+    return REAL_WRITE_ANSWER
+
+
+@pytest.fixture(autouse=True)
+def no_openrouter(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No test may send a real question, even with a key in `.env`."""
+
+    async def refuse(_: object) -> str:
+        pytest.fail("This test must replace OpenRouter")
+
+    monkeypatch.setattr(openrouter, "write_answer", refuse)
+
+
+@pytest.fixture(autouse=True)
+def new_locks(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A lock works only for the server that used it first, and each test starts its own."""
+    for module in (note_search, parts):
+        monkeypatch.setattr(module, "one_at_a_time", asyncio.Lock())
+    places = asyncio.Semaphore(database.MAX_CONNECTIONS)
+    monkeypatch.setattr(database, "free_connections", places)
 
 
 @pytest.fixture

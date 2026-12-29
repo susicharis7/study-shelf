@@ -22,7 +22,8 @@ jobs:
         working-directory: backend
     services:
       postgres:
-        image: postgres:17
+        # PostgreSQL 17 with pgvector
+        image: pgvector/pgvector:1.0.0-pg17
         env:
           POSTGRES_USER: study_shelf
           POSTGRES_DB: study_shelf_test

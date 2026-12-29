@@ -8,7 +8,7 @@ from sqlalchemy import Select, delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, defer, selectinload, with_expression
 
-from app.models import Course, Note, NoteTag, Tag
+from app.models import Course, Note, NotePart, NoteTag, Tag
 from app.services.errors import NotFoundError, UnusableError
 from app.services.locking import wait_for_turn
 
@@ -167,8 +167,12 @@ def change_note(db: Session, user_id: UUID, note_id: int, changes: dict) -> Note
     if tag_ids:
         _check_tags(db, user_id, tag_ids)
 
+    old = (note.title, note.body)
     for field, value in changes.items():
         setattr(note, field, value)
+    if (note.title, note.body) != old:
+        # Ask prepares the new text at the next question, and never uses the old one.
+        db.execute(delete(NotePart).where(NotePart.note_id == note_id, NotePart.user_id == user_id))
     if tag_ids is not None and _replace_tags(db, note, tag_ids):
         # The tags are in another table, so the note doesn't notice on its own.
         note.updated_at = func.now()

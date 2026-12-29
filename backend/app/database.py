@@ -1,8 +1,9 @@
 import asyncio
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator, Callable, Iterator
 from typing import Annotated
 
 from fastapi import Depends
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import URL, Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -41,3 +42,14 @@ async def wait_for_connection() -> AsyncIterator[None]:
 def get_db(_: Annotated[None, Depends(wait_for_connection)]) -> Iterator[Session]:
     with SessionLocal() as session:
         yield session
+
+
+async def use_database[Result](work: Callable[[Session], Result]) -> Result:
+    """For work outside `get_db`. It runs in a thread and counts towards the same limit."""
+
+    def run() -> Result:
+        with SessionLocal() as db:
+            return work(db)
+
+    async with free_connections:
+        return await run_in_threadpool(run)

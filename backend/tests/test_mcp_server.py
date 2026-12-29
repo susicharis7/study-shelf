@@ -11,7 +11,7 @@ from httpx2 import ASGITransport, AsyncClient, Response
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app import database, mcp_server
+from app import database
 from app.models import AccessKey, User
 from app.services import courses
 from tests.conftest import Agent
@@ -332,9 +332,8 @@ def test_no_key_is_written_to_the_log(
 def test_the_agent_waits_when_the_limit_of_requests_is_reached(
     agent: Agent, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    assert mcp_server.free_connections is database.free_connections
     nothing_free = asyncio.Semaphore(0)
-    monkeypatch.setattr(mcp_server, "free_connections", nothing_free)
+    monkeypatch.setattr(database, "free_connections", nothing_free)
 
     with ThreadPoolExecutor() as pool:
         answer = pool.submit(agent.use, "list_courses")

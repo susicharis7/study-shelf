@@ -39,7 +39,9 @@ Students who collect notes across several courses and want one place to keep the
 
 ### Ask (Phase 8)
 - Ask a question and get an answer based on the student's saved notes, with links to the notes used.
+- Ask follow-up questions in the same chat.
 - When the notes do not contain the answer, the app says so.
+- The question and the matching parts of the notes go to an outside AI service. The page says so before the first question.
 
 ## Principles
 

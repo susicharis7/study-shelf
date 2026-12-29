@@ -1,12 +1,12 @@
 # Study Shelf
 
-A personal study library for students. Keep notes for each course, organize them with tags, track what still needs studying and, later, ask questions about your own notes.
+A personal study library for students. Keep notes for each course, organize them with tags, track what still needs studying, and ask questions about your own notes.
 
 This is the course project for IT 502 AI-Driven Software Engineering at International Burch University. It is built phase by phase from written specs.
 
-**Status:** Phase 7, MCP server. In the browser you can register, log in, organize courses and tags, and write, edit, delete and filter your notes. An n8n workflow emails students the notes that are due for review. An AI agent, such as Claude Code, can search, read and add notes with an access key that you create in the app. See the [roadmap](specs/roadmap.md).
+**Status:** Phase 8, Ask. In the browser you can register, log in, organize courses and tags, and write, edit, delete and filter your notes. An n8n workflow emails students the notes that are due for review. An AI agent, such as Claude Code, can search, read and add notes with an access key that you create in the app. The API answers questions from your own notes and names its sources, and the page for it comes next. See the [roadmap](specs/roadmap.md).
 
-**Built with:** FastAPI, React with Vite, Tailwind CSS, PostgreSQL, n8n, and the MCP SDK for Python.
+**Built with:** FastAPI, React with Vite, Tailwind CSS, PostgreSQL with pgvector, n8n, the MCP SDK for Python, small AI models inside the API, and OpenRouter.
 
 ## What you need
 
@@ -28,13 +28,13 @@ git clone https://github.com/susicharis7/study-shelf.git
 cd study-shelf
 ```
 
-**2. Install the packages.** This also creates `backend/.env` and `frontend/.env` from the examples and adds two random secrets: `JWT_SECRET` signs the login tokens, and `DIGEST_SECRET` lets n8n ask for the notes that are due. If you already have these files, it only adds missing settings.
+**2. Install the packages.** The first time, this also downloads two small AI models for Ask, about 150 MB, into `backend/.models`. It creates `backend/.env` and `frontend/.env` from the examples and adds two random secrets: `JWT_SECRET` signs the login tokens, and `DIGEST_SECRET` lets n8n ask for the notes that are due. If you already have these files, it only adds missing settings.
 
 ```bash
 make setup
 ```
 
-**3. Start the database.** The first run creates it. It uses port 5433 and its own folder, `~/.study-shelf/postgres`, so other PostgreSQL servers on your computer are not affected.
+**3. Start the database.** The first run creates it. It uses port 5433 and its own folder, `~/.study-shelf/postgres`, so other PostgreSQL servers on your computer are not affected. If pgvector is missing, it is built and added to PostgreSQL 17 first, which takes a few seconds.
 
 ```bash
 make db
@@ -111,9 +111,43 @@ Every morning, n8n can email students the notes that are overdue or due in the n
 
 Follow the [n8n guide](n8n/README.md) to set it up and send yourself a test email.
 
+### Ask your notes
+
+Ask answers a question in English from your own notes and names the notes it used. It needs a free key from OpenRouter. Without one, only Ask is off.
+
+**1. Get a key.** Create an account at [openrouter.ai](https://openrouter.ai). In its privacy settings, allow free models that may train on your data, then create an API key.
+
+**2. Add the key** to `backend/.env`, after `OPENROUTER_API_KEY=`. Never put it into `.env.example` or into a chat with an agent. Then start `make api` again.
+
+**3. Ask.** At <http://localhost:8000/docs>, log in with an example user, open `POST /api/ask` and send:
+
+```json
+{ "question": "How do I combine two tables?" }
+```
+
+| Answer | Meaning |
+|---|---|
+| `answer` with `sources` | The number `[1]` in the answer is the source with `number` 1 |
+| `answer` is `null` | The notes don't contain the answer |
+| `notes_left` is not 0 | Some notes were not searched yet. Ask again to include more |
+| `503` | The key is missing, `make setup` did not download the small models, the free models are busy, or the 50 free questions of the day are used up. Try again later |
+
+An answer usually takes less than a minute, and longer when many notes are new. For a follow-up question, send the earlier ones as `history`:
+
+```json
+{
+  "question": "And when do I need the second one?",
+  "history": [{ "question": "How do I combine two tables?", "answer": "With an inner join or a left join [1]." }]
+}
+```
+
+**What leaves your computer:** your question, the history and the parts of your notes that match it best, 5 at most, go to OpenRouter and the model that answers. Free models may keep them for training. The search itself runs on your computer.
+
+The models are in `ASK_MODELS` in `backend/.env`. The [Phase 8 spec](specs/2026-12-29-ask/requirements.md) explains how Ask searches, answers and protects your data.
+
 ### Connect an AI agent
 
-Study Shelf has an MCP server, so an AI agent can work with your notes. These steps are for [Claude Code](https://code.claude.com/docs/en/setup), used with your own Claude account. Study Shelf itself needs no AI key. The rest of the app also works without an agent.
+Study Shelf has an MCP server, so an AI agent can work with your notes. These steps are for [Claude Code](https://code.claude.com/docs/en/setup), used with your own Claude account. This needs no key from OpenRouter. The rest of the app also works without an agent.
 
 **1. Create an access key.** Start the API and the web app, and log in. Open **Access keys** in the sidebar, choose **Add key** and give it a name, for example "My laptop". The key is shown only once, together with the command for Claude Code.
 
@@ -194,7 +228,7 @@ The tables are under **Schemas → public**. The local database accepts connecti
 
 | Command | What it runs |
 |---|---|
-| `make setup` | `uv sync` in `backend/`, `npm ci` in `frontend/`, then `scripts/env.sh`, which adds missing settings |
+| `make setup` | `uv sync` in `backend/`, `npm ci` in `frontend/`, `scripts/env.sh`, which adds missing settings, then `uv run python -m app.download_models` in `backend/` |
 | `make db`, `make db-stop` | `scripts/db.sh start`, `scripts/db.sh stop` |
 | `make migrate` | Starts the database, then `uv run alembic upgrade head` in `backend/` |
 | `make seed` | Checks that the database is local, then `make migrate`, then `uv run python -m app.seed` in `backend/` |

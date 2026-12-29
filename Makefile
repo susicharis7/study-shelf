@@ -1,9 +1,10 @@
 .PHONY: setup db db-stop migrate seed api web n8n n8n-stop n8n-import test test-api test-web lint lint-api lint-web
 
-setup: ## Install packages and add missing settings
+setup: ## Install packages, add missing settings and download the models for Ask
 	cd backend && uv sync
 	cd frontend && npm ci
 	@scripts/env.sh
+	cd backend && uv run python -m app.download_models
 
 db: ## Start the local database
 	@scripts/db.sh start

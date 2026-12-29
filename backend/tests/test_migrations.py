@@ -38,7 +38,11 @@ def test_only_the_review_date_is_optional(connection: Connection) -> None:
 
 @pytest.mark.parametrize(
     ("table", "columns"),
-    [("notes", ["user_id", "course_id"]), ("note_tags", ["tag_id", "user_id"])],
+    [
+        ("notes", ["user_id", "course_id"]),
+        ("note_tags", ["tag_id", "user_id"]),
+        ("note_parts", ["user_id"]),
+    ],
 )
 def test_the_extra_indexes_exist(connection: Connection, table: str, columns: list[str]) -> None:
     indexes = inspect(connection).get_indexes(table)

@@ -1,5 +1,6 @@
 """Requests that arrive at the same moment, on separate database connections."""
 
+import asyncio
 import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -7,10 +8,14 @@ from concurrent.futures import Future, ThreadPoolExecutor
 import pytest
 from fastapi.testclient import TestClient
 from httpx2 import Response
+from pydantic import SecretStr
 from sqlalchemy import Engine, event, text
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import SessionLocal
+from app.main import app
+from app.services import note_search, openrouter, parts, reranker
 from tests.conftest import Agent
 
 # Every change of a student starts by locking the student's row.
@@ -262,3 +267,86 @@ def test_agents_of_two_students_at_once_never_mix_their_data(
 
     assert answers == [{"Mine"}, {"Theirs"}] * 25
     assert [one.use("search_notes")["total"] for one in (agent, other_agent)] == [25, 25]
+
+
+def test_other_requests_work_while_many_answers_are_waiting(
+    student: TestClient, shelf: dict[str, int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """More answers than the 15 places in the database, so a waiting one must not keep its place."""
+    monkeypatch.setattr(settings, "openrouter_api_key", SecretStr("key"))
+    monkeypatch.setattr(settings, "ask_models", "first:free")
+    waiting = 0
+    everyone_waits, may_answer = asyncio.Event(), asyncio.Event()
+
+    async def slow(_: object) -> str:
+        nonlocal waiting
+        waiting += 1
+        if waiting == 16:
+            everyone_waits.set()
+        await may_answer.wait()
+        return "Rows [1]."
+
+    async def wait_for_everyone() -> None:
+        await asyncio.wait_for(everyone_waits.wait(), 10)
+
+    monkeypatch.setattr(openrouter, "write_answer", slow)
+    # One server for all requests, so they share the places.
+    cookies = {"study_shelf_login": student.cookies["study_shelf_login"]}
+    with (
+        TestClient(app, base_url="https://testserver", cookies=cookies) as server,
+        ThreadPoolExecutor(17) as pool,
+    ):
+        body = {"question": "What do joins do?"}
+        questions = [pool.submit(server.post, "/api/ask", json=body) for _ in range(16)]
+        try:
+            server.portal.call(wait_for_everyone)
+            assert pool.submit(server.get, "/api/notes").result(timeout=5).status_code == 200
+        finally:
+            server.portal.call(may_answer.set)
+        answers = [one.result(timeout=5).json()["answer"] for one in questions]
+    assert answers == ["Rows [1]."] * 16
+
+
+def test_a_note_is_deleted_while_a_question_prepares_it(
+    student: TestClient,
+    shelf: dict[str, int],
+    during: Callable,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "openrouter_api_key", SecretStr("key"))
+    monkeypatch.setattr(settings, "ask_models", "first:free")
+
+    response = during(
+        "DELETE FROM notes", lambda: student.post("/api/ask", json={"question": "Joins?"})
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"answer": None, "sources": [], "notes_left": 0}
+
+
+def test_only_one_question_uses_the_reranker_at_a_time(
+    student: TestClient,
+    shelf: dict[str, int],
+    engine: Engine,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with engine.connect() as connection:
+        user_id = connection.scalar(text("SELECT id FROM users"))
+    now, most = 0, 0
+
+    def score(_: str, texts: list[str]) -> list[float]:
+        nonlocal now, most
+        now += 1
+        most = max(most, now)
+        time.sleep(0.05)
+        now -= 1
+        return [0.0] * len(texts)
+
+    async def search_many_times() -> list[list[note_search.FoundPart]]:
+        await parts.prepare_notes(user_id)
+        return await asyncio.gather(*(note_search.search(user_id, "Joins?") for _ in range(5)))
+
+    monkeypatch.setattr(reranker, "score", score)
+
+    assert [len(found) for found in asyncio.run(search_many_times())] == [1] * 5
+    assert most == 1

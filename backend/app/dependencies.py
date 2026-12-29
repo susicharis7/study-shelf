@@ -1,12 +1,13 @@
 import secrets
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import APIKeyHeader
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.database import get_db
+from app.database import get_db, use_database
 from app.models import User
 from app.services import auth
 
@@ -24,6 +25,14 @@ def get_current_user(request: Request, db: Database) -> User:
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+async def get_current_user_id(request: Request) -> UUID:
+    """The same check for slow endpoints. It gives the database connection back at once."""
+    return await use_database(lambda db: get_current_user(request, db).id)
+
+
+CurrentUserId = Annotated[UUID, Depends(get_current_user_id)]
 
 digest_secret_header = APIKeyHeader(
     name="X-Digest-Secret", auto_error=False, description="DIGEST_SECRET from backend/.env"

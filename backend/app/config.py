@@ -7,6 +7,10 @@ from sqlalchemy import URL
 ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
 
 
+def split(names: str) -> list[str]:
+    return [name.strip() for name in names.split(",") if name.strip()]
+
+
 class Settings(BaseSettings):
     # Errors name the wrong setting but never show its value.
     model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore", hide_input_in_errors=True)
@@ -22,6 +26,9 @@ class Settings(BaseSettings):
     digest_secret: SecretStr = Field(min_length=32)
     cookie_secure: bool = True
     seed_password: SecretStr = SecretStr("")
+    # Without these two, only Ask is off.
+    openrouter_api_key: SecretStr = SecretStr("")
+    ask_models: str = ""
 
     @property
     def database_url(self) -> URL:
@@ -36,7 +43,11 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        return split(self.cors_origins)
+
+    @property
+    def ask_model_list(self) -> list[str]:
+        return split(self.ask_models)
 
 
 settings = Settings()

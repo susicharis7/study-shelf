@@ -24,6 +24,13 @@ class UnusableError(Exception):
         self.field = field
 
 
+class AskUnavailableError(Exception):
+    """Ask can't answer now. The log says why."""
+
+    def __init__(self) -> None:
+        super().__init__("Ask can't answer right now")
+
+
 def save_name(db: Session, item: str, unique_rule: str) -> None:
     """Write a new or changed name, without a commit. The database decides if it is free."""
     try:

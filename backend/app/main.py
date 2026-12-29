@@ -9,8 +9,13 @@ from starlette.routing import Route
 
 from app import mcp_server
 from app.config import settings
-from app.routers import auth, courses, digest, health, keys, notes, tags
-from app.services.errors import NameTakenError, NotFoundError, UnusableError
+from app.routers import ask, auth, courses, digest, health, keys, notes, tags
+from app.services.errors import (
+    AskUnavailableError,
+    NameTakenError,
+    NotFoundError,
+    UnusableError,
+)
 
 
 @asynccontextmanager
@@ -56,12 +61,18 @@ def unusable(request: Request, error: UnusableError) -> JSONResponse:
     return JSONResponse({"detail": [problem]}, status_code=422)
 
 
+@app.exception_handler(AskUnavailableError)
+def ask_unavailable(request: Request, error: AskUnavailableError) -> JSONResponse:
+    return JSONResponse({"detail": str(error)}, status_code=503)
+
+
 app.include_router(health.router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
 app.include_router(courses.router, prefix="/api")
 app.include_router(tags.router, prefix="/api")
 app.include_router(notes.router, prefix="/api")
 app.include_router(keys.router, prefix="/api")
+app.include_router(ask.router, prefix="/api")
 app.include_router(digest.router, prefix="/api")
 # One exact address. `app.mount` would answer it with a redirect to `/mcp/`.
 app.router.routes.append(Route("/mcp", mcp_server.Endpoint()))
