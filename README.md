@@ -4,7 +4,7 @@ A personal study library for students. Keep notes for each course, organize them
 
 This is the course project for IT 502 AI-Driven Software Engineering at International Burch University. It is built phase by phase from written specs.
 
-**Status:** Phase 8, Ask. In the browser you can register, log in, organize courses and tags, and write, edit, delete and filter your notes. An n8n workflow emails students the notes that are due for review. An AI agent, such as Claude Code, can search, read and add notes with an access key that you create in the app. The API answers questions from your own notes and names its sources, and the page for it comes next. See the [roadmap](specs/roadmap.md).
+**Status:** Phase 8, Ask. In the browser you can register, log in, organize courses and tags, and write, edit, delete and filter your notes. An n8n workflow emails students the notes that are due for review. An AI agent, such as Claude Code, can search, read and add notes with an access key that you create in the app. On the Ask page you can ask questions about your own notes, and each answer links to the notes it used. See the [roadmap](specs/roadmap.md).
 
 **Built with:** FastAPI, React with Vite, Tailwind CSS, PostgreSQL with pgvector, n8n, the MCP SDK for Python, small AI models inside the API, and AI models at Groq.
 
@@ -119,29 +119,25 @@ Ask answers a question in English from your own notes and names the notes it use
 
 **2. Add the key** to `backend/.env`, after `GROQ_API_KEY=`. If the line is missing, run `make setup` first. Never put it into `.env.example` or into a chat with an agent. Then start `make api` again.
 
-**3. Ask.** At <http://localhost:8000/docs>, log in with an example user, open `POST /api/ask` and send:
+**3. Ask.** Log in with the first example user that `make seed` shows, and choose **Ask** in the sidebar.
 
-```json
-{ "question": "How do I combine two tables?" }
-```
+1. Ask "How do I combine two tables?". The answer has numbers such as `[1]`, and under it are links to the notes it used.
+2. Open a source, then choose **Back to Ask**. The chat is still there.
+3. Ask a follow-up question, for example "What does NULL have to do with it?".
+4. Ask something that is not in your notes, for example "What is the capital of France?". Ask says that it couldn't find it.
+5. **New chat** clears the chat. A reload and logging out clear it too, because it is never saved.
 
-| Answer | Meaning |
-|---|---|
-| `answer` with `sources` | The number `[1]` in the answer is the source with `number` 1 |
-| `answer` is `null` | The notes don't contain the answer |
-| `notes_left` is not 0 | Some notes were not searched yet. Ask again to include more |
-| `503` | The key is missing, `make setup` did not download the small models, the AI models are busy, or the free questions of the day are used up, about 200 for everyone together. Try again later |
+An answer usually takes a few seconds, and longer when many notes are new.
 
-An answer usually takes a few seconds, and longer when many notes are new. For a follow-up question, send the earlier ones as `history`:
+**If Ask can't answer right now**, check these:
 
-```json
-{
-  "question": "And when do I need the second one?",
-  "history": [{ "question": "How do I combine two tables?", "answer": "With an inner join or a left join [1]." }]
-}
-```
+- `GROQ_API_KEY` and `GROQ_MODELS` are in `backend/.env`, and you started `make api` again after adding them.
+- `make setup` finished, so the two small models are there.
+- The free questions of the day are not used up. There are about 200 for everyone together, and 10 a minute for each of the two models.
 
-**What leaves your computer:** your question, the history and the parts of your notes that match it best, 5 at most, go to Groq in the United States. Groq [may not train AI models](https://console.groq.com/docs/legal/services-agreement) with them. It can keep them for [up to 30 days](https://console.groq.com/docs/your-data) to look into errors or abuse, which you can turn off in its [data settings](https://console.groq.com/settings/data-controls). The search itself runs on your computer.
+The endpoint behind the page is `POST /api/ask`. You can try it in the [API documentation](#try-the-api) too.
+
+**What leaves your computer:** your question, the chat so far and the parts of your notes that match it best, 5 at most, go to Groq in the United States. Groq [may not train AI models](https://console.groq.com/docs/legal/services-agreement) with them. It can keep them for [up to 30 days](https://console.groq.com/docs/your-data) to look into errors or abuse, which you can turn off in its [data settings](https://console.groq.com/settings/data-controls). The search itself runs on your computer.
 
 The models are in `GROQ_MODELS` in `backend/.env`. The [Phase 8 spec](specs/2026-12-29-ask/requirements.md) explains how Ask searches, answers and protects your data.
 
