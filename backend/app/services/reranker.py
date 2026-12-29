@@ -7,12 +7,14 @@ from collections.abc import Sequence
 from functools import cache
 from typing import TYPE_CHECKING
 
-from app.services.embeddings import BATCH_SIZE, load
+from app.services.embeddings import load
 
 if TYPE_CHECKING:
     from fastembed.rerank.cross_encoder import TextCrossEncoder
 
 MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"
+# As fast as 8 at once, but needs less memory
+BATCH_SIZE = 2
 
 
 @cache

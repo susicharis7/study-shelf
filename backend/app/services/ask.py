@@ -30,8 +30,12 @@ notes that come with the new question.
 # Brackets directly after a word, as in `nums[2]`, are code and not a source.
 CITATION = re.compile(
     r"(?P<code>\w(?:\[[^\[\]\n]{1,40}\])+)"
-    r"|(?P<space>[ \t]{0,3})[\[【](?P<numbers>[0-9]{1,3}(?:\s*,\s*[0-9]{1,3})*)[\]】]"
+    r"|(?P<space>[ \t]{0,3})[\[【](?P<numbers>\s?(?:notes? )?[0-9]{1,9}"
+    r"(?:\s?[,;–-]\s?(?:note )?[0-9]{1,9})*\s?)[\]】]",
+    re.IGNORECASE,
 )
+# A model can forget the space before the number at the end of a sentence.
+WITHOUT_SPACE = re.compile(r"(?<=\w)(?=\[[0-9, ]{1,20}\](?:[.!?]|\s*$))")
 
 
 @dataclass
@@ -94,8 +98,11 @@ def read_answer(text: str, notes: Sequence[Sequence[FoundPart]]) -> tuple[str | 
     def renumber(match: re.Match[str]) -> str:
         if match["code"]:
             return match["code"]
-        numbers = [int(number) for number in match["numbers"].split(",")]
-        real = [number for number in numbers if 1 <= number <= len(notes)]
+        real = []
+        for piece in re.split("[,;]", match["numbers"]):
+            ends = [int(number) for number in re.findall("[0-9]+", piece)]
+            # `1-3` stands for 1, 2 and 3.
+            real += [one for one in range(1, len(notes) + 1) if ends[0] <= one <= ends[-1]]
         if not real:
             return ""
         for number in real:
@@ -103,7 +110,10 @@ def read_answer(text: str, notes: Sequence[Sequence[FoundPart]]) -> tuple[str | 
         shown = "".join(f"[{new_numbers[number]}]" for number in dict.fromkeys(real))
         return match["space"] + shown
 
-    answer = CITATION.sub(renumber, text[:MAX_ANSWER]).strip()
+    text = text[:MAX_ANSWER]
+    answer = CITATION.sub(renumber, text).strip()
+    if not new_numbers:
+        answer = CITATION.sub(renumber, WITHOUT_SPACE.sub(" ", text)).strip()
     if NO_ANSWER in answer or not new_numbers:
         return None, []
     sources = [

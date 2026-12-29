@@ -88,8 +88,13 @@ def found(note_id: int, position: int = 0) -> FoundPart:
         ("A [1, 1].", "A [1].", [10]),
         ("A【2】.", "A[1].", [20]),
         # Numbers that stand for no note
-        ("A [1]. B [4]. C [0].", "A [1]. B. C.", [10]),
+        ("A [1]. B [4]. C [0]. D [1000].", "A [1]. B. C. D.", [10]),
         ("A [9, 2].", "A [1].", [20]),
+        # Other ways to write a source
+        ("A [ 3 ]. B [1; 2].", "A [1]. B [2][3].", [30, 10, 20]),
+        ("A [2-3]. B [1–9].", "A [1][2]. B [3][1][2].", [20, 30, 10]),
+        ("A [Note 2]. B [notes 1, 3].", "A [1]. B [2][3].", [20, 10, 30]),
+        ("Keeps rows[2]. Drops rows[3]", "Keeps rows [1]. Drops rows [2]", [20, 30]),
         # Code is not a source.
         ("Use row[0] [2].", "Use row[0] [1].", [20]),
         ("Use nums[2] or grid[0][1] [3].", "Use nums[2] or grid[0][1] [1].", [30]),
@@ -105,7 +110,16 @@ def test_the_numbers_match_the_sources(text: str, shown: str, note_ids: list[int
 
 @pytest.mark.parametrize(
     "text",
-    ["Paris.", "Paris [7].", "row[0]", "Use row[1].", NO_ANSWER, f"{NO_ANSWER} [1]", "[one]"],
+    [
+        "Paris.",
+        "Paris [7].",
+        "row[0]",
+        "Use row[1] to get it.",
+        "A [2-1].",
+        NO_ANSWER,
+        f"{NO_ANSWER} [1]",
+        "[one]",
+    ],
 )
 def test_without_a_real_source_there_is_no_answer(
     student: TestClient, writer: FakeWriter, text: str

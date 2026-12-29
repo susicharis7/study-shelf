@@ -101,11 +101,12 @@ def test_it_tries_again_while_the_models_are_busy(
     assert waits == [openrouter.WAIT_SECONDS + 0.5, 7.5]
 
 
-@pytest.mark.parametrize("headers", [{"Retry-After": "0"}, {"X-RateLimit-Reset": "1000"}])
-def test_a_time_in_the_past_does_not_send_a_flood_of_requests(
-    openrouter_sends: Callable, waits: list[float], headers: dict[str, str]
+@pytest.mark.parametrize("header", ["Retry-After", "X-RateLimit-Reset"])
+@pytest.mark.parametrize("value", ["0", "1", "9" * 400, "9" * 5000, "-5", "soon"])
+def test_a_useless_time_does_not_send_a_flood_of_requests(
+    openrouter_sends: Callable, waits: list[float], header: str, value: str
 ) -> None:
-    openrouter_sends(httpx2.Response(429, headers=headers), answer())
+    openrouter_sends(httpx2.Response(429, headers={header: value}), answer())
 
     write()
 
@@ -144,6 +145,7 @@ def test_it_waits_for_the_limit_of_a_minute_but_not_for_the_limit_of_a_day(
         httpx2.Response(200, json={}),
         httpx2.Response(200, json=[]),
         httpx2.Response(200, text="<html>"),
+        httpx2.Response(200, text="[" * 200_000),
         httpx2.ConnectError("no internet"),
         httpx2.ReadTimeout("too slow"),
     ],
@@ -155,6 +157,26 @@ def test_anything_but_a_complete_answer_means_not_available(
 
     with pytest.raises(AskUnavailableError):
         write()
+
+
+def test_half_an_emoji_is_removed(openrouter_sends: Callable) -> None:
+    # As text, because the library can't send half an emoji.
+    reply = json.dumps(answer("Rows HALF[1].").json()).replace("HALF", r"\ud83d\u0000")
+    openrouter_sends(httpx2.Response(200, text=reply))
+
+    assert write() == "Rows [1]."
+
+
+def test_a_key_with_a_wrong_character_means_not_available(
+    openrouter_sends: Callable, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    openrouter_sends(answer())
+    monkeypatch.setattr(settings, "openrouter_api_key", SecretStr(f"“{KEY}”"))
+
+    with pytest.raises(AskUnavailableError):
+        write()
+    assert "UnicodeEncodeError" in caplog.text
+    assert KEY not in caplog.text
 
 
 def test_all_attempts_together_have_a_time_limit(

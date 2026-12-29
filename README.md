@@ -132,7 +132,7 @@ Ask answers a question in English from your own notes and names the notes it use
 | `notes_left` is not 0 | Some notes were not searched yet. Ask again to include more |
 | `503` | The key is missing, `make setup` did not download the small models, the free models are busy, or the 50 free questions of the day are used up. Try again later |
 
-An answer can take up to a minute. For a follow-up question, send the earlier ones as `history`:
+An answer usually takes less than a minute, and longer when many notes are new. For a follow-up question, send the earlier ones as `history`:
 
 ```json
 {

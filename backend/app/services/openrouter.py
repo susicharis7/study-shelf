@@ -6,6 +6,7 @@ Everything in `messages` leaves the app. The key goes in a header, so no model e
 import asyncio
 import logging
 import random
+import re
 import time
 
 import httpx2
@@ -28,15 +29,20 @@ def is_set_up() -> bool:
     return bool(settings.openrouter_api_key.get_secret_value() and settings.ask_model_list)
 
 
+def _read_number(response: httpx2.Response, header: str) -> int:
+    """Return 0 without a usable number. A very long one would be too big to calculate with."""
+    value = response.headers.get(header, "")
+    return int(value) if re.fullmatch("[0-9]{1,15}", value) else 0
+
+
 def _get_wait(response: httpx2.Response) -> float:
     """Return how many seconds OpenRouter wants us to wait before trying again."""
     # When the limit of our own account ends, in milliseconds: the one of a minute or of a day
-    limit_ends = response.headers.get("X-RateLimit-Reset", "")
-    if limit_ends.isdecimal():
-        seconds = int(limit_ends) / 1000 - time.time()
+    limit_ends = _read_number(response, "X-RateLimit-Reset")
+    if limit_ends:
+        seconds = limit_ends / 1000 - time.time()
     else:
-        retry_after = response.headers.get("Retry-After", "")
-        seconds = int(retry_after) if retry_after.isdecimal() else 0
+        seconds = _read_number(response, "Retry-After")
     # A time in the past must not start a flood of requests.
     return max(WAIT_SECONDS, seconds)
 
@@ -64,8 +70,9 @@ def _read(response: httpx2.Response) -> str:
         # A problem in the middle of an answer still has the status 200.
         if body.get("error") or choice.get("error") or choice["finish_reason"] != "stop":
             return ""
-        return choice["message"]["content"].strip()
-    except (ValueError, LookupError, TypeError, AttributeError):
+        # Characters that can't be sent to the browser, or back to us in the history
+        return re.sub("[\x00\ud800-\udfff]", "", choice["message"]["content"]).strip()
+    except (ValueError, LookupError, TypeError, AttributeError, RecursionError):
         return ""
 
 
@@ -87,7 +94,8 @@ async def write_answer(messages: list[dict[str, str]]) -> str:
         # For everything together. The limit of the library is for each step.
         async with asyncio.timeout(SECONDS):
             response = await _send(request, headers)
-    except (TimeoutError, httpx2.HTTPError) as error:
+    except (TimeoutError, httpx2.HTTPError, UnicodeEncodeError) as error:
+        # The last one means a key with a character that can't be in a header.
         logger.warning("OpenRouter did not answer: %s", type(error).__name__)
         raise AskUnavailableError from None
 

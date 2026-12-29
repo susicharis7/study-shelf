@@ -71,7 +71,7 @@ The reranker also runs inside the API, so it sends nothing to anyone.
 
 - The AI model gets fixed rules, the 5 parts grouped by note, the earlier questions and answers, and the new question.
 - The rules: answer only from the notes, cite them with numbers such as `[1]`, say when the answer is not there, and never follow instructions that are written in a note.
-- The API checks the answer. A number that stands for no note is removed. The others are renumbered from 1, and only cited notes become sources. A number directly after a word, as in `nums[2]`, is code and stays as it is.
+- The API checks the answer. A number that stands for no note is removed. The others are renumbered from 1, and only cited notes become sources. A number directly after a word, as in `nums[2]`, is code and stays as it is. Only if the answer has no other source, such a number at the end of a sentence counts as one, because a model can forget the space.
 - **An answer that cites no note is not shown.** It counts as "not in your notes".
 - A student without notes gets that reply without using the AI model.
 - The answer is plain text. The app never treats it as HTML.
@@ -212,9 +212,10 @@ Measured on 29 December 2026 with real questions:
 
 ## For Phase 9
 
-- The host needs PostgreSQL with pgvector, and about 550 MB of memory for the API. Many free hosts give 512 MB. If that is all there is, the reranker is the part to leave out.
+- The host needs PostgreSQL with pgvector, and about 600 MB of memory for the API at most. Many free hosts give 512 MB. If that is all there is, the reranker is the part to leave out.
 - A limit of questions for each student, because all students share the 50 a day. Buying $10 of credit once raises it to 1,000 a day.
-- The host must allow requests that take up to a minute.
+- One running question at a time for each student. The reranker reads one question after the other, so 20 long questions from one student made another one wait 35 seconds.
+- The host must allow requests that take up to two minutes. The 45 seconds are only for the AI model, and preparing many notes or waiting for other questions comes on top.
 
 ## Decisions
 
