@@ -94,7 +94,7 @@ Branch: `feature/phase-8-ask-page`, started from `main` after pull request 1 is 
 | `backend/tests/` | `test_note_parts.py`, `test_prepare_notes.py`, `test_meaning_search.py`, `test_groq.py` (in step 8, instead of `test_openrouter.py`), `test_ask.py` |
 | `frontend/src/` | `pages/ask/AskPage.jsx`, `pages/note/NotePage.jsx`, `stores/chat.js`, `components/answer/Answer.jsx`, `components/whole-note/` (shared by the page and the window of a note), `components/library/` (the shelves behind the chat), `components/note-not-found/`, `components/menu-button/`, and their tests |
 
-These files change: `app/config.py`, `app/database.py`, `app/dependencies.py`, `app/services/errors.py`, `app/main.py`, `app/mcp_server.py` (shares one function with Ask), `app/models/__init__.py`, `app/services/notes.py`, `pyproject.toml`, `uv.lock`, `.env.example`, `tests/conftest.py`, `tests/test_mcp_server.py`, `tests/test_same_moment.py`, `tests/test_migrations.py`, `scripts/db.sh`, `Makefile`, `.gitignore`, `ci.yml`, `App.jsx`, `app/services/ask.py`, `Sidebar.jsx`, `NoteWindow.jsx`, `NoteFormPage.jsx`, `wayBack.js`, `PageHeader.jsx`, `Button.jsx`, `Bookshelf.jsx`, `index.css`, `services/api.js` and `README.md`.
+These files change: `app/config.py`, `app/database.py`, `app/dependencies.py`, `app/services/errors.py`, `app/main.py`, `app/mcp_server.py` (shares one function with Ask), `app/models/__init__.py`, `app/services/notes.py`, `pyproject.toml`, `uv.lock`, `.env.example`, `tests/conftest.py`, `tests/test_mcp_server.py`, `tests/test_same_moment.py`, `tests/test_migrations.py`, `scripts/db.sh`, `Makefile`, `.gitignore`, `ci.yml`, `App.jsx`, `app/services/ask.py`, `Sidebar.jsx`, `NoteWindow.jsx`, `NoteFormPage.jsx`, `wayBack.js`, `PageHeader.jsx`, `Button.jsx`, `Bookshelf.jsx`, `EmptyShelf.jsx`, `index.css`, `services/api.js` and `README.md`.
 
 ## Libraries
 
@@ -106,4 +106,4 @@ These files change: `app/config.py`, `app/database.py`, `app/dependencies.py`, `
 
 ## Size
 
-About 2,000 lines for pull request 1, of which about 500 are this spec and its design, and about 1,500 for pull request 2.
+About 2,000 lines for pull request 1, of which about 500 are this spec and its design, and about 1,800 for pull request 2.
