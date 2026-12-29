@@ -9,7 +9,7 @@ def make_settings(
 ) -> Settings:
     return Settings(
         db_host="db.test",
-        db_port=5433,
+        db_port=5440,
         db_user="student",
         db_password=password,
         db_name="shelf",
@@ -22,7 +22,7 @@ def make_settings(
 def test_the_database_address_is_built_from_its_parts() -> None:
     url = make_settings("p@ss/word").database_url
 
-    assert (url.host, url.port, url.username, url.database) == ("db.test", 5433, "student", "shelf")
+    assert (url.host, url.port, url.username, url.database) == ("db.test", 5440, "student", "shelf")
     assert url.password == "p@ss/word"
 
 

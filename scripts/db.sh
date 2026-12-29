@@ -2,7 +2,7 @@
 # Starts or stops the local PostgreSQL server used only by Study Shelf.
 set -euo pipefail
 
-PORT=5433
+PORT=5440
 DB_USER=study_shelf
 DATA_DIR="$HOME/.study-shelf/postgres"
 LOG_FILE="$HOME/.study-shelf/postgres.log"

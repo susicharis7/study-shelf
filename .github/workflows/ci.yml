@@ -30,7 +30,7 @@ jobs:
           # A throwaway database that exists only during this job
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
-          - 5433:5432
+          - 5440:5432
         options: >-
           --health-cmd "pg_isready -U study_shelf -d study_shelf_test"
           --health-interval 2s

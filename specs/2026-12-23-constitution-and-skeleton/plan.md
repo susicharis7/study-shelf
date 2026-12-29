@@ -6,7 +6,7 @@ The constitution was delivered in the first pull request. These task groups are 
 
 - Add `scripts/db.sh` with `start` and `stop`. `start` is safe to run again when the server is already running.
 - On the first start, create the data folder, the `study_shelf` user and both databases.
-- Stop with a clear message if PostgreSQL 17 is missing or port 5433 is taken by something else.
+- Stop with a clear message if PostgreSQL 17 is missing or port 5440 is taken by something else.
 - Add a `Makefile` with `db` and `db-stop`.
 
 **Commit:** Add local database commands
