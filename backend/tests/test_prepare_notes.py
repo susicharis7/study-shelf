@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app import database, download_models
 from app.models import NotePart, User
-from app.services import embeddings, parts
+from app.services import embeddings, parts, reranker
 from app.services.parts import cut
 
 
@@ -263,9 +263,12 @@ def real_code(monkeypatch: pytest.MonkeyPatch, real_embed_texts: Callable) -> It
     """The real functions, with an imitation of only the library."""
     monkeypatch.setattr(embeddings, "embed_texts", real_embed_texts)
     monkeypatch.setattr("fastembed.TextEmbedding", FakeModel)
+    monkeypatch.setattr("fastembed.rerank.cross_encoder.TextCrossEncoder", FakeModel)
     embeddings.load_model.cache_clear()
+    reranker.load_model.cache_clear()
     yield
     embeddings.load_model.cache_clear()
+    reranker.load_model.cache_clear()
 
 
 def test_a_question_gets_the_line_that_the_model_needs(real_code: None) -> None:
@@ -274,12 +277,14 @@ def test_a_question_gets_the_line_that_the_model_needs(real_code: None) -> None:
     assert embeddings.load_model().texts == [embeddings.QUESTION_START + "What is a join?"]
 
 
-def test_only_make_setup_downloads_the_model(
+def test_only_make_setup_downloads_the_models(
     real_code: None, capsys: pytest.CaptureFixture
 ) -> None:
-    assert embeddings.load_model().settings["local_files_only"] is True
+    for model in (embeddings, reranker):
+        assert model.load_model().settings["local_files_only"] is True
 
     download_models.main()
 
-    assert embeddings.load_model(download=True).settings["local_files_only"] is False
+    for model in (embeddings, reranker):
+        assert model.load_model(download=True).settings["local_files_only"] is False
     assert "ready" in capsys.readouterr().out

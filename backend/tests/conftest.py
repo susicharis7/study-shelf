@@ -14,9 +14,10 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import SessionLocal, make_engine
 from app.main import app
-from app.services import embeddings
+from app.services import embeddings, reranker
 
 REAL_EMBED_TEXTS = embeddings.embed_texts
+REAL_SCORE = reranker.score
 ALEMBIC_INI = Path(__file__).resolve().parent.parent / "alembic.ini"
 
 
@@ -82,6 +83,22 @@ def embedded(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
     monkeypatch.setattr(embeddings, "embed_texts", embed_texts)
     return asked
+
+
+@pytest.fixture
+def real_score() -> Callable:
+    return REAL_SCORE
+
+
+@pytest.fixture(autouse=True)
+def no_reranker(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Replace the reranker with an imitation that counts the words both texts share."""
+
+    def score(question: str, texts: Sequence[str]) -> list[float]:
+        words = set(question.lower().split())
+        return [float(len(words & set(text.lower().split()))) for text in texts]
+
+    monkeypatch.setattr(reranker, "score", score)
 
 
 @pytest.fixture
