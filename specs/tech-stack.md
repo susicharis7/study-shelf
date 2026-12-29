@@ -8,7 +8,7 @@ This stack is fixed. To change it, record the decision in [Decisions](#decisions
 |---|---|
 | Backend | Python 3.12, FastAPI, Pydantic |
 | Database access | SQLAlchemy 2, with Alembic for migrations |
-| Database | PostgreSQL 17 |
+| Database | PostgreSQL 17, with pgvector for the search by meaning |
 | Login | Email and password, 8-hour JWT in an httpOnly cookie, with server-side logout |
 | Frontend | React with Vite, in JavaScript |
 | Frontend state and pages | Zustand, React Router |
@@ -18,6 +18,7 @@ This stack is fixed. To change it, record the decision in [Decisions](#decisions
 | CI/CD | GitHub Actions |
 | Automation | n8n |
 | Agent access | MCP server inside the API, with the official MCP SDK for Python |
+| Ask | Search by meaning and by words, small models for embeddings and reranking inside the API, and free AI models at OpenRouter for the answers |
 | Infrastructure | Terraform |
 
 ## Repository layout
@@ -51,6 +52,14 @@ study-shelf/
 - Every endpoint that touches user data has a test with a second user.
 - The one exception to the first rule is `GET /api/digest`, which n8n uses for all students. Only a secret opens it, and it never sends the text of a note.
 
+### Ask
+
+- Only the question, the chat so far and the matching parts of the student's own notes go to OpenRouter. The page says so.
+- An answer that names no note as its source is not shown.
+- The AI model has no tools, and no setting, key or password is ever in the text it gets.
+- No request waits for an AI model while it holds a database connection.
+- Tests never call a real AI model. The rules are in the [Phase 8 spec](2026-12-29-ask/requirements.md).
+
 ### Login and logout
 
 - Passwords are stored only as Argon2 hashes.
@@ -73,10 +82,11 @@ Alembic migrations make every schema change. The app never creates tables on its
 | `note_tags` | Which tags are on which notes | `note_id`, `tag_id`, `user_id` |
 | `revoked_tokens` | Logged-out tokens | `jti`, `expires_at` |
 | `access_keys` | Keys for AI agents | `id`, `user_id`, `name`, `key_hash` |
+| `note_parts` | Parts of notes, prepared for Ask | `id`, `user_id`, `note_id`, `position`, `title`, `text`, `words`, `embedding` |
 
-- **One-to-many:** a user has many courses and tags, and a course has many notes.
+- **One-to-many:** a user has many courses and tags, a course has many notes, and a note has many parts.
 - **Many-to-many:** notes and tags, through `note_tags`.
-- The first five tables are the main data model. `revoked_tokens` only supports logout, and `access_keys` only the MCP server.
+- The first five tables are the main data model. `revoked_tokens` only supports logout, `access_keys` only the MCP server, and `note_parts` only Ask.
 - Foreign keys include `user_id`, so the database refuses a note that uses another user's course or tag.
 - Exact types, limits and delete rules are in the [Phase 2 spec](2026-12-23-database-schema/requirements.md).
 
@@ -143,7 +153,6 @@ frontend/src/
 
 | Question | Decided in |
 |---|---|
-| Search method and AI model for Ask | Phase 8 spec |
 | Hosting for the app, the database and n8n, with the web app and the API on the same site so the login cookie works | Phase 9 spec |
 
 ## Not used
@@ -172,3 +181,5 @@ frontend/src/
 | 2026-12-27 | n8n in Docker, which reads the due notes through the API with a secret | Set in the Phase 6 spec |
 | 2026-12-27 | The digest goes out by Gmail, with a test mode | Set in the Phase 6 spec |
 | 2026-12-27 | The MCP server is part of the API, and access keys show which student an agent works for | Set in the Phase 7 spec |
+| 2026-12-29 | Ask searches by meaning with pgvector and by words, and free models at OpenRouter write the answers | Set in the Phase 8 spec |
+| 2026-12-29 | The embedding model and the reranker run inside the API | They are free, have no daily limit and keep the notes at home until a question is asked |

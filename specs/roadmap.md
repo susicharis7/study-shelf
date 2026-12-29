@@ -124,10 +124,15 @@ All three have loading, empty and error states, on phone and computer screens.
 
 ## Phase 8: RAG (Ask)
 
-- An Ask page and endpoint that answer from the user's own notes
-- Links from each answer to the notes it used
+**Pull request 1: Ask API**
+- A search by meaning and by words in the user's own notes, with a reranker
+- An endpoint that answers from the notes it found and names them as sources
 - A clear reply when the notes do not contain the answer
-- Tests for sources, for a question with no answer and for a second user
+- Tests for sources, for a question with no answer, for a question that asks for secrets and for a second user
+
+**Pull request 2: Ask page**
+- A chat with follow-up questions
+- Links from each answer to the notes it used, and a page for one note
 
 **Done when** Ask answers with sources, and a test shows it never uses another user's notes.
 
@@ -138,6 +143,7 @@ All three have loading, empty and error states, on phone and computer screens.
 - n8n hosted online too, so the digest does not depend on a laptop
 - The digest and Ask working against the live app, and the MCP server connected to it
 - A limit on slow note searches, so one student can't slow down the app for the others
+- A limit on Ask questions, so one student can't use up the free questions of the day
 
 **Done when** Terraform creates the hosting, CI tests every pull request and deploys every merge, the live URL works, and the hosted n8n sends the digest from the live app.
 
