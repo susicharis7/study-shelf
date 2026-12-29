@@ -112,12 +112,13 @@ function Chat({ field }) {
 
   return (
     <>
-      {/* The keyboard can scroll it too. */}
+      {/* The keyboard can scroll it too. `relative` keeps the hidden texts inside, so the title above
+          and the field below never scroll away. */}
       <div
         tabIndex={0}
         role="region"
         aria-label="Questions and answers"
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 focus-visible:-outline-offset-3 md:px-6"
+        className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 focus-visible:-outline-offset-3 md:px-6"
       >
         {!last && <Intro />}
         {/* Screen readers read what is added to a `log`, also while the keyboard is in the field. */}

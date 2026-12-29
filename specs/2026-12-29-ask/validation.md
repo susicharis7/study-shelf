@@ -53,6 +53,7 @@ At <http://localhost:8000/docs>, logged in as the first example student from `ma
 
 - [ ] A question gets an answer, and every source link opens the right note
 - [ ] A follow-up question such as "And when do I use it?" is understood
+- [ ] After six questions, the title, **New chat** and the field are still in their places
 - [ ] A question that the notes don't answer gets the reply from the design, without sources
 - [ ] After opening a source, **Back to Ask** shows the same chat
 - [ ] **New chat**, a reload and logging out each remove the chat
