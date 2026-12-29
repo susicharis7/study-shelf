@@ -200,6 +200,16 @@ The tests replace all three AI models with simple imitations, so they need no in
 - An MCP tool for Ask. An agent already has `search_notes` and `read_note`
 - Answers from the internet or from the model's own knowledge
 
+## Weak spot: the free models
+
+Measured on 29 December 2026 with real questions:
+
+- **Slow:** most answers took 9 to 25 seconds, the slowest 44.
+- **Often busy:** without trying again, 7 of 12 questions failed. With it, 15 of 17 got an answer.
+- **Few:** 50 questions a day for all students together.
+
+**Next step:** after both pull requests of this phase are merged, Groq is tested with the same questions. The test compares the speed, the failed questions, the daily limit, the quality of the answers and what happens to the data. If Groq is better, this spec changes first, and the switch gets its own pull request.
+
 ## For Phase 9
 
 - The host needs PostgreSQL with pgvector, and about 550 MB of memory for the API. Many free hosts give 512 MB. If that is all there is, the reranker is the part to leave out.

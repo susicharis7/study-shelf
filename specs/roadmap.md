@@ -134,6 +134,8 @@ All three have loading, empty and error states, on phone and computer screens.
 - A chat with follow-up questions
 - Links from each answer to the notes it used, and a page for one note
 
+**After both:** compare Groq with OpenRouter for the answers, because the free models at OpenRouter are slow and often busy. If it is better, the switch gets its own pull request
+
 **Done when** Ask answers with sources, and a test shows it never uses another user's notes.
 
 ## Phase 9: Deployment and CI/CD
