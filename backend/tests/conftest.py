@@ -1,6 +1,7 @@
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
+from zlib import crc32
 
 import pytest
 from alembic import command
@@ -13,7 +14,9 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import SessionLocal, make_engine
 from app.main import app
+from app.services import embeddings
 
+REAL_EMBED_TEXTS = embeddings.embed_texts
 ALEMBIC_INI = Path(__file__).resolve().parent.parent / "alembic.ini"
 
 
@@ -52,6 +55,33 @@ def connection(engine: Engine) -> Iterator[Connection]:
         SessionLocal.configure(bind=connection, join_transaction_mode="create_savepoint")
         yield connection
         transaction.rollback()
+
+
+@pytest.fixture
+def real_embed_texts() -> Callable:
+    return REAL_EMBED_TEXTS
+
+
+@pytest.fixture(autouse=True)
+def embedded(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Replace the embedding model, and return the texts it was asked for.
+
+    In this imitation, each number counts some words, so texts that share words are similar.
+    """
+    asked: list[str] = []
+
+    def embed_texts(texts: Sequence[str]) -> list[list[float]]:
+        asked.extend(texts)
+        result = []
+        for one in texts:
+            numbers = [0.0] * 383 + [0.01]
+            for word in one.lower().split():
+                numbers[crc32(word.encode()) % 383] += 1
+            result.append(numbers)
+        return result
+
+    monkeypatch.setattr(embeddings, "embed_texts", embed_texts)
+    return asked
 
 
 @pytest.fixture

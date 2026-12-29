@@ -78,12 +78,12 @@ Branch: `feature/phase-8-ask-page`, started from `main` after pull request 1 is 
 
 | Folder | New files |
 |---|---|
-| `backend/app/` | `models/note_part.py`, `routers/ask.py`, `schemas/ask.py`, `services/parts.py`, `services/embeddings.py`, `services/note_search.py`, `services/reranker.py`, `services/openrouter.py`, `services/ask.py` |
+| `backend/app/` | `download_models.py`, `models/note_part.py`, `routers/ask.py`, `schemas/ask.py`, `services/parts.py`, `services/embeddings.py`, `services/note_search.py`, `services/reranker.py`, `services/openrouter.py`, `services/ask.py` |
 | `backend/migrations/versions/` | `0004_create_note_parts_table.py` |
-| `backend/tests/` | `test_note_parts.py`, `test_meaning_search.py`, `test_openrouter.py`, `test_ask.py` |
+| `backend/tests/` | `test_note_parts.py`, `test_prepare_notes.py`, `test_meaning_search.py`, `test_openrouter.py`, `test_ask.py` |
 | `frontend/src/` | `pages/ask/AskPage.jsx`, `pages/note/NotePage.jsx`, `stores/chat.js`, `components/answer/Answer.jsx`, and their tests |
 
-These files change: `app/config.py`, `app/main.py`, `app/models/__init__.py`, `app/services/notes.py`, `pyproject.toml`, `uv.lock`, `.env.example`, `tests/conftest.py`, `tests/test_migrations.py`, `scripts/db.sh`, `Makefile`, `.gitignore`, `ci.yml`, `App.jsx`, `Sidebar.jsx`, `NoteWindow.jsx`, `services/api.js` and `README.md`.
+These files change: `app/config.py`, `app/database.py`, `app/main.py`, `app/mcp_server.py` (shares one function with Ask), `app/models/__init__.py`, `app/services/notes.py`, `pyproject.toml`, `uv.lock`, `.env.example`, `tests/conftest.py`, `tests/test_mcp_server.py`, `tests/test_migrations.py`, `scripts/db.sh`, `Makefile`, `.gitignore`, `ci.yml`, `App.jsx`, `Sidebar.jsx`, `NoteWindow.jsx`, `services/api.js` and `README.md`.
 
 ## Libraries
 

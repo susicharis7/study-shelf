@@ -10,6 +10,8 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+# The AI models that run inside the API
+backend/.models/
 
 # Node
 node_modules/
