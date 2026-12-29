@@ -18,7 +18,7 @@ This stack is fixed. To change it, record the decision in [Decisions](#decisions
 | CI/CD | GitHub Actions |
 | Automation | n8n |
 | Agent access | MCP server inside the API, with the official MCP SDK for Python |
-| Ask | Search by meaning and by words, small models for embeddings and reranking inside the API, and free AI models at OpenRouter for the answers |
+| Ask | Search by meaning and by words, small models for embeddings and reranking inside the API, and AI models at Groq, on its free plan, for the answers |
 | Infrastructure | Terraform |
 
 ## Repository layout
@@ -54,7 +54,7 @@ study-shelf/
 
 ### Ask
 
-- Only the question, the chat so far and the matching parts of the student's own notes go to OpenRouter. The page says so.
+- Only the question, the chat so far and the matching parts of the student's own notes go to Groq. The page says so.
 - An answer that names no note as its source is not shown.
 - The AI model has no tools, and no setting, key or password is ever in the text it gets.
 - No request waits for an AI model while it holds a database connection.
@@ -181,5 +181,6 @@ frontend/src/
 | 2026-12-27 | n8n in Docker, which reads the due notes through the API with a secret | Set in the Phase 6 spec |
 | 2026-12-27 | The digest goes out by Gmail, with a test mode | Set in the Phase 6 spec |
 | 2026-12-27 | The MCP server is part of the API, and access keys show which student an agent works for | Set in the Phase 7 spec |
-| 2026-12-29 | Ask searches by meaning with pgvector and by words, and free models at OpenRouter write the answers | Set in the Phase 8 spec |
+| 2026-12-29 | Ask searches by meaning with pgvector and by words, and free AI models write the answers | Set in the Phase 8 spec |
 | 2026-12-29 | The embedding model and the reranker run inside the API | They are free, have no daily limit and keep the notes at home until a question is asked |
+| 2026-12-29 | Groq writes the answers instead of OpenRouter | Answers in about a second instead of 9 to 25, about 200 free questions a day instead of 50, and no training with the notes |
