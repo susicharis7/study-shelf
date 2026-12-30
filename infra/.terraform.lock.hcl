@@ -5,6 +5,7 @@ provider "registry.terraform.io/cloudflare/cloudflare" {
   version     = "5.30.0"
   constraints = "~> 5.30"
   hashes = [
+    "h1:NxMn7OFjTtzHfywm9ApG7ihXGUWTvHyYUlE7TfSDHbs=",
     "h1:vSJ8bXDo/TK1f7h+KN9rJ3E8drnKezOM0OQdgu17mkc=",
     "zh:12d72091aaa841671b1a9a5ef243ff444d8a4676e9bdaaca72e968db46030483",
     "zh:84755faf99bb35c55081f570d80abd737aa6ebdadc9ee98d509c7bf61b405a78",
@@ -23,6 +24,7 @@ provider "registry.terraform.io/digitalocean/digitalocean" {
   constraints = "~> 2.115"
   hashes = [
     "h1:Kule7A6ps8zsMxBevXsboBw2Sb03VAVtdx68ev5ovF0=",
+    "h1:NWu7jRlmjf+boY/JlA1L0eY/gTyIo5SMyLd1tEtcfHI=",
     "zh:1fd4066760c314fecde3041acc3f517947493413a7fe389b662d177436a7ccb7",
     "zh:271b0848128304bc566a1a205ca01e729b31111a9d33cabe8400b9c5c7c91fce",
     "zh:2f0d0fe110a10a68baffd3fa37dd41bbeae9b9f81ee27d75278a98645f28c803",
