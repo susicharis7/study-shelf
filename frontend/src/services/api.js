@@ -2,6 +2,8 @@ const API_URL = import.meta.env.VITE_API_URL
 const TIMEOUT_MS = 10_000
 // An AI model writes the answer, and new notes are prepared first.
 const ASK_TIMEOUT_MS = 120_000
+// The API waits up to 20 seconds until the email is sent.
+const LINK_TIMEOUT_MS = 30_000
 
 /** Where an AI agent connects. It is part of the same API. */
 export const MCP_URL = API_URL?.replace(/\/api$/, '/mcp')
@@ -107,6 +109,25 @@ export function createKey(name) {
 
 export function deleteKey(id) {
   return request(`/keys/${id}`, { method: 'DELETE' })
+}
+
+/** Whether the daily email is on, and whether the address is confirmed: `{ on, confirmed }`. */
+export function getDailyEmail() {
+  return request('/daily-email')
+}
+
+export function setDailyEmail(on) {
+  return request('/daily-email', { method: 'PUT', body: { on } })
+}
+
+/** Sends the student an email with a link that confirms the address. */
+export function sendConfirmLink() {
+  return request('/daily-email/link', { method: 'POST', timeout: LINK_TIMEOUT_MS })
+}
+
+/** `token` is the text from that link. This needs no login. */
+export function confirmEmail(token) {
+  return request('/daily-email/confirm', { method: 'POST', body: { token } })
 }
 
 /** `history` has the questions before this one with their answers, oldest first. */
