@@ -98,35 +98,39 @@ def require_local_database(host: str) -> None:
         raise SystemExit("Example data can be loaded only into a local database.")
 
 
+def add_user(db: Session, email: str, password: str, courses: dict, today: date) -> None:
+    user = User(email=email, password_hash=hash_password(password))
+    db.add(user)
+    db.flush()
+
+    tags: dict[str, Tag] = {}
+    for course_name, notes in courses.items():
+        course = Course(user_id=user.id, name=course_name)
+        db.add(course)
+        db.flush()
+        for title, body, status, days, tag_names in notes:
+            for name in tag_names:
+                tags.setdefault(name, Tag(user_id=user.id, name=name))
+            db.add(
+                Note(
+                    user_id=user.id,
+                    course_id=course.id,
+                    title=title,
+                    body=body,
+                    status=status,
+                    review_due_date=None if days is None else today + timedelta(days=days),
+                    tags=[tags[name] for name in tag_names],
+                )
+            )
+
+
 def seed(db: Session, password: str, today: date) -> None:
     """Replace the example users and all their data."""
     # The database deletes their courses, notes and tags too.
     db.execute(delete(User).where(User.email.in_(SEED_DATA)))
 
     for email, courses in SEED_DATA.items():
-        user = User(email=email, password_hash=hash_password(password))
-        db.add(user)
-        db.flush()
-
-        tags: dict[str, Tag] = {}
-        for course_name, notes in courses.items():
-            course = Course(user_id=user.id, name=course_name)
-            db.add(course)
-            db.flush()
-            for title, body, status, days, tag_names in notes:
-                for name in tag_names:
-                    tags.setdefault(name, Tag(user_id=user.id, name=name))
-                db.add(
-                    Note(
-                        user_id=user.id,
-                        course_id=course.id,
-                        title=title,
-                        body=body,
-                        status=status,
-                        review_due_date=None if days is None else today + timedelta(days=days),
-                        tags=[tags[name] for name in tag_names],
-                    )
-                )
+        add_user(db, email, password, courses, today)
     db.commit()
 
 
