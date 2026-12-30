@@ -17,7 +17,7 @@ from app import database
 from app.config import settings
 from app.database import SessionLocal, make_engine
 from app.main import app
-from app.services import ask_limits, embeddings, groq, note_search, parts, reranker
+from app.services import ask_limits, daily_email, embeddings, groq, note_search, parts, reranker
 
 REAL_EMBED_TEXTS = embeddings.embed_texts
 REAL_SCORE = reranker.score
@@ -141,6 +141,13 @@ def new_locks(monkeypatch: pytest.MonkeyPatch) -> None:
 def new_limits(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(ask_limits, "asked", Counter())
     monkeypatch.setattr(ask_limits, "running", set())
+    monkeypatch.setattr(daily_email, "links", Counter())
+
+
+@pytest.fixture(autouse=True)
+def no_n8n(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No test may ask a real n8n for an email, even if one is running."""
+    monkeypatch.setattr(settings, "n8n_confirm_url", "")
 
 
 @pytest.fixture

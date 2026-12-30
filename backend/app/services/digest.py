@@ -29,7 +29,10 @@ def today() -> date:
 
 
 def find_due_notes(db: Session, today: date) -> list[dict[str, Any]]:
-    """Return each student who has notes that are overdue or due soon, with only their own notes."""
+    """Return the students who get the daily email and have notes that are overdue or due soon.
+
+    Each one has only their own notes.
+    """
     rows = db.execute(
         select(
             User.email,
@@ -41,6 +44,7 @@ def find_due_notes(db: Session, today: date) -> list[dict[str, Any]]:
         .join(User, User.id == Note.user_id)
         .join(Course, Course.id == Note.course_id)
         # A note without a date is left out too, because NULL is never smaller.
+        .where(User.daily_email, User.email_confirmed_at.is_not(None))
         .where(Note.status != "done", Note.review_due_date <= today + timedelta(days=DAYS_AHEAD))
         .order_by(User.email, Note.review_due_date, func.lower(Note.title), Note.id)
     )

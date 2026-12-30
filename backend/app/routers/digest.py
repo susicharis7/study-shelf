@@ -16,5 +16,8 @@ router = APIRouter(
 
 @router.get("", response_model=DigestResponse)
 def get_digest(db: Database) -> dict[str, Any]:
-    """The notes of **all** students that are overdue or due in the next 3 days. For n8n only."""
+    """The notes that are overdue or due in the next 3 days, of **all** students who get the email.
+
+    For n8n only.
+    """
     return {"students": digest.find_due_notes(db, digest.today())}

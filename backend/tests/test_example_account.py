@@ -21,6 +21,8 @@ def test_the_account_can_log_in_and_has_the_example_notes(db: Session, client: T
     notes = client.get("/api/notes").json()
     assert notes["total"] == 4
     assert "Joins" in {note["title"] for note in notes["items"]}
+    # Nobody has confirmed this address.
+    assert client.get("/api/daily-email").json() == {"on": False, "confirmed": False}
 
 
 def test_an_existing_account_is_refused_and_stays_as_it_is(

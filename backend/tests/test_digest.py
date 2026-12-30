@@ -3,8 +3,11 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import func, update
+from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.models import User
 from app.services import digest
 
 TODAY = date(2026, 12, 28)
@@ -15,6 +18,19 @@ AMINA, TARIK = "amina@example.com", "tarik@example.com"
 def clock(monkeypatch: pytest.MonkeyPatch) -> None:
     """In Sarajevo it is already 28 December, half an hour after midnight. In UTC it is not."""
     monkeypatch.setattr(digest, "now", lambda: datetime(2026, 12, 27, 23, 30, tzinfo=UTC))
+
+
+def choose_email(db: Session, email: str, on: bool, confirmed: bool) -> None:
+    confirmed_at = func.now() if confirmed else None
+    values = {"daily_email": on, "email_confirmed_at": confirmed_at}
+    db.execute(update(User).where(User.email == email).values(values))
+    db.commit()
+
+
+@pytest.fixture(autouse=True)
+def both_want_the_email(db: Session, student: TestClient, other_student: TestClient) -> None:
+    for email in (AMINA, TARIK):
+        choose_email(db, email, on=True, confirmed=True)
 
 
 @pytest.fixture
@@ -59,6 +75,23 @@ def test_only_overdue_notes_and_notes_due_within_three_days_are_listed(
         ("Due in 3", 3),
     ]
     assert amina["total"] == 4
+
+
+@pytest.mark.parametrize(("on", "confirmed"), [(False, False), (False, True), (True, False)])
+def test_only_students_who_turned_it_on_and_confirmed_their_address_are_listed(
+    db: Session,
+    student: TestClient,
+    other_student: TestClient,
+    n8n: TestClient,
+    on: bool,
+    confirmed: bool,
+) -> None:
+    for client in (student, other_student):
+        add_note(client, add_course(client), "Now", 0)
+
+    choose_email(db, AMINA, on, confirmed)
+
+    assert [one["email"] for one in get_students(n8n)] == [TARIK]
 
 
 def test_done_notes_are_never_listed(student: TestClient, n8n: TestClient) -> None:
