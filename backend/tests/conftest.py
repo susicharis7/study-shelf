@@ -1,4 +1,5 @@
 import asyncio
+from collections import Counter
 from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
@@ -16,7 +17,7 @@ from app import database
 from app.config import settings
 from app.database import SessionLocal, make_engine
 from app.main import app
-from app.services import embeddings, groq, note_search, parts, reranker
+from app.services import ask_limits, embeddings, groq, note_search, parts, reranker
 
 REAL_EMBED_TEXTS = embeddings.embed_texts
 REAL_SCORE = reranker.score
@@ -31,7 +32,7 @@ def require_test_database(name: str) -> str:
     return name
 
 
-def alembic_config(connection: Connection) -> Config:
+def alembic_config(connection: Connection | None) -> Config:
     config = Config(ALEMBIC_INI)
     config.attributes["connection"] = connection
     return config
@@ -134,6 +135,12 @@ def new_locks(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(module, "one_at_a_time", asyncio.Lock())
     places = asyncio.Semaphore(database.MAX_CONNECTIONS)
     monkeypatch.setattr(database, "free_connections", places)
+
+
+@pytest.fixture(autouse=True)
+def new_limits(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ask_limits, "asked", Counter())
+    monkeypatch.setattr(ask_limits, "running", set())
 
 
 @pytest.fixture

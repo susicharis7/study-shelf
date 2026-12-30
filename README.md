@@ -4,9 +4,9 @@ A personal study library for students. Keep notes for each course, organize them
 
 This is the course project for IT 502 AI-Driven Software Engineering at International Burch University. It is built phase by phase from written specs.
 
-**Status:** Phase 8, Ask. In the browser you can register, log in, organize courses and tags, and write, edit, delete and filter your notes. An n8n workflow emails students the notes that are due for review. An AI agent, such as Claude Code, can search, read and add notes with an access key that you create in the app. On the Ask page you can ask questions about your own notes, and each answer links to the notes it used. See the [roadmap](specs/roadmap.md).
+**Status:** Phase 9, Deployment and CI/CD. In the browser you can register, log in, organize courses and tags, and write, edit, delete and filter your notes. An n8n workflow emails students the notes that are due for review. An AI agent, such as Claude Code, can search, read and add notes with an access key that you create in the app. On the Ask page you can ask questions about your own notes, and each answer links to the notes it used. Every merge to `main` is tested and put online by GitHub Actions. See the [roadmap](specs/roadmap.md).
 
-**Built with:** FastAPI, React with Vite, Tailwind CSS, PostgreSQL with pgvector, n8n, the MCP SDK for Python, small AI models inside the API, and AI models at Groq.
+**Built with:** FastAPI, React with Vite, Tailwind CSS, PostgreSQL with pgvector, n8n, the MCP SDK for Python, small AI models inside the API, and AI models at Groq. The live app runs in Docker on a server that Terraform creates.
 
 ## What you need
 
@@ -204,7 +204,17 @@ To check the code style:
 make lint
 ```
 
-GitHub Actions runs both on every pull request.
+GitHub Actions runs both on every pull request. It also checks the Terraform files and builds the Docker images.
+
+## The live app
+
+Every merge to `main` goes online by itself:
+
+1. GitHub Actions runs all tests again and builds the Docker images.
+2. The server saves the database, updates the tables and starts the new version. If that version doesn't start, the one before it comes back.
+3. GitHub Actions checks from outside that the app answers.
+
+The [guide for the live app](infra/README.md) has every step, from the first server to loading a backup.
 
 ## Look at the database
 
@@ -232,6 +242,7 @@ The tables are under **Schemas → public**. The local database accepts connecti
 | `make web` | `npm run dev` in `frontend/` |
 | `make n8n`, `make n8n-stop` | `scripts/n8n.sh start`, `scripts/n8n.sh stop` |
 | `make n8n-import` | `scripts/n8n.sh import`, which loads the workflows from `n8n/workflows/` |
+| `make live-…` | `scripts/live.sh`, the owner's commands for the [live app](infra/README.md) |
 | `make test` | `uv run pytest` in `backend/`, `npm test` in `frontend/` |
 | `make lint` | `uv run ruff check .` and `uv run ruff format --check .` in `backend/`, `npm run lint` in `frontend/` |
 
@@ -242,5 +253,7 @@ The tables are under **Schemas → public**. The local database accepts connecti
 | [backend](backend) | The API, database migrations and tests |
 | [frontend](frontend) | The web app and its tests |
 | [n8n](n8n) | The workflows for the review reminder and their guide |
-| [scripts](scripts) | The scripts for the local database, settings and n8n |
+| [deploy](deploy) | The Docker images, and the scripts that run on the server |
+| [infra](infra) | The Terraform files for the server, and the guide for the live app |
+| [scripts](scripts) | The scripts for the local database, settings, n8n and the live app |
 | [specs](specs) | The mission, tech stack, roadmap and one spec for each phase |

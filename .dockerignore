@@ -1,0 +1,15 @@
+# Only these go into the images, so no .env file or key can end up in one.
+*
+!backend/app
+!backend/migrations
+!backend/alembic.ini
+!backend/pyproject.toml
+!backend/uv.lock
+!frontend/src
+!frontend/index.html
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/vite.config.js
+!deploy/Caddyfile
+**/__pycache__
+**/test

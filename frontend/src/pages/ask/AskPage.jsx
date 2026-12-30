@@ -14,13 +14,16 @@ import { useChat } from '../../stores/chat'
 import { useShelf } from '../../stores/shelf'
 
 const QUESTION_LENGTH = 500
-/** The status of a question that the API can't read. */
+/** The status of a question that the API can't read, and of one too many for today. */
 const WRONG = 422
+const NONE_LEFT = 429
 
 function explain(status) {
   if (status === 503) {
     return "Ask can't answer right now. The AI models are busy, or today's free questions are used up."
   }
+  if (status === NONE_LEFT) return "You've asked 20 questions today. You can ask again tomorrow."
+  if (status === 409) return 'Your last question is still being answered. Please wait a moment.'
   if (status === WRONG) return "This question has characters that can't be used."
   if (status === 401) return 'Your login had expired.'
   return UNREACHABLE
@@ -71,7 +74,7 @@ function Turn({ turn, onRetry }) {
               <TriangleAlert size={20} className="mt-0.5 flex-none text-red" />
               {explain(error)}
             </p>
-            {onRetry && error !== WRONG && (
+            {onRetry && error !== WRONG && error !== NONE_LEFT && (
               <div>
                 <Button look="quiet" onClick={onRetry}>
                   Try again

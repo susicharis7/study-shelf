@@ -1,0 +1,3 @@
+# Copy this file to terraform.tfvars and fill it in. Git ignores the copy.
+domain             = "example.com"
+cloudflare_zone_id = "the Zone ID from the page of the domain at Cloudflare"

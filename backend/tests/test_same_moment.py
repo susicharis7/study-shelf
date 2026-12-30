@@ -4,6 +4,7 @@ import asyncio
 import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
+from contextlib import nullcontext
 
 import pytest
 from fastapi.testclient import TestClient
@@ -15,7 +16,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import SessionLocal
 from app.main import app
-from app.services import groq, note_search, parts, reranker
+from app.services import ask_limits, groq, note_search, parts, reranker
 from tests.conftest import Agent
 
 # Every change of a student starts by locking the student's row.
@@ -277,6 +278,8 @@ def test_other_requests_work_while_many_answers_are_waiting(
     monkeypatch.setattr(settings, "groq_models", "first")
     waiting = 0
     everyone_waits, may_answer = asyncio.Event(), asyncio.Event()
+    # Here one student stands for many, who could all ask at the same time.
+    monkeypatch.setattr(ask_limits, "one_question", lambda _: nullcontext())
 
     async def slow(_: object) -> str:
         nonlocal waiting
@@ -305,6 +308,46 @@ def test_other_requests_work_while_many_answers_are_waiting(
             server.portal.call(may_answer.set)
         answers = [one.result(timeout=5).json()["answer"] for one in questions]
     assert answers == ["Rows [1]."] * 16
+
+
+def test_a_second_question_waits_for_the_answer_to_the_first(
+    student: TestClient,
+    other_student: TestClient,
+    shelf: dict[str, int],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "groq_api_key", SecretStr("key"))
+    monkeypatch.setattr(settings, "groq_models", "first")
+    asked, may_answer = asyncio.Event(), asyncio.Event()
+
+    async def slow(_: object) -> str:
+        asked.set()
+        await may_answer.wait()
+        return "Rows [1]."
+
+    monkeypatch.setattr(groq, "write_answer", slow)
+    mine, theirs = (
+        {"Cookie": f"study_shelf_login={one.cookies['study_shelf_login']}"}
+        for one in (student, other_student)
+    )
+    with TestClient(app, base_url="https://testserver") as server, ThreadPoolExecutor() as pool:
+
+        def ask(cookie: dict[str, str]) -> Response:
+            return server.post("/api/ask", json={"question": "Joins?"}, headers=cookie)
+
+        first = pool.submit(ask, mine)
+        try:
+            server.portal.call(lambda: asyncio.wait_for(asked.wait(), 5))
+            second = pool.submit(ask, mine).result(timeout=5)
+            other = pool.submit(ask, theirs).result(timeout=5)
+        finally:
+            server.portal.call(may_answer.set)
+
+        assert first.result(timeout=5).json()["answer"] == "Rows [1]."
+        assert second.status_code == 409
+        assert second.json() == {"detail": "Your last question is still being answered"}
+        assert other.status_code == 200
+        assert ask(mine).status_code == 200
 
 
 def test_a_note_is_deleted_while_a_question_prepares_it(

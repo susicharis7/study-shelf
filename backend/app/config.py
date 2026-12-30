@@ -1,4 +1,5 @@
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -22,6 +23,7 @@ class Settings(BaseSettings):
     db_name: str
     test_db_name: str = ""
     cors_origins: str
+    app_url: str
     jwt_secret: SecretStr = Field(min_length=32)
     digest_secret: SecretStr = Field(min_length=32)
     cookie_secure: bool = True
@@ -44,6 +46,11 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return split(self.cors_origins)
+
+    @property
+    def app_host(self) -> str:
+        """The address of the app without `https://`, as a browser or an agent sends it."""
+        return urlsplit(self.app_url).netloc
 
     @property
     def groq_model_list(self) -> list[str]:

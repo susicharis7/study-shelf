@@ -14,6 +14,7 @@ def make_settings(
         db_password=password,
         db_name="shelf",
         cors_origins="http://one.test, http://two.test",
+        app_url="https://shelf.test/",
         jwt_secret=jwt_secret,
         digest_secret=digest_secret,
     )
@@ -33,6 +34,10 @@ def test_the_password_is_optional_and_never_shown() -> None:
 
 def test_cors_origins_are_split_on_commas() -> None:
     assert make_settings("").cors_origin_list == ["http://one.test", "http://two.test"]
+
+
+def test_the_host_is_the_address_without_the_rest() -> None:
+    assert make_settings("").app_host == "shelf.test"
 
 
 @pytest.mark.parametrize("name", ["jwt_secret", "digest_secret"])

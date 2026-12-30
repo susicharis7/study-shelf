@@ -132,11 +132,48 @@ The schedule runs only while your computer, n8n and the API are on. A missed dig
 
 Importing replaces both workflows, switches them off and empties the addresses, so repeat steps 5 and 6. Your credentials stay.
 
+## On the server
+
+The live app has its own n8n, so the reminder doesn't depend on your computer. First [put the app online](../infra/README.md). Then:
+
+1. In your client in the [Google Cloud console](https://console.cloud.google.com), add a second **Authorized redirect URI**. Keep the first one.
+
+   ```text
+   http://localhost:5679/rest/oauth2-credential/callback
+   ```
+
+2. Open the way to n8n on the server, and leave this terminal open. Only you can do this, because it goes through SSH.
+
+   ```bash
+   make live-n8n
+   ```
+
+3. Open <http://localhost:5679> and create the owner account. It is separate from the one on your computer.
+4. Add the `Gmail` credential, as in [step 2](#2-let-n8n-send-with-gmail). The Client ID and Client secret are the same.
+5. In a second terminal, copy the server's own secret. It is not the one from `backend/.env`.
+
+   ```bash
+   make live-secret
+   ```
+
+   Add the `Study Shelf API` credential with it, as in [step 3](#3-let-n8n-ask-for-the-due-notes).
+
+6. Load the workflows. This also fills in the addresses of the live app.
+
+   ```bash
+   make live-n8n-import
+   ```
+
+7. Choose your credentials and fill in the addresses, as in [step 5](#5-choose-your-credentials) and [step 6](#6-fill-in-the-addresses). **Leave `send_to_users` off** until students can choose the daily email in the app.
+8. Publish the alert, then the digest.
+
+Loading the workflows again replaces them, as on your computer.
+
 ## If something doesn't work
 
 | What you see | What to do |
 |---|---|
-| `Port 5678 is already used by another program` | Stop the other program, then run `make n8n` again |
+| `Port 5678 is already used by another program` | Stop the other program, then run `make n8n` again. For port 5679, it is usually another `make live-n8n` |
 | Google shows `redirect_uri_mismatch` | Compare the redirect address with step 2. A change can take a few minutes to work |
 | `Fill in test_recipient in the Settings node` | Fill in the address in step 6, and check that the setting is still named `test_recipient` |
 | **Get due notes** says the connection was refused | Start the API with `make api` |

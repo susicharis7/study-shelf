@@ -63,3 +63,101 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  deployment-files:
+    name: Deployment files
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+      - run: terraform -chdir=infra fmt -check
+      - run: terraform -chdir=infra init -backend=false -input=false -lockfile=readonly
+      - run: terraform -chdir=infra validate
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build the API image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: deploy/api.Dockerfile
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+      - name: Build the web image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: deploy/web.Dockerfile
+          build-args: VITE_API_URL=https://${{ vars.DOMAIN || 'example.com' }}/api
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
+  # Only after a merge. `make live-github` saves DEPLOY_KEY, DOMAIN and SERVER_KEY in GitHub.
+  deploy:
+    name: Deploy
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [backend, frontend, deployment-files]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      DOMAIN: ${{ vars.DOMAIN }}
+    steps:
+      - name: Check the settings
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          SERVER_KEY: ${{ vars.SERVER_KEY }}
+        run: |
+          if [ -z "$DOMAIN" ] || [ -z "$DEPLOY_KEY" ] || [ -z "$SERVER_KEY" ]; then
+            echo "::error::GitHub doesn't know the server yet. Run make live-github."
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      # The job above has just built the same images, so these come from its cache.
+      - name: Store the API image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: deploy/api.Dockerfile
+          push: true
+          tags: ghcr.io/${{ github.repository }}-api:${{ github.sha }}
+          cache-from: type=gha,scope=api
+      - name: Store the web image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: deploy/web.Dockerfile
+          build-args: VITE_API_URL=https://${{ vars.DOMAIN }}/api
+          push: true
+          tags: ghcr.io/${{ github.repository }}-web:${{ github.sha }}
+          cache-from: type=gha,scope=web
+      - name: Put this commit online
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          SERVER_KEY: ${{ vars.SERVER_KEY }}
+          # The server gets the images with it. It stops working when this job ends.
+          IMAGES_PASSWORD: ${{ github.token }}
+        run: |
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" >"$RUNNER_TEMP/key"
+          printf '%s\n' "$DOMAIN $SERVER_KEY" >"$RUNNER_TEMP/server"
+          printf '%s' "$IMAGES_PASSWORD" |
+            ssh -T -i "$RUNNER_TEMP/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+              -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/server" \
+              -o ServerAliveInterval=15 "deploy@$DOMAIN" "$GITHUB_SHA"
+      - name: Check the app from outside
+        run: |
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 10 \
+            --fail --retry 12 --retry-delay 5 --retry-all-errors \
+            "https://$DOMAIN/api/health") || true
+          echo "https://$DOMAIN/api/health answered $status"
+          [ "$status" = 200 ]

@@ -1,4 +1,5 @@
-.PHONY: setup db db-stop migrate seed api web n8n n8n-stop n8n-import test test-api test-web lint lint-api lint-web
+.PHONY: setup db db-stop migrate seed api web n8n n8n-stop n8n-import test test-api test-web lint lint-api lint-web \
+	live-keys live-github live-groq live-example live-n8n live-n8n-import live-secret live-logs
 
 setup: ## Install packages, add missing settings and download the models for Ask
 	cd backend && uv sync
@@ -50,3 +51,29 @@ lint-api:
 
 lint-web:
 	cd frontend && npm run lint
+
+# The live app. The steps in the right order are in infra/README.md.
+
+live-keys: ## Create the two SSH keys, once
+	@scripts/live.sh keys
+
+live-github: ## Save the deploy key, the domain and the server's identity in GitHub
+	@scripts/live.sh github
+
+live-groq: ## Ask for the Groq key and save it on the server
+	@scripts/live.sh groq
+
+live-example: ## Add an account with the example notes to the live app
+	@scripts/live.sh example
+
+live-n8n: ## Open n8n of the server on port 5679
+	@scripts/live.sh n8n
+
+live-n8n-import: ## Load the workflows into n8n of the server, switched off
+	@scripts/live.sh n8n-import
+
+live-secret: ## Copy DIGEST_SECRET of the server, without showing it
+	@scripts/live.sh secret
+
+live-logs: ## Show the newest messages of all parts
+	@scripts/live.sh logs

@@ -1,0 +1,98 @@
+# Everything that runs on the server. The settings are in /opt/study-shelf/settings.env there.
+name: study-shelf
+
+x-common: &common
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  web:
+    <<: *common
+    image: ${IMAGES:?}-web:${VERSION:?}
+    environment:
+      DOMAIN: ${DOMAIN:?}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - certificates:/data
+    healthcheck:
+      # Caddy's own page for its settings. It answers only inside the container.
+      test: wget -q -O /dev/null http://127.0.0.1:2019/config/
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+    networks: [public]
+    mem_limit: 128m
+
+  api:
+    <<: *common
+    image: ${IMAGES:?}-api:${VERSION:?}
+    environment:
+      DB_HOST: db
+      DB_USER: study_shelf
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      DB_NAME: study_shelf
+      JWT_SECRET: ${JWT_SECRET:?}
+      DIGEST_SECRET: ${DIGEST_SECRET:?}
+      APP_URL: ${APP_URL:-https://$DOMAIN}
+      CORS_ORIGINS: ${APP_URL:-https://$DOMAIN}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODELS: openai/gpt-oss-120b,qwen/qwen3.8-27b
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [public, data]
+    mem_limit: 900m
+
+  db:
+    <<: *common
+    image: pgvector/pgvector:1.0.0-pg17
+    # Without the details of an error, because they can contain the email of a student.
+    command: postgres -c log_error_verbosity=terse
+    environment:
+      POSTGRES_USER: study_shelf
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+      POSTGRES_DB: study_shelf
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -h localhost -U study_shelf
+      interval: 5s
+      start_period: 30s
+      start_interval: 1s
+    networks: [data]
+    mem_limit: 256m
+
+  # It runs the code of the workflows itself. This version still can, a later one may need a
+  # second container for it.
+  n8n:
+    <<: *common
+    image: docker.io/n8nio/n8n:3.7.6
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?}
+      # The owner opens it through SSH, at this address.
+      N8N_EDITOR_BASE_URL: http://localhost:5679
+      WEBHOOK_URL: http://localhost:5679
+      N8N_SECURE_COOKIE: "false"
+      GENERIC_TIMEZONE: Europe/Sarajevo
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_COMMUNITY_PACKAGES_ENABLED: "false"
+    # Only this computer can reach it.
+    ports: ["127.0.0.1:5679:5678"]
+    volumes:
+      - n8n:/home/node/.n8n
+    networks: [public]
+    mem_limit: 800m
+
+networks:
+  public:
+  # The database can't reach the internet, and only the API can reach the database.
+  data: { internal: true }
+
+volumes:
+  certificates:
+  database:
+  n8n:

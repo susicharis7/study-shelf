@@ -213,6 +213,7 @@ test('a follow-up question is sent with the last four that have an answer', asyn
 
 test.each([
   [[503, {}], "Ask can't answer right now."],
+  [[409, {}], 'Your last question is still being answered. Please wait a moment.'],
   [undefined, "Study Shelf isn't answering."],
 ])('after a problem, the question stays and can be tried again', async (answer, reason) => {
   answers({ 'POST /ask': answer })
@@ -239,6 +240,17 @@ test('only the last question can be tried again', async () => {
 
   await waitFor(() => expect(chat().getAllByText(/Ask can't answer right now/)).toHaveLength(2))
   expect(chat().getAllByRole('button', { name: 'Try again' })).toHaveLength(1)
+})
+
+test('after the last question of the day there is no **Try again**', async () => {
+  answers({ 'POST /ask': [429, {}] })
+  await open()
+  ask('One too many?')
+
+  const reason = "You've asked 20 questions today. You can ask again tomorrow."
+  expect(await chat().findByText(reason)).toBeInTheDocument()
+  expect(chat().getByText('One too many?')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
 })
 
 test('a question that the API can not read has no **Try again**', async () => {

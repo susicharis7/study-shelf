@@ -30,7 +30,7 @@ Study Shelf is built in the 10 phases required by the course. The finished, depl
 
 Phases 1 to 5 need no new course material. Phases 6 to 9 start when their course material arrives, or right after the previous phase if it is late.
 
-**Before Phase 9 starts:** the GitHub Student Pack is claimed and the hosting accounts are ready, so the deployment days are not spent waiting for approval.
+**Before the first deploy in Phase 9:** the DigitalOcean account and the domain are ready, so the deployment days are not spent waiting for approval.
 
 ---
 
@@ -122,7 +122,7 @@ All three have loading, empty and error states, on phone and computer screens.
 
 **Done when** all the tools work from Claude Code, including the one that writes, and the tests pass.
 
-## Phase 8: RAG (Ask)
+## Phase 8: RAG (Ask) ✅
 
 **Pull request 1: Ask API**
 - A search by meaning and by words in the user's own notes, with a reranker
@@ -139,12 +139,17 @@ All three have loading, empty and error states, on phone and computer screens.
 
 ## Phase 9: Deployment and CI/CD
 
-- Terraform for the hosting
+**Pull request 1: Deployment**
+- Terraform for one server at DigitalOcean
 - Automatic deployment of every merge to `main`, followed by a health check
-- n8n hosted online too, so the digest does not depend on a laptop
+- n8n on the same server, so the digest does not depend on a laptop
 - The digest and Ask working against the live app, and the MCP server connected to it
 - A limit on slow note searches, so one student can't slow down the app for the others
 - A limit on Ask questions, so one student can't use up the free questions of the day
+
+**Pull request 2: Daily email**
+- A switch for the daily review email, off at first
+- A link that confirms the address before the first email
 
 **Done when** Terraform creates the hosting, CI tests every pull request and deploys every merge, the live URL works, and the hosted n8n sends the digest from the live app.
 
