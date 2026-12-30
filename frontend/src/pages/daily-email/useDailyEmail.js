@@ -4,8 +4,10 @@ import { useComeBack } from '../../stores/useComeBack'
 
 /**
  * The switch of the daily email.
- * `status` is loading, failed or ready. `link` is null until this page asks for one, then sending,
- * sent, failed or noneLeft. `notSaved` is true when the last click on the switch changed nothing.
+ * `status` is loading, failed or ready. `notSaved` is true when the last click on the switch
+ * changed nothing. `link` is null, or one of these:
+ * - earlier: the student asked for one before opening this page, so nobody knows if it arrived
+ * - sending, sent, failed or noneLeft: what happened to the last one from this page
  */
 export function useDailyEmail() {
   const [status, setStatus] = useState('loading')
@@ -24,7 +26,11 @@ export function useDailyEmail() {
       .catch(() => null)
       .then((answer) => {
         if (request === newest.current) {
-          if (answer) setSaved(answer)
+          if (answer) {
+            setSaved(answer)
+            setNotSaved(false)
+            if (answer.on && !answer.confirmed) setLink((now) => now ?? 'earlier')
+          }
           // A switch that is already there stays.
           setStatus((now) => (answer || now === 'ready' ? 'ready' : 'failed'))
         }
@@ -35,8 +41,14 @@ export function useDailyEmail() {
   useEffect(() => {
     load()
   }, [load])
+
   // The link is often opened in another tab.
-  useComeBack(load)
+  const comeBack = useCallback(() => {
+    // It can be the next day, with new links.
+    setLink((now) => (now === 'noneLeft' ? 'earlier' : now))
+    load()
+  }, [load])
+  useComeBack(comeBack)
 
   function tryAgain() {
     setStatus('loading')
@@ -46,6 +58,7 @@ export function useDailyEmail() {
   async function sendLink() {
     if (link === 'sending') return
     setLink('sending')
+    setNotSaved(false)
     try {
       await sendConfirmLink()
       setLink('sent')
@@ -53,7 +66,7 @@ export function useDailyEmail() {
       if (error.status === 409) {
         // Usually confirmed or turned off in another tab, and then no link is needed.
         const now = await load()
-        setLink(now?.on && !now.confirmed ? 'failed' : null)
+        setLink(now && !(now.on && !now.confirmed) ? null : 'earlier')
       } else {
         setLink(error.status === 429 ? 'noneLeft' : 'failed')
       }
@@ -73,7 +86,8 @@ export function useDailyEmail() {
     setNotSaved(answer?.on !== on)
     setWanted(null)
     // Not again after a quick off and on: a student gets only 3 links a day.
-    if (on && answer?.on && !answer.confirmed && link !== 'sent') sendLink()
+    const hasLink = link === 'sent' || link === 'earlier'
+    if (on && answer?.on && !answer.confirmed && !hasLink) sendLink()
   }
 
   return {

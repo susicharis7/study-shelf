@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
-import { beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import {
   answers,
   click,
@@ -19,6 +19,9 @@ const NEVER = new Promise(() => {})
 const SEND = 'POST /daily-email/link'
 const ONE_STEP = `One step left. Open the link we sent to ${USER.email}. It works for 24 hours.`
 
+const EARLIER = `One step left. Open the link in our email to ${USER.email}. No email, or is it older`
+const NONE_LEFT = `One step left. We've sent 3 links to ${USER.email} today. Open the newest one`
+
 const theSwitch = () => screen.getByRole('switch', { name: 'Send me a daily review email' })
 const main = () => screen.getByRole('main')
 const sentStates = () => requests('PUT /daily-email').map(({ body }) => JSON.parse(body))
@@ -32,6 +35,8 @@ beforeEach(() => {
   resetApi()
   answers({ 'GET /auth/me': [200, USER] })
 })
+
+afterEach(() => vi.restoreAllMocks())
 
 async function openPage(state) {
   answers({ 'GET /daily-email': [200, state] })
@@ -59,6 +64,8 @@ test('turning it on sends the link and says what to do', async () => {
   await openPage(OFF)
   const [link, answerLink] = later()
   answers({ 'PUT /daily-email': [200, WAITING], [SEND]: link })
+  // The API waits up to 20 seconds for n8n, so the page must wait longer.
+  vi.spyOn(AbortSignal, 'timeout')
   fireEvent.click(theSwitch())
 
   // The switch moves at once.
@@ -71,6 +78,7 @@ test('turning it on sends the link and says what to do', async () => {
   expect(main()).toHaveTextContent(ONE_STEP)
   expect(sentStates()).toEqual([{ on: true }])
   expect(requests(SEND)).toHaveLength(1)
+  expect(AbortSignal.timeout).toHaveBeenCalledWith(30_000)
 })
 
 test('with a confirmed address, turning it on needs no link', async () => {
@@ -118,7 +126,7 @@ test('a link that could not be sent can be tried again', async () => {
   answers({ 'PUT /daily-email': [200, WAITING], [SEND]: [503, {}] })
   fireEvent.click(theSwitch())
   expect(
-    await screen.findByText("We couldn't send the email. Please try again later."),
+    await screen.findByText("We couldn't send the email. Please try again."),
   ).toBeInTheDocument()
   expect(main()).not.toHaveTextContent('One step left')
 
@@ -129,16 +137,32 @@ test('a link that could not be sent can be tried again', async () => {
 
 test('after 3 links the page says to wait, and the keyboard continues at the switch', async () => {
   await openPage(WAITING)
-  expect(main()).toHaveTextContent(ONE_STEP)
   answers({ [SEND]: [429, {}] })
   screen.getByRole('button', { name: 'Send again' }).focus()
   click('button', 'Send again')
 
-  expect(
-    await screen.findByText("We've sent 3 links today. Please try again tomorrow."),
-  ).toBeInTheDocument()
+  await waitFor(() => expect(main()).toHaveTextContent(NONE_LEFT))
   expect(screen.queryByRole('button', { name: /again/ })).not.toBeInTheDocument()
   expect(theSwitch()).toHaveFocus()
+
+  // The student can come back on the next day.
+  fireEvent.focus(window)
+  expect(await screen.findByRole('button', { name: 'Send again' })).toBeInTheDocument()
+  expect(main()).toHaveTextContent(EARLIER)
+})
+
+test('opened later, it does not claim that a link was sent, and off and on sends none', async () => {
+  await openPage(WAITING)
+  expect(main()).toHaveTextContent(EARLIER)
+  expect(main()).not.toHaveTextContent('we sent')
+
+  answers({ 'PUT /daily-email': [200, OFF] })
+  fireEvent.click(theSwitch())
+  await waitFor(() => expect(theSwitch()).not.toHaveAttribute('aria-disabled', 'true'))
+  answers({ 'PUT /daily-email': [200, WAITING] })
+  fireEvent.click(theSwitch())
+  await waitFor(() => expect(main()).toHaveTextContent(EARLIER))
+  expect(requests(SEND)).toHaveLength(0)
 })
 
 test('coming back after confirming in another tab, no step is left', async () => {
@@ -179,13 +203,31 @@ test('a change that was not saved moves the switch back and says so', async () =
   await openPage(CONFIRMED)
   answers({ 'PUT /daily-email': undefined, 'GET /daily-email': undefined })
   fireEvent.click(theSwitch())
-  expect(await screen.findByText(/Study Shelf isn't answering/)).toBeInTheDocument()
+  expect(
+    await screen.findByText(/^Your change wasn't saved. Study Shelf isn't answering/),
+  ).toBeInTheDocument()
   expect(theSwitch()).toBeChecked()
 
   answers({ 'PUT /daily-email': [200, { on: false, confirmed: true }] })
   fireEvent.click(theSwitch())
   await waitFor(() => expect(screen.queryByText(/isn't answering/)).not.toBeInTheDocument())
   expect(theSwitch()).not.toBeChecked()
+})
+
+test.each([
+  ['coming back to the page', () => fireEvent.focus(window)],
+  ['sending a link', () => click('button', 'Send again')],
+])('%s clears the error of the switch', async (_, act) => {
+  await openPage(WAITING)
+  answers({ 'PUT /daily-email': undefined, 'GET /daily-email': undefined })
+  fireEvent.click(theSwitch())
+  await screen.findByText(/^Your change wasn't saved/)
+
+  answers({ 'GET /daily-email': [200, WAITING], [SEND]: [204, null] })
+  act()
+
+  await waitFor(() => expect(main()).not.toHaveTextContent("wasn't saved"))
+  expect(main()).toHaveTextContent('One step left')
 })
 
 test('a change whose answer got lost still counts, and the link is sent', async () => {

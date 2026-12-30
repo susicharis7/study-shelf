@@ -8,6 +8,7 @@ import { useDailyEmail } from './useDailyEmail'
 
 const PART = 'border-t border-sand p-4'
 const ERROR = 'font-semibold text-red'
+const ONE_STEP = <strong>One step left.</strong>
 
 /** What happened to the link, until the address is confirmed. */
 function LinkStatus({ link, email, onSend }) {
@@ -18,12 +19,23 @@ function LinkStatus({ link, email, onSend }) {
       <p className="min-w-0 flex-[1_1_18rem] wrap-anywhere">
         {link === 'sending' && `Sending a link to ${email}…`}
         {link === 'failed' && (
-          <span className={ERROR}>We couldn&apos;t send the email. Please try again later.</span>
+          <span className={ERROR}>We couldn&apos;t send the email. Please try again.</span>
         )}
-        {link === 'noneLeft' && "We've sent 3 links today. Please try again tomorrow."}
-        {(link === null || link === 'sent') && (
+        {link === 'noneLeft' && (
           <>
-            <strong>One step left.</strong> Open the link we sent to {email}. It works for 24 hours.
+            {ONE_STEP} We&apos;ve sent 3 links to {email} today. Open the newest one, or get another
+            one tomorrow.
+          </>
+        )}
+        {link === 'sent' && (
+          <>
+            {ONE_STEP} Open the link we sent to {email}. It works for 24 hours.
+          </>
+        )}
+        {link === 'earlier' && (
+          <>
+            {ONE_STEP} Open the link in our email to {email}. No email, or is it older than 24 hours?
+            Send it again.
           </>
         )}
       </p>
@@ -71,7 +83,7 @@ function Card({ on, saving, notSaved, waiting, link, turn, sendLink }) {
       </div>
       {/* Always there, because screen readers only read what changes inside it. */}
       <div aria-live="polite">
-        {notSaved && <p className={`${PART} ${ERROR}`}>{UNREACHABLE}</p>}
+        {notSaved && <p className={`${PART} ${ERROR}`}>Your change wasn&apos;t saved. {UNREACHABLE}</p>}
         {waiting && <LinkStatus link={link} email={email} onSend={sendLink} />}
       </div>
     </div>

@@ -49,7 +49,7 @@ function Confirm({ token }) {
       {step === 'ask' && (
         <>
           <p>
-            Study Shelf will send a list of your notes for review to this address every morning. You
+            Study Shelf will email this address at 08:00 on days when you have notes to review. You
             can turn it off at any time.
           </p>
           {failed && (
@@ -69,7 +69,9 @@ function Confirm({ token }) {
       )}
       {step === 'confirmed' && (
         <>
-          <p>With the daily email on, your notes for review arrive every morning at 08:00.</p>
+          <p>
+            With the daily email on, you get an email at 08:00 on days when you have notes to review.
+          </p>
           <div className="mt-5.5 grid">
             <Button to="/">Open Study Shelf</Button>
           </div>
@@ -78,8 +80,7 @@ function Confirm({ token }) {
       {step === 'tooOld' && (
         <>
           <p>
-            A link works for 24 hours. The page <strong>Daily email</strong> in Study Shelf sends you
-            a new one.
+            A link works for 24 hours. You can get a new one on the page <strong>Daily email</strong>.
           </p>
           <div className="mt-5.5 grid">
             <Button to="/daily-email">Open Daily email</Button>
