@@ -1,4 +1,4 @@
-# The review reminder in n8n
+# The daily email in n8n
 
 Every day at 08:00, n8n asks Study Shelf which notes are due for review and emails them to each student who turned on the daily email and confirmed their address. n8n also sends the link that confirms an address. If the daily email fails, the owner of the app gets an alert.
 
@@ -117,8 +117,8 @@ Open the **Settings** node of each workflow and fill in only the value. The name
 
 1. Publish **Confirm email**. The API can reach it only while it is published.
 2. Run `make setup`, if `N8N_CONFIRM_URL` is not in `backend/.env` yet, and start `make api` again.
-3. At <http://localhost:8000/docs>, log in, then send `{"on": true}` with `PUT /api/daily-email`.
-4. Send `POST /api/daily-email/link`. It answers `204`, and the link arrives at `test_recipient`.
+3. In the web app, log in with your own account and turn on the switch in **Daily email**. The link arrives at `test_recipient`.
+4. Open the link on this computer and choose **Confirm this address**. The account is then in the digest.
 
 **On a schedule:**
 
@@ -144,7 +144,7 @@ Importing replaces all three workflows, switches them off and empties the addres
 
 ## On the server
 
-The live app has its own n8n, so the reminder doesn't depend on your computer. First [put the app online](../infra/README.md). Then:
+The live app has its own n8n, so the daily email doesn't depend on your computer. First [put the app online](../infra/README.md). Then:
 
 1. In your client in the [Google Cloud console](https://console.cloud.google.com), add a second **Authorized redirect URI**. Keep the first one.
 
@@ -158,7 +158,7 @@ The live app has its own n8n, so the reminder doesn't depend on your computer. F
    make live-n8n
    ```
 
-3. Open <http://localhost:5679> and create the owner account. It is separate from the one on your computer.
+3. Open <http://localhost:5679> in a private window and create the owner account. It is separate from the one on your computer. In a normal window, logging in to one n8n logs you out of the other.
 4. Add the `Gmail` credential, as in [step 2](#2-let-n8n-send-with-gmail). The Client ID and Client secret are the same.
 5. In a second terminal, copy the server's own secret. It is not the one from `backend/.env`.
 
@@ -189,6 +189,6 @@ Loading the workflows again replaces them, as on your computer.
 | **Get due notes** says the connection was refused | Start the API with `make api` |
 | `The answer is not a digest` | Check that `api_url` in the digest's **Settings** is the address of the API, not of the web app |
 | **Get due notes** answers `401` | Copy the secret again, as in step 3 |
-| `POST /api/daily-email/link` answers `503` | Check that **Confirm email** is published, that its `test_recipient` is filled in and that its first node uses `Study Shelf API`. If n8n shows no failed run, the API didn't reach it: check `N8N_CONFIRM_URL` in `backend/.env` |
+| **Daily email** says "We couldn't send the email" | Check that **Confirm email** is published, that its `test_recipient` is filled in and that its first node uses `Study Shelf API`. If n8n shows no failed run, the API didn't reach it: check `N8N_CONFIRM_URL` in `backend/.env` |
 | The digest runs, but a student is missing | It has only students who turned the daily email on and confirmed their address. `make seed` does both for the example users |
 | The digest fails, but no alert arrives | Check that the alert is published and that the run was a scheduled one. If Gmail itself fails, the alert can't be sent either. Every failed run is under **Executions** |

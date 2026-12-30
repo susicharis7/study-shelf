@@ -4,7 +4,7 @@ A personal study library for students. Keep notes for each course, organize them
 
 This is the course project for IT 502 AI-Driven Software Engineering at International Burch University. It is built phase by phase from written specs.
 
-**Status:** Phase 9, Deployment and CI/CD. In the browser you can register, log in, organize courses and tags, and write, edit, delete and filter your notes. An n8n workflow emails students the notes that are due for review. An AI agent, such as Claude Code, can search, read and add notes with an access key that you create in the app. On the Ask page you can ask questions about your own notes, and each answer links to the notes it used. Every merge to `main` is tested and put online by GitHub Actions. See the [roadmap](specs/roadmap.md).
+**Status:** Phase 9, Deployment and CI/CD. In the browser you can register, log in, organize courses and tags, and write, edit, delete and filter your notes. If you turn on the daily email, n8n sends you the notes that are due for review every morning. An AI agent, such as Claude Code, can search, read and add notes with an access key that you create in the app. On the Ask page you can ask questions about your own notes, and each answer links to the notes it used. Every merge to `main` is tested and put online by GitHub Actions. See the [roadmap](specs/roadmap.md).
 
 **Built with:** FastAPI, React with Vite, Tailwind CSS, PostgreSQL with pgvector, n8n, the MCP SDK for Python, small AI models inside the API, and AI models at Groq. The live app runs in Docker on a server that Terraform creates.
 
@@ -28,7 +28,7 @@ git clone https://github.com/susicharis7/study-shelf.git
 cd study-shelf
 ```
 
-**2. Install the packages.** The first time, this also downloads two small AI models for Ask, about 150 MB, into `backend/.models`. It creates `backend/.env` and `frontend/.env` from the examples and adds two random secrets: `JWT_SECRET` signs the login tokens, and `DIGEST_SECRET` lets n8n ask for the notes that are due. If you already have these files, it only adds missing settings.
+**2. Install the packages.** The first time, this also downloads two small AI models for Ask, about 150 MB, into `backend/.models`. It creates `backend/.env` and `frontend/.env` from the examples and adds two random secrets: `JWT_SECRET` signs the logins and the links in emails, and `DIGEST_SECRET` protects the requests between the API and n8n. If you already have these files, it only adds missing settings.
 
 ```bash
 make setup
@@ -97,7 +97,7 @@ make web
 
 The API documentation at <http://localhost:8000/docs> can send requests too. Open an endpoint, choose **Try it out**, then **Execute**. Your result is under **Server response**.
 
-1. `POST /api/auth/login` with an example user. The other endpoints need this login, except the digest, which only n8n's secret opens.
+1. `POST /api/auth/login` with an example user. The other endpoints need this login. The exceptions are the digest, which only n8n's secret opens, and `POST /api/daily-email/confirm`, which needs the text from a link.
 2. `GET /api/courses` and `GET /api/tags` show the example data with its IDs.
 3. `POST /api/notes` creates a note. Use your own `course_id` and `tag_ids`.
 4. `PATCH /api/notes/{note_id}` changes only the fields you send, for example `{"status": "done"}`.
@@ -105,11 +105,19 @@ The API documentation at <http://localhost:8000/docs> can send requests too. Ope
 
 Every endpoint and rule is in the [Phase 4 spec](specs/2026-12-24-core-backend/requirements.md).
 
-### Try the review reminder
+### Try the daily email
 
-Every morning, n8n can email students the notes that are overdue or due in the next 3 days. It needs Docker and a Google account. The rest of the app also works without it.
+Every morning at 08:00, n8n emails you your notes that are overdue or due in the next 3 days. It's off until you turn it on. It needs n8n, with Docker and a Google account. The rest of the app also works without it.
 
-Follow the [n8n guide](n8n/README.md) to set it up and send yourself a test email.
+**1. Set up n8n** with the [n8n guide](n8n/README.md), and publish **Confirm email** there. On your computer, every email goes to the test address that you choose in that guide.
+
+**2. Turn it on.** Log in with your own account, choose **Daily email** in the sidebar and turn the switch on. For the example users from `make seed`, it is already on and confirmed.
+
+**3. Confirm the address.** Open the link in the email on this computer and choose **Confirm this address**. The link works for 24 hours, and you can get 3 a day. Back on **Daily email**, "One step left" is gone.
+
+**4. Get the email.** Give a note that isn't Done a review date in the next 3 days, then [run the digest by hand](n8n/README.md#try-it).
+
+You can turn the switch off at any time. If the page says that it couldn't send the email, see [what to check](n8n/README.md#if-something-doesnt-work).
 
 ### Ask your notes
 
@@ -252,7 +260,7 @@ The tables are under **Schemas → public**. The local database accepts connecti
 |---|---|
 | [backend](backend) | The API, database migrations and tests |
 | [frontend](frontend) | The web app and its tests |
-| [n8n](n8n) | The workflows for the review reminder and their guide |
+| [n8n](n8n) | The workflows for the daily email and their guide |
 | [deploy](deploy) | The Docker images, and the scripts that run on the server |
 | [infra](infra) | The Terraform files for the server, and the guide for the live app |
 | [scripts](scripts) | The scripts for the local database, settings, n8n and the live app |
