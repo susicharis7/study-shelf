@@ -6,33 +6,33 @@ It can be merged when every box in the first four parts is ticked.
 
 ### Automated checks
 
-- [ ] `make lint` reports no problems
-- [ ] `make test` passes, including the tests from earlier phases
-- [ ] All CI jobs are green on the pull request, including **Deployment files**
-- [ ] `terraform fmt -check` and `terraform validate` pass
+- [x] `make lint` reports no problems
+- [x] `make test` passes, including the tests from earlier phases
+- [x] All CI jobs are green on the pull request, including **Deployment files**
+- [x] `terraform fmt -check` and `terraform validate` pass
 
 ### Limits, on the development computer
 
-- [ ] The 21st question of a day is refused with the message from the spec, and another student can still ask
-- [ ] A second question at the same time is refused, and works after the first one is answered
-- [ ] A very slow search with `search_notes` ends after about 5 seconds with a clear message
-- [ ] 30 logins at the same time all get an answer, and the memory of the API stays below its limit
+- [x] The 21st question of a day is refused with the message from the spec, and another student can still ask
+- [x] A second question at the same time is refused, and works after the first one is answered
+- [x] A very slow search with `search_notes` ends after about 5 seconds with a clear message
+- [x] 30 logins at the same time all get an answer, and the memory of the API stays below its limit
 
 ### From the images, on the development computer
 
-- [ ] Registering, adding a note, Ask and `/mcp` work
-- [ ] All parts together stay below 1.7 GB of memory, also during Ask
-- [ ] After a restart of all containers, the data is still there
-- [ ] A version that doesn't start is replaced by the one before it, also when only Caddy doesn't start
-- [ ] A version without the newest migration, as after a revert, can be put online
-- [ ] A request of more than 1 MB is refused
-- [ ] A backup can be loaded into an empty database, and the notes are there
+- [x] Registering, adding a note, Ask and `/mcp` work
+- [x] All parts together stay below 1.7 GB of memory, also during Ask
+- [x] After a restart of all containers, the data is still there
+- [x] A version that doesn't start is replaced by the one before it, also when only Caddy doesn't start
+- [x] A version without the newest migration, as after a revert, can be put online
+- [x] A request of more than 1 MB is refused
+- [x] A backup can be loaded into an empty database, and the notes are there
 
 ### Safety
 
-- [ ] The repository contains no key, password, state or `.tfvars` file
-- [ ] The deploy key can't open a terminal, and can't put a commit online that is not in `main`
-- [ ] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
+- [x] The repository contains no key, password, state or `.tfvars` file
+- [x] The deploy key can't open a terminal, and can't put a commit online that is not in `main`
+- [x] The pull request contains nothing from "Out of scope" in [requirements.md](requirements.md)
 
 ### After the merge
 
