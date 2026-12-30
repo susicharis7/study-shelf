@@ -26,7 +26,7 @@ for folder in backend frontend; do
       add_line "$file" "$line"
       echo "Added $name to $file"
     fi
-  done < <(grep -E '^[A-Z_]+=' "$folder/.env.example")
+  done < <(grep -E '^[A-Z0-9_]+=' "$folder/.env.example")
 done
 
 for name in JWT_SECRET DIGEST_SECRET; do

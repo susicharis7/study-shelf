@@ -108,3 +108,10 @@ def test_a_chosen_password_is_used_but_not_shown(
     assert "chosen-for-test" not in capsys.readouterr().out
     password_hash = db.scalars(select(User.password_hash)).first()
     assert PasswordHasher().verify(password_hash, "chosen-for-test")
+
+
+def test_the_example_users_get_the_daily_email(db: Session) -> None:
+    seed(db, "a password", TODAY)
+
+    users = db.scalars(select(User)).all()
+    assert all(user.daily_email and user.email_confirmed_at for user in users)

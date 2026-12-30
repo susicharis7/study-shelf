@@ -4,7 +4,7 @@ import secrets
 import sys
 from datetime import date, timedelta
 
-from sqlalchemy import delete
+from sqlalchemy import delete, func
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -98,7 +98,7 @@ def require_local_database(host: str) -> None:
         raise SystemExit("Example data can be loaded only into a local database.")
 
 
-def add_user(db: Session, email: str, password: str, courses: dict, today: date) -> None:
+def add_user(db: Session, email: str, password: str, courses: dict, today: date) -> User:
     user = User(email=email, password_hash=hash_password(password))
     db.add(user)
     db.flush()
@@ -122,6 +122,7 @@ def add_user(db: Session, email: str, password: str, courses: dict, today: date)
                     tags=[tags[name] for name in tag_names],
                 )
             )
+    return user
 
 
 def seed(db: Session, password: str, today: date) -> None:
@@ -130,7 +131,10 @@ def seed(db: Session, password: str, today: date) -> None:
     db.execute(delete(User).where(User.email.in_(SEED_DATA)))
 
     for email, courses in SEED_DATA.items():
-        add_user(db, email, password, courses, today)
+        user = add_user(db, email, password, courses, today)
+        # So the review reminder can be tried without a link.
+        user.daily_email = True
+        user.email_confirmed_at = func.now()
     db.commit()
 
 

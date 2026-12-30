@@ -2,8 +2,10 @@ import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import AppLayout from './components/app-layout/AppLayout'
 import AskPage from './pages/ask/AskPage'
+import ConfirmEmailPage from './pages/confirm-email/ConfirmEmailPage'
 import ConnectionPage from './pages/connection/ConnectionPage'
 import CoursePage from './pages/course/CoursePage'
+import DailyEmailPage from './pages/daily-email/DailyEmailPage'
 import KeysPage from './pages/keys/KeysPage'
 import LoginPage from './pages/login/LoginPage'
 import NotePage from './pages/note/NotePage'
@@ -13,13 +15,13 @@ import RegisterPage from './pages/register/RegisterPage'
 import TagsPage from './pages/tags/TagsPage'
 import { useLogin } from './stores/login'
 import { useShelf } from './stores/shelf'
+import { useComeBack } from './stores/useComeBack'
 
 /** Sends visitors to the login page and remembers where they wanted to go. */
 function LoggedInOnly() {
   const user = useLogin((login) => login.user)
   const forgetPage = useLogin((login) => login.forgetPage)
   const expiredFor = useLogin((login) => login.expiredFor)
-  const refresh = useLogin((login) => login.refresh)
   const loadShelf = useShelf((shelf) => shelf.load)
   const location = useLocation()
   const userId = user?.id
@@ -28,19 +30,8 @@ function LoggedInOnly() {
     if (userId) loadShelf()
   }, [userId, loadShelf])
 
-  // Coming back to this tab or window: another one may have changed the login or the shelf.
-  useEffect(() => {
-    const comeBack = async () => {
-      // Not at the same time: the shelf could already be the one of another user.
-      if (await refresh()) loadShelf()
-    }
-    window.addEventListener('focus', comeBack)
-    document.addEventListener('visibilitychange', comeBack)
-    return () => {
-      window.removeEventListener('focus', comeBack)
-      document.removeEventListener('visibilitychange', comeBack)
-    }
-  }, [refresh, loadShelf])
+  // Another tab or window may have changed the login or the shelf.
+  useComeBack(loadShelf)
 
   // `key` starts everything afresh when another tab changed the user.
   if (user) return <Outlet key={userId} />
@@ -92,8 +83,10 @@ export default function App() {
             <Route path="/notes/:id/edit" element={<NoteFormPage />} />
             <Route path="/tags" element={<TagsPage />} />
             <Route path="/keys" element={<KeysPage />} />
+            <Route path="/daily-email" element={<DailyEmailPage />} />
           </Route>
         </Route>
+        <Route path="/confirm-email" element={<ConfirmEmailPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

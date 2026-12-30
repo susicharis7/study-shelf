@@ -6,7 +6,13 @@ import jwt
 import pytest
 
 from app.config import settings
-from app.services.tokens import create_token, read_token
+from app.services.tokens import (
+    ConfirmToken,
+    create_confirm_token,
+    create_token,
+    read_confirm_token,
+    read_token,
+)
 
 USER_ID = uuid4()
 SECRET = settings.jwt_secret.get_secret_value()
@@ -81,3 +87,38 @@ def test_a_changed_token_is_refused() -> None:
 
     # The content of one token with the signature of another.
     assert read_token(".".join([mine[0], other[1], mine[2]])) is None
+
+
+def test_a_confirm_token_works_for_24_hours() -> None:
+    now = datetime.now(UTC)
+    almost, over = timedelta(hours=23, minutes=59), timedelta(hours=24, seconds=1)
+
+    fresh = create_confirm_token(USER_ID, "amina@example.com", now - almost)
+    assert read_confirm_token(fresh) == ConfirmToken(USER_ID, "amina@example.com")
+    assert read_confirm_token(create_confirm_token(USER_ID, "a@example.com", now - over)) is None
+
+
+def test_a_login_and_a_confirm_token_do_not_work_as_each_other() -> None:
+    assert read_confirm_token(create_token(USER_ID)) is None
+    assert read_token(create_confirm_token(USER_ID, "amina@example.com")) is None
+    # Not even with everything that a login needs
+    assert read_token(sign(aud="confirm-email")) is None
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"secret": "x" * 32},
+        {"algorithm": "HS512"},
+        {"aud": "something-else"},
+        {"aud": None},
+        {"email": None},
+        {"exp": None},
+        {"sub": "not an id"},
+    ],
+)
+def test_a_wrong_confirm_token_is_refused(changes: dict[str, Any]) -> None:
+    right = {"email": "amina@example.com", "aud": "confirm-email"}
+    assert read_confirm_token(sign(**right)) is not None
+
+    assert read_confirm_token(sign(**{**right, **changes})) is None

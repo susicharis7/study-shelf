@@ -23,7 +23,7 @@ def test_migrations_match_the_models(connection: Connection) -> None:
     command.check(alembic_config(connection))
 
 
-def test_only_the_review_date_is_optional(connection: Connection) -> None:
+def test_only_two_dates_are_optional(connection: Connection) -> None:
     inspector = inspect(connection)
 
     optional = [
@@ -33,7 +33,7 @@ def test_only_the_review_date_is_optional(connection: Connection) -> None:
         if column["nullable"]
     ]
 
-    assert optional == ["notes.review_due_date"]
+    assert optional == ["notes.review_due_date", "users.email_confirmed_at"]
 
 
 @pytest.mark.parametrize(

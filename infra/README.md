@@ -120,7 +120,7 @@ Every merge to `main` goes online by itself. For a few seconds, the app doesn't 
 | See what happens on the server | `make live-logs` |
 | Open n8n of the server | `make live-n8n`, then <http://localhost:5679>. `Ctrl+C` closes the way to it |
 | Change the Groq key | `make live-groq` |
-| Go back to an older version | Choose **Revert** on the merged pull request and merge the new one. The database keeps its newer tables |
+| Go back to an older version | Choose **Revert** on the merged pull request and merge the new one. The database keeps its newer tables. Before you revert the pull request **Daily email**, turn off `send_to_users` in [n8n on the server](../n8n/README.md#on-the-server) and publish: the version before it emails every student with due notes, not only those who turned it on |
 | Change the server or the firewall | Create the tokens again, then `terraform -chdir=infra apply` |
 
 A change to `first-start.sh` does nothing on a server that is already running.

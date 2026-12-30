@@ -36,14 +36,14 @@ It can be merged when every box in the first four parts is ticked.
 
 ### After the merge
 
-- [ ] The merge deployed the app without any manual step, and the health check passed
-- [ ] `https://<domain>` opens with a valid certificate, and `http://` leads to it
-- [ ] Registering, logging in, adding a note with a tag and logging out work
-- [ ] Ask answers from the example notes, with sources
-- [ ] All four MCP tools work from Claude Code with the live address
-- [ ] The digest in n8n on the server arrives at the test address, started by its schedule
-- [ ] A second `terraform plan` says "No changes"
-- [ ] Only ports 22, 80 and 443 answer from outside
+- [x] The merge deployed the app without any manual step, and the health check passed
+- [x] `https://<domain>` opens with a valid certificate, and `http://` leads to it
+- [x] Registering, logging in, adding a note with a tag and logging out work
+- [x] Ask answers from the example notes, with sources
+- [x] All four MCP tools work from Claude Code with the live address
+- [x] The digest in n8n on the server arrives at the test address, started by its schedule
+- [x] A second `terraform plan` says "No changes"
+- [x] Only ports 22, 80 and 443 answer from outside
 - [ ] The server uses less than 1.7 GB of memory after a day
 
 ## Pull request 2: Daily email
@@ -52,28 +52,28 @@ It can be merged when every box in the first three parts is ticked.
 
 ### Automated checks
 
-- [ ] `make lint` reports no problems
-- [ ] `make test` passes, including the tests from earlier phases
+- [x] `make lint` reports no problems
+- [x] `make test` passes, including the tests from earlier phases
 - [ ] All CI jobs are green on the pull request
-- [ ] The migration works on a database with accounts. They keep their data and start with the switch off
+- [x] The migration works on a database with accounts. They keep their data and start with the switch off
 
 ### In the browser
 
-- [ ] Turning on the switch sends the link, and the page shows "One step left"
-- [ ] The link works in a browser without a login, and only after the button is pressed
-- [ ] After that, the page shows the switch as on, without "One step left"
-- [ ] A changed link and a link older than 24 hours say that they don't work any more
-- [ ] The fourth link of a day is refused with the message from the spec
-- [ ] With n8n stopped, the page says that the email couldn't be sent
-- [ ] Both pages work at 390 pixels, and with only the keyboard
+- [x] Turning on the switch sends the link, and the page shows "One step left"
+- [x] The link works in a browser without a login, and only after the button is pressed
+- [x] After that, the page shows the switch as on, without "One step left"
+- [x] A changed link and a link older than 24 hours say that they don't work any more
+- [x] The fourth link of a day is refused with the message from the spec
+- [x] With n8n stopped, the page says that the email couldn't be sent
+- [x] Both pages work at 390 pixels, and with only the keyboard
 
 ### Privacy
 
-- [ ] A student who never confirmed is not in the digest, even with the switch on
-- [ ] A student who turned the switch off is not in the digest
-- [ ] A second student can't see or change the switch of the first one
-- [ ] The link doesn't work as a login, and a login doesn't work as a link
-- [ ] The pull request contains no keys, passwords or connection strings
+- [x] A student who never confirmed is not in the digest, even with the switch on
+- [x] A student who turned the switch off is not in the digest
+- [x] A second student can't see or change the switch of the first one
+- [x] The link doesn't work as a login, and a login doesn't work as a link
+- [x] The pull request contains no keys, passwords or connection strings
 
 ### After the merge
 

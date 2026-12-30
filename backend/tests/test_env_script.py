@@ -88,3 +88,14 @@ def test_existing_settings_are_kept_and_missing_ones_added(project: Path) -> Non
     assert settings["DIGEST_SECRET"] == "mine"
     assert len(settings["JWT_SECRET"]) == 64
     assert settings["DB_HOST"] == "127.0.0.1"
+
+
+def test_every_setting_of_the_example_is_added_to_an_old_file(project: Path) -> None:
+    (project / "backend/.env").write_text("DB_NAME=my_own\n")
+    example = (project / "backend/.env.example").read_text().splitlines()
+    names = {line.split("=")[0] for line in example if "=" in line and not line.startswith("#")}
+
+    run(project)
+
+    assert "N8N_CONFIRM_URL" in names
+    assert names <= read(project).keys()

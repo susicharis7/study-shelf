@@ -1,4 +1,4 @@
-import { Key, Library, LogOut, MessageCircleQuestionMark, Tag, UserRound } from 'lucide-react'
+import { Key, Library, LogOut, Mail, MessageCircleQuestionMark, Tag, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink } from 'react-router'
 import { useLogin } from '../../stores/login'
@@ -81,6 +81,10 @@ export default function Sidebar({ closeButton, onNavigate }) {
         <NavLink to="/keys" onClick={onNavigate} className={LINK}>
           <Key size={20} />
           Access keys
+        </NavLink>
+        <NavLink to="/daily-email" onClick={onNavigate} className={LINK}>
+          <Mail size={20} />
+          Daily email
         </NavLink>
         <CoursePile onNavigate={onNavigate} />
       </nav>

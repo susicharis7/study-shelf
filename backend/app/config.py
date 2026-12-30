@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr = Field(min_length=32)
     digest_secret: SecretStr = Field(min_length=32)
     cookie_secure: bool = True
+    # Without it, no link for the daily email can be sent.
+    n8n_confirm_url: str = ""
     seed_password: SecretStr = SecretStr("")
     # Without these two, only Ask is off.
     groq_api_key: SecretStr = SecretStr("")

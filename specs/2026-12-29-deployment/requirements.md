@@ -90,7 +90,7 @@ The existing CI workflow gets two more jobs.
 3. Asks `https://<domain>/api/health` from outside. Any answer but `200` fails the job.
 
 - **If the new version doesn't start**, the server starts the version before it, and the job fails. The database is not changed back, but the backup from step 2 is there.
-- **To go back to an older version**, revert the pull request on GitHub. The merge of the revert deploys it. The database keeps its newer tables, so every migration must leave tables that the version before it can use.
+- **To go back to an older version**, revert the pull request on GitHub. The merge of the revert deploys it. The database keeps its newer tables, so every migration must leave tables that the version before it can use. Before reverting pull request 2, turn off `send_to_users` in n8n on the server: the version before it sends the digest to everyone.
 - **If the connection to the server breaks off**, the server finishes the deploy on its own.
 - Two deploys never run at the same time.
 - For a few seconds during a deploy, the app doesn't answer.
@@ -129,11 +129,15 @@ A student decides whether to get the review email from [Phase 6](../2026-12-27-r
 
 **Daily email** in the sidebar, at `/daily-email`.
 
-![The four states of the page](design/daily-email-states.png)
+![The states of the page](design/daily-email-states.png)
 
 - Turning the switch on for the first time sends a link to the student's address. The email starts only after the student has opened it.
 - Turning it off works at once. Turning it on again needs no new link once the address is confirmed.
-- **Send again** sends a new link. At most 3 links a day for each student, so nobody can flood a stranger with emails. After that, the page says: "We've sent 3 links today. Please try again tomorrow."
+- Turning it off and on again while the page is open sends no second link, so it doesn't use up the 3 links of the day.
+- Opened later, the page can't know if the last link arrived or still works. It then says: "One step left. Open the link in our email to student@example.com. No email, or is it older than 24 hours? Send it again."
+- If a link couldn't be sent, it says: "We couldn't send the email. Please try again." If the switch couldn't be saved, the message starts with "Your change wasn't saved."
+- When the student comes back to the page, it loads the state again. An address that was confirmed in another tab then shows as confirmed.
+- **Send again** sends a new link. At most 3 links a day for each student, so nobody can flood a stranger with emails. After that, the page says: "One step left. We've sent 3 links to student@example.com today. Open the newest one, or get another one tomorrow." A link that could not be sent doesn't count. If n8n got the request but its answer never came, it counts, because the email may still arrive.
 
 | On a phone | The page behind the link |
 |---|---|
@@ -141,8 +145,9 @@ A student decides whether to get the review email from [Phase 6](../2026-12-27-r
 
 - The link opens `/confirm-email` and works without logging in, because students often read email on another device.
 - The address is confirmed only by the button. Some mail programs open links on their own, and that must not count.
+- It says: "Study Shelf will email this address at 08:00 on days when you have notes to review. You can turn it off at any time."
 - Afterwards the page says "Your address is confirmed", with a button to Study Shelf.
-- With an old or changed link it says "This link doesn't work any more", and that **Daily email** sends a new one.
+- With an old or changed link it says "This link doesn't work any more", and that the student can get a new one on the page **Daily email**.
 
 ### The link
 
@@ -169,7 +174,7 @@ The API asks for an email (Webhook) → Write the email → Send with Gmail → 
 
 - Only the API can start it, with the same `DIGEST_SECRET` in the header. n8n is not on the internet.
 - It has the same `send_to_users` and `test_recipient` settings as the digest, with the same meaning.
-- n8n doesn't keep the data of successful runs, because it contains the link.
+- n8n deletes the data of successful runs, because it contains the link. It hides it at once and removes it within about 75 minutes. A failed run stays for 14 days, so the owner can see why, but its link works for only 24 hours.
 
 ### Changes to the digest
 

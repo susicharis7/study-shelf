@@ -39,6 +39,7 @@ services:
       DIGEST_SECRET: ${DIGEST_SECRET:?}
       APP_URL: ${APP_URL:-https://$DOMAIN}
       CORS_ORIGINS: ${APP_URL:-https://$DOMAIN}
+      N8N_CONFIRM_URL: http://n8n:5678/webhook/confirm-email
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GROQ_MODELS: openai/gpt-oss-120b,qwen/qwen3.8-27b
     depends_on:

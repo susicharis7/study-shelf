@@ -1,13 +1,14 @@
-# The review reminder in n8n
+# The daily email in n8n
 
-Every day at 08:00, n8n asks Study Shelf which notes are due for review and emails each student their own list. If that fails, the owner of the app gets an alert.
+Every day at 08:00, n8n asks Study Shelf which notes are due for review and emails them to each student who turned on the daily email and confirmed their address. n8n also sends the link that confirms an address. If the daily email fails, the owner of the app gets an alert.
 
 | File | What it does |
 |---|---|
 | [review-digest.json](workflows/review-digest.json) | **Study Shelf · Review digest** sends the daily emails |
+| [confirm-email.json](workflows/confirm-email.json) | **Study Shelf · Confirm email** sends the link that confirms an address, when the API asks for it |
 | [digest-alert.json](workflows/digest-alert.json) | **Study Shelf · Digest alert** emails the owner when a scheduled digest fails |
 
-The rules and the reasons behind them are in the [Phase 6 spec](../specs/2026-12-27-review-digest/requirements.md).
+The rules and the reasons behind them are in the [Phase 6 spec](../specs/2026-12-27-review-digest/requirements.md), and for the link in the [Phase 9 spec](../specs/2026-12-29-deployment/requirements.md#the-daily-email).
 
 ## Before you start
 
@@ -83,7 +84,7 @@ Name the credential itself `Study Shelf API` and save it.
 make n8n-import
 ```
 
-Refresh n8n. Both workflows are there, switched off.
+Refresh n8n. All three workflows are there, switched off.
 
 ### 5. Choose your credentials
 
@@ -94,6 +95,8 @@ The workflow files name the credentials but don't contain them. Open these nodes
 | Review digest | **Get due notes** | `Study Shelf API` |
 | Review digest | **Send email** | `Gmail` |
 | Digest alert | **Send alert** | `Gmail` |
+| Confirm email | **The API asks for an email** | `Study Shelf API` |
+| Confirm email | **Send with Gmail** | `Gmail` |
 
 ### 6. Fill in the addresses
 
@@ -101,14 +104,21 @@ Open the **Settings** node of each workflow and fill in only the value. The name
 
 | Workflow | Setting | Value |
 |---|---|---|
-| Review digest | `test_recipient` | The address for test emails |
+| Review digest, Confirm email | `test_recipient` | The address for test emails |
 | Digest alert | `alert_recipient` | The address for alerts |
 
-**Leave `send_to_users` off on a development computer.** While it is off, every email goes to `test_recipient`. When it is on, every student in the database gets a real email.
+**Leave `send_to_users` off on a development computer.** While it is off, every email goes to `test_recipient`. When it is on, real emails go to every student who turned on the daily email, and to every address that asks for a link.
 
 ## Try it
 
 **By hand:** open the digest and choose **Execute workflow**. You get one email for each student with due notes. The example data from `make seed` has some.
+
+**The link that confirms an address:**
+
+1. Publish **Confirm email**. The API can reach it only while it is published.
+2. Run `make setup`, if `N8N_CONFIRM_URL` is not in `backend/.env` yet, and start `make api` again.
+3. In the web app, log in with your own account and turn on the switch in **Daily email**. The link arrives at `test_recipient`.
+4. Open the link on this computer and choose **Confirm this address**. The account is then in the digest.
 
 **On a schedule:**
 
@@ -130,11 +140,11 @@ The schedule runs only while your computer, n8n and the API are on. A missed dig
 | `make n8n` | Starts them again |
 | `make n8n-import` | Loads the workflow files again |
 
-Importing replaces both workflows, switches them off and empties the addresses, so repeat steps 5 and 6. Your credentials stay.
+Importing replaces all three workflows, switches them off and empties the addresses, so repeat steps 5 and 6 and publish them again. Your credentials stay.
 
 ## On the server
 
-The live app has its own n8n, so the reminder doesn't depend on your computer. First [put the app online](../infra/README.md). Then:
+The live app has its own n8n, so the daily email doesn't depend on your computer. First [put the app online](../infra/README.md). Then:
 
 1. In your client in the [Google Cloud console](https://console.cloud.google.com), add a second **Authorized redirect URI**. Keep the first one.
 
@@ -148,7 +158,7 @@ The live app has its own n8n, so the reminder doesn't depend on your computer. F
    make live-n8n
    ```
 
-3. Open <http://localhost:5679> and create the owner account. It is separate from the one on your computer.
+3. Open <http://localhost:5679> in a private window and create the owner account. It is separate from the one on your computer. In a normal window, logging in to one n8n logs you out of the other.
 4. Add the `Gmail` credential, as in [step 2](#2-let-n8n-send-with-gmail). The Client ID and Client secret are the same.
 5. In a second terminal, copy the server's own secret. It is not the one from `backend/.env`.
 
@@ -164,10 +174,19 @@ The live app has its own n8n, so the reminder doesn't depend on your computer. F
    make live-n8n-import
    ```
 
-7. Choose your credentials and fill in the addresses, as in [step 5](#5-choose-your-credentials) and [step 6](#6-fill-in-the-addresses). **Leave `send_to_users` off** until students can choose the daily email in the app.
-8. Publish the alert, then the digest.
+7. Choose your credentials and fill in the addresses, as in [step 5](#5-choose-your-credentials) and [step 6](#6-fill-in-the-addresses). **Turn `send_to_users` on** in **Review digest** and in **Confirm email**, but only here on the server. Then students get their own emails.
+8. Publish the alert, then the other two.
 
-Loading the workflows again replaces them, as on your computer.
+### After a change to the workflows
+
+A merge updates the app, but not the workflows in n8n on the server.
+
+1. Wait until the **Deploy** job of the merge is green, then get the newest `main` on your computer. The import uses your local files.
+2. Open the way to n8n with `make live-n8n`, and leave that terminal open.
+3. In a second terminal, run `make live-n8n-import`. It replaces all three workflows and switches them off, and your credentials stay.
+4. Repeat steps 7 and 8 from above.
+
+After the import and until you publish again, no digest goes out, and **Daily email** says that it couldn't send the email.
 
 ## If something doesn't work
 
@@ -179,4 +198,6 @@ Loading the workflows again replaces them, as on your computer.
 | **Get due notes** says the connection was refused | Start the API with `make api` |
 | `The answer is not a digest` | Check that `api_url` in the digest's **Settings** is the address of the API, not of the web app |
 | **Get due notes** answers `401` | Copy the secret again, as in step 3 |
+| **Daily email** says "We couldn't send the email" | Check that **Confirm email** is published, that its `test_recipient` is filled in and that its first node uses `Study Shelf API`. If n8n shows no failed run, the API didn't reach it: check `N8N_CONFIRM_URL` in `backend/.env` |
+| The digest runs, but a student is missing | It has only students who turned the daily email on and confirmed their address. `make seed` does both for the example users |
 | The digest fails, but no alert arrives | Check that the alert is published and that the run was a scheduled one. If Gmail itself fails, the alert can't be sent either. Every failed run is under **Executions** |
