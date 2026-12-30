@@ -1,16 +1,18 @@
 """The switch for the daily email and its link. n8n is replaced by an imitation."""
 
+import asyncio
 import json
 import logging
 from collections.abc import Callable
-from datetime import date
+from datetime import UTC, date, datetime
 
 import httpx2
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
+from app import database
 from app.config import settings
 from app.dependencies import COOKIE_NAME
 from app.models import User
@@ -106,6 +108,8 @@ def test_the_link_confirms_the_address_without_a_login(
     assert get_link(student) == 204
 
     [request] = n8n.requests
+    # The web app waits 30 seconds, so it hears about every link.
+    assert request.extensions["timeout"]["read"] == 20
     assert (request.method, str(request.url)) == ("POST", settings.n8n_confirm_url)
     assert request.headers["X-Digest-Secret"] == settings.digest_secret.get_secret_value()
     assert json.loads(request.content) == {"email": AMINA, "link": n8n.link}
@@ -124,7 +128,11 @@ def test_a_confirmed_address_stays_confirmed(
     turn(student, True)
     get_link(student)
     confirm(client, n8n.token)
-    confirmed_at = db.scalar(select(User.email_confirmed_at))
+    assert db.scalar(select(User.email_confirmed_at)) is not None
+    # The database has one time for the whole test, so only an older one shows a change.
+    confirmed_at = datetime(2027, 1, 1, tzinfo=UTC)
+    db.execute(update(User).values(email_confirmed_at=confirmed_at))
+    db.commit()
 
     assert confirm(client, n8n.token) == 204
     assert turn(student, False) == {"on": False, "confirmed": True}
@@ -132,6 +140,17 @@ def test_a_confirmed_address_stays_confirmed(
 
     db.expire_all()
     assert db.scalar(select(User.email_confirmed_at)) == confirmed_at
+
+
+def test_confirming_does_not_turn_the_email_on_again(
+    student: TestClient, client: TestClient, n8n: N8n
+) -> None:
+    turn(student, True)
+    get_link(student)
+    turn(student, False)
+
+    assert confirm(client, n8n.token) == 204
+    assert student.get("/api/daily-email").json() == {"on": False, "confirmed": True}
 
 
 def test_no_link_is_sent_when_none_is_needed(
@@ -176,6 +195,30 @@ def test_a_student_gets_three_links_a_day(
     assert [day for day, _ in daily_email.links] == [date(2027, 1, 2)]
 
 
+def test_many_requests_at_once_get_no_more_links(
+    student: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    turn(student, True)
+    user_id = db.scalar(select(User.id))
+    sent = []
+
+    async def send_slowly(_: str, link: str) -> None:
+        sent.append(link)
+        await asyncio.sleep(0.05)
+
+    async def ask_at_once() -> list[None | BaseException]:
+        # All tests share one connection, so they read the database one after the other.
+        monkeypatch.setattr(database, "free_connections", asyncio.Semaphore(1))
+        asks = [daily_email.send_link(user_id) for _ in range(10)]
+        return await asyncio.gather(*asks, return_exceptions=True)
+
+    monkeypatch.setattr(daily_email, "_ask_n8n", send_slowly)
+    answers = asyncio.run(ask_at_once())
+
+    assert len(sent) == answers.count(None) == 3
+    assert sum(isinstance(one, daily_email.NoLinksLeftError) for one in answers) == 7
+
+
 @pytest.mark.parametrize(
     "reply",
     [
@@ -203,11 +246,24 @@ def test_a_link_that_could_not_be_sent_does_not_count(
     assert [get_link(student) for _ in range(4)] == [204, 204, 204, 429]
 
 
-def test_a_link_that_may_still_arrive_counts(student: TestClient, n8n: N8n) -> None:
+@pytest.mark.parametrize(
+    "error", [httpx2.ReadTimeout, httpx2.ReadError, httpx2.RemoteProtocolError]
+)
+def test_a_link_that_may_still_arrive_counts(
+    student: TestClient,
+    n8n: N8n,
+    error: type[httpx2.TransportError],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     turn(student, True)
-    n8n.reply = httpx2.ReadTimeout("too slow")
+    n8n.reply = error("no answer")
 
-    assert [get_link(student) for _ in range(4)] == [503, 503, 503, 429]
+    with caplog.at_level(logging.INFO):
+        assert [get_link(student) for _ in range(4)] == [503, 503, 503, 429]
+
+    assert "n8n did not say" in caplog.text
+    assert AMINA not in caplog.text
+    assert n8n.token not in caplog.text
 
 
 def test_without_the_address_of_n8n_only_the_link_is_missing(

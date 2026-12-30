@@ -7,7 +7,8 @@ from pathlib import Path
 
 import pytest
 
-FILES = sorted((Path(__file__).resolve().parents[2] / "n8n/workflows").glob("*.json"))
+ROOT = Path(__file__).resolve().parents[2]
+FILES = sorted((ROOT / "n8n/workflows").glob("*.json"))
 
 
 def read(name: str) -> dict:
@@ -49,6 +50,15 @@ def test_nothing_is_sent_to_students_until_it_is_turned_on(name: str) -> None:
 
     assert settings["send_to_users"] is False
     assert settings["test_recipient"] == ""
+
+
+@pytest.mark.parametrize("name", ["review-digest", "confirm-email"])
+def test_gmail_sends_to_the_address_that_the_code_chose(name: str) -> None:
+    [gmail] = [node for node in read(name)["nodes"] if node["type"].endswith(".gmail")]
+
+    # Any other address would ignore the test mode.
+    assert gmail["parameters"]["sendTo"] == "={{ $json.to }}"
+    assert not {"ccList", "bccList"} & gmail["parameters"]["options"].keys()
 
 
 # n8n gives the code of a node these two names.
@@ -190,11 +200,26 @@ def test_only_the_api_can_ask_for_a_link_and_hears_if_it_was_sent() -> None:
     asks = nodes["The API asks for an email"]
     assert asks["parameters"]["authentication"] == "headerAuth"
     assert asks["parameters"]["responseMode"] == "responseNode"
-    assert asks["parameters"]["path"] == "confirm-email"
+    assert asks["parameters"]["httpMethod"] == "POST"
     # An error of Gmail must stop the run before the answer.
     assert "onError" not in nodes["Send with Gmail"]
     [[after]] = workflow["connections"]["Send with Gmail"]["main"]
     assert json.loads(nodes[after["node"]]["parameters"]["responseBody"]) == {"sent": True}
+
+
+@pytest.mark.parametrize(
+    ("file", "setting", "host"),
+    [
+        ("backend/.env.example", "N8N_CONFIRM_URL=", "localhost"),
+        ("deploy/compose.yml", "N8N_CONFIRM_URL: ", "n8n"),
+    ],
+)
+def test_the_api_knows_where_to_ask_for_a_link(file: str, setting: str, host: str) -> None:
+    nodes = {node["name"]: node for node in read("confirm-email")["nodes"]}
+    path = nodes["The API asks for an email"]["parameters"]["path"]
+
+    lines = [line.strip() for line in (ROOT / file).read_text().splitlines()]
+    assert f"{setting}http://{host}:5678/webhook/{path}" in lines
 
 
 def test_n8n_does_not_keep_the_links() -> None:

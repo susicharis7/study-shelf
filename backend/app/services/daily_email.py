@@ -16,7 +16,10 @@ from app.services import digest
 from app.services.tokens import create_confirm_token, read_confirm_token
 
 LINKS_A_DAY = 3
+# The web app waits longer than this, so it always hears what happened.
 SECONDS = 20
+# n8n has the request, but its answer never came.
+NO_ANSWER = (httpx2.ReadTimeout, httpx2.ReadError, httpx2.RemoteProtocolError)
 
 # In memory, like the limits of Ask
 links: Counter[tuple[date, UUID]] = Counter()
@@ -69,9 +72,9 @@ async def _ask_n8n(email: str, link: str) -> None:
             )
         # Only the last step of the workflow answers with this.
         sent = response.status_code == 200 and response.json() == {"sent": True}
-    except httpx2.ReadTimeout:
+    except NO_ANSWER as error:
         # The email may still arrive, so the link counts.
-        logger.warning("n8n did not say in time if the link was sent")
+        logger.warning("n8n did not say if the link was sent: %s", type(error).__name__)
         raise
     except (httpx2.HTTPError, httpx2.InvalidURL, ValueError) as error:
         logger.warning("n8n could not be asked for the link: %s", type(error).__name__)
@@ -98,7 +101,7 @@ async def send_link(user_id: UUID) -> None:
     link = f"{settings.app_url.rstrip('/')}/confirm-email#{create_confirm_token(user_id, email)}"
     try:
         await _ask_n8n(email, link)
-    except httpx2.ReadTimeout:
+    except NO_ANSWER:
         raise LinkNotSentError from None
     except LinkNotSentError:
         links[today, user_id] -= 1
