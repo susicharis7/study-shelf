@@ -169,7 +169,7 @@ The API asks for an email (Webhook) → Write the email → Send with Gmail → 
 
 - Only the API can start it, with the same `DIGEST_SECRET` in the header. n8n is not on the internet.
 - It has the same `send_to_users` and `test_recipient` settings as the digest, with the same meaning.
-- n8n doesn't keep the data of successful runs, because it contains the link.
+- n8n deletes the data of successful runs, because it contains the link. It hides it at once and removes it within about 75 minutes. A failed run stays for 14 days, so the owner can see why, but its link works for only 24 hours.
 
 ### Changes to the digest
 
