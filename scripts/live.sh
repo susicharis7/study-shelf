@@ -68,7 +68,9 @@ wait_for_first_start() {
 
 github() {
   command -v gh >/dev/null || fail "GitHub's command was not found. Install it with: brew install gh"
-  gh auth status >/dev/null 2>&1 || fail "Log in to GitHub first, with: gh auth login"
+  # Only this account, because others on the computer don't matter.
+  gh auth status --active --hostname github.com >/dev/null 2>&1 ||
+    fail "Log in to GitHub first, with: gh auth login"
   find_server
   local domain server_key
   domain=$(from_terraform domain)
