@@ -107,7 +107,7 @@ Open the **Settings** node of each workflow and fill in only the value. The name
 | Review digest, Confirm email | `test_recipient` | The address for test emails |
 | Digest alert | `alert_recipient` | The address for alerts |
 
-**Leave `send_to_users` off on a development computer.** While it is off, every email goes to `test_recipient`. When it is on, every student in the database gets a real email.
+**Leave `send_to_users` off on a development computer.** While it is off, every email goes to `test_recipient`. When it is on, real emails go to every student who turned on the daily email, and to every address that asks for a link.
 
 ## Try it
 
@@ -177,7 +177,16 @@ The live app has its own n8n, so the daily email doesn't depend on your computer
 7. Choose your credentials and fill in the addresses, as in [step 5](#5-choose-your-credentials) and [step 6](#6-fill-in-the-addresses). **Turn `send_to_users` on** in **Review digest** and in **Confirm email**, but only here on the server. Then students get their own emails.
 8. Publish the alert, then the other two.
 
-Loading the workflows again replaces them, as on your computer.
+### After a change to the workflows
+
+A merge updates the app, but not the workflows in n8n on the server.
+
+1. Wait until the **Deploy** job of the merge is green, then get the newest `main` on your computer. The import uses your local files.
+2. Open the way to n8n with `make live-n8n`, and leave that terminal open.
+3. In a second terminal, run `make live-n8n-import`. It replaces all three workflows and switches them off, and your credentials stay.
+4. Repeat steps 7 and 8 from above.
+
+After the import and until you publish again, no digest goes out, and **Daily email** says that it couldn't send the email.
 
 ## If something doesn't work
 
