@@ -36,14 +36,14 @@ It can be merged when every box in the first four parts is ticked.
 
 ### After the merge
 
-- [ ] The merge deployed the app without any manual step, and the health check passed
-- [ ] `https://<domain>` opens with a valid certificate, and `http://` leads to it
-- [ ] Registering, logging in, adding a note with a tag and logging out work
-- [ ] Ask answers from the example notes, with sources
-- [ ] All four MCP tools work from Claude Code with the live address
-- [ ] The digest in n8n on the server arrives at the test address, started by its schedule
-- [ ] A second `terraform plan` says "No changes"
-- [ ] Only ports 22, 80 and 443 answer from outside
+- [x] The merge deployed the app without any manual step, and the health check passed
+- [x] `https://<domain>` opens with a valid certificate, and `http://` leads to it
+- [x] Registering, logging in, adding a note with a tag and logging out work
+- [x] Ask answers from the example notes, with sources
+- [x] All four MCP tools work from Claude Code with the live address
+- [x] The digest in n8n on the server arrives at the test address, started by its schedule
+- [x] A second `terraform plan` says "No changes"
+- [x] Only ports 22, 80 and 443 answer from outside
 - [ ] The server uses less than 1.7 GB of memory after a day
 
 ## Pull request 2: Daily email

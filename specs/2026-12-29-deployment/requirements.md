@@ -133,7 +133,7 @@ A student decides whether to get the review email from [Phase 6](../2026-12-27-r
 
 - Turning the switch on for the first time sends a link to the student's address. The email starts only after the student has opened it.
 - Turning it off works at once. Turning it on again needs no new link once the address is confirmed.
-- **Send again** sends a new link. At most 3 links a day for each student, so nobody can flood a stranger with emails. After that, the page says: "We've sent 3 links today. Please try again tomorrow."
+- **Send again** sends a new link. At most 3 links a day for each student, so nobody can flood a stranger with emails. After that, the page says: "We've sent 3 links today. Please try again tomorrow." A link that could not be sent doesn't count. If n8n doesn't answer in time, it counts, because the email may still arrive.
 
 | On a phone | The page behind the link |
 |---|---|
