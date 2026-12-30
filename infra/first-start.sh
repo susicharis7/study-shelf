@@ -14,7 +14,11 @@ echo "/swapfile none swap sw 0 0" >>/etc/fstab
 
 # From Ubuntu itself, so its automatic security updates include Docker
 export DEBIAN_FRONTEND=noninteractive
-apt-get -o DPkg::Lock::Timeout=300 update -q
+# Ubuntu may be looking for updates itself at this moment.
+for _ in $(seq 60); do
+  if apt-get update -q; then break; fi
+  sleep 5
+done
 apt-get -o DPkg::Lock::Timeout=300 install -qy docker.io docker-compose-v2 git cron
 
 useradd --create-home --shell /bin/bash --groups docker deploy
@@ -58,8 +62,14 @@ if ! git merge-base --is-ancestor "$commit" origin/main 2>/dev/null; then
   echo "This commit is not in main." >&2
   exit 1
 fi
+online=$(cat /opt/study-shelf/version 2>/dev/null || true)
+if [ -n "$online" ] && [ "$commit" != "$online" ] && git merge-base --is-ancestor "$commit" "$online"; then
+  echo "A newer commit is already online." >&2
+  exit 1
+fi
 git checkout --quiet --force --detach "$commit"
-exec deploy/deploy.sh "$commit"
+# With `tee -p`, the deploy goes on when the connection breaks off.
+deploy/deploy.sh "$commit" 2>&1 | tee -p /opt/study-shelf/deploy.log
 SCRIPT
 chmod 755 /usr/local/bin/study-shelf-deploy
 

@@ -120,7 +120,7 @@ Every merge to `main` goes online by itself. For a few seconds, the app doesn't 
 | See what happens on the server | `make live-logs` |
 | Open n8n of the server | `make live-n8n`, then <http://localhost:5679>. `Ctrl+C` closes the way to it |
 | Change the Groq key | `make live-groq` |
-| Go back to an older version | Choose **Revert** on the merged pull request and merge the new one. Changes to the database stay |
+| Go back to an older version | Choose **Revert** on the merged pull request and merge the new one. The database keeps its newer tables |
 | Change the server or the firewall | Create the tokens again, then `terraform -chdir=infra apply` |
 
 A change to `first-start.sh` does nothing on a server that is already running.
@@ -159,7 +159,7 @@ docker exec -i study-shelf-db-1 pg_restore -U study_shelf -d study_shelf --exit-
 docker start study-shelf-api-1
 ```
 
-If the backup is older than the last update, run the last **Deploy** job on GitHub again. It brings the tables up to date.
+If the backup is older than the last update, run the last **Deploy** job on GitHub again. It brings the tables up to date. GitHub allows this for 30 days. After that, the next merge does the same.
 
 ### Take everything down
 
@@ -174,10 +174,12 @@ terraform -chdir=infra destroy
 | What you see | What to do |
 |---|---|
 | `There is no server yet` | Finish step 4 in this same folder. The commands read the address from `infra/terraform.tfstate` |
-| `The first start failed` | Open a terminal on the server and run `tail -50 /var/log/cloud-init-output.log`. **Only while nothing is online yet**, create a new server with `terraform -chdir=infra apply -replace=digitalocean_droplet.server`, then repeat steps 5 and 6 |
+| `The first start failed` | Open a terminal on the server and run `tail -50 /var/log/cloud-init-output.log`. **Only while nothing is online yet**, create a new server with `terraform -chdir=infra apply -replace=digitalocean_droplet.server`, remove the old identity with `rm ~/.study-shelf/live/known_hosts`, and repeat steps 5 and 6 |
 | `Permission denied` or `403` from Terraform | The token is missing in this terminal, is too old or has too few rights. Repeat step 3 |
 | **Deploy** says that GitHub doesn't know the server yet | `make live-github`, then run the job again |
 | **Deploy** says `Host key verification failed` | The server is not the one GitHub knows. If you replaced it, run `make live-github`. If not, don't deploy, and find out why |
 | **Deploy** says `A migration failed` or `The new version did not start` | The version before it is running. The reason is in the log of the job. Fix it in a new pull request |
 | The app is online, but the browser shows no valid certificate | `make live-logs` shows the messages of Caddy. Check that the domain points to the server |
+| The connection broke off during **Deploy** | The server goes on by itself. Run the job again. `/opt/study-shelf/deploy.log` on the server has the messages of the last deploy |
+| **Deploy** says `A newer commit is already online` | You ran an old job again. To go back, revert the pull request |
 | Only Ask doesn't answer | The key is wrong or the free questions of the day are used up. Try `make live-groq` |

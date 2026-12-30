@@ -18,6 +18,12 @@ services:
       - "${HTTPS_PORT:-443}:443"
     volumes:
       - certificates:/data
+    healthcheck:
+      # Caddy's own page for its settings. It answers only inside the container.
+      test: wget -q -O /dev/null http://127.0.0.1:2019/config/
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
     networks: [public]
     mem_limit: 128m
 
@@ -43,6 +49,8 @@ services:
   db:
     <<: *common
     image: pgvector/pgvector:1.0.0-pg17
+    # Without the details of an error, because they can contain the email of a student.
+    command: postgres -c log_error_verbosity=terse
     environment:
       POSTGRES_USER: study_shelf
       POSTGRES_PASSWORD: ${DB_PASSWORD:?}

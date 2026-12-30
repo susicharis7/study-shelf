@@ -22,6 +22,10 @@
 	# Everything else of the API stays closed, such as /docs.
 	@api path /api/* /mcp
 	handle @api {
+		# The API reads a whole request into memory before it checks the login.
+		request_body {
+			max_size 1MB
+		}
 		reverse_proxy api:8000
 	}
 

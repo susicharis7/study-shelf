@@ -54,3 +54,17 @@ def test_incomplete_input_is_refused(monkeypatch: pytest.MonkeyPatch, text: str)
 
     with pytest.raises(SystemExit, match="one in each line"):
         main()
+
+
+def test_the_command_adds_the_account_and_does_not_show_the_password(
+    db: Session, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO(f"example@example.com\n{PASSWORD}\n"))
+
+    main()
+
+    assert db.scalars(select(User.email)).all() == ["example@example.com"]
+    assert db.scalar(select(func.count()).select_from(Note)) == 4
+    shown = capsys.readouterr().out
+    assert "example@example.com" in shown
+    assert PASSWORD not in shown

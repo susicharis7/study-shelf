@@ -32,7 +32,7 @@ def require_test_database(name: str) -> str:
     return name
 
 
-def alembic_config(connection: Connection) -> Config:
+def alembic_config(connection: Connection | None) -> Config:
     config = Config(ALEMBIC_INI)
     config.attributes["connection"] = connection
     return config

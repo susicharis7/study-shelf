@@ -23,7 +23,9 @@ It can be merged when every box in the first four parts is ticked.
 - [ ] Registering, adding a note, Ask and `/mcp` work
 - [ ] All parts together stay below 1.7 GB of memory, also during Ask
 - [ ] After a restart of all containers, the data is still there
-- [ ] A version that doesn't start is replaced by the one before it
+- [ ] A version that doesn't start is replaced by the one before it, also when only Caddy doesn't start
+- [ ] A version without the newest migration, as after a revert, can be put online
+- [ ] A request of more than 1 MB is refused
 - [ ] A backup can be loaded into an empty database, and the notes are there
 
 ### Safety

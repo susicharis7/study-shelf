@@ -40,7 +40,8 @@ def make_engine(url: URL, max_query_seconds: int = MAX_QUERY_SECONDS) -> Engine:
     return engine
 
 
-SessionLocal = sessionmaker(bind=make_engine(settings.database_url))
+engine = make_engine(settings.database_url)
+SessionLocal = sessionmaker(bind=engine)
 free_connections = asyncio.Semaphore(MAX_CONNECTIONS)
 
 

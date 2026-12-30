@@ -91,7 +91,10 @@ groq() {
   # Through the input, so the key is never part of a command that others could see
   connect "set -eu; umask 077; cd $APP; read -r key
     { grep -v '^GROQ_API_KEY=' settings.env; echo \"GROQ_API_KEY=\$key\"; } >settings.new
-    chown deploy:deploy settings.new; mv settings.new settings.env
+    chown deploy:deploy settings.new
+    # Not in the middle of a deploy
+    exec 9>>deploy.lock; chown deploy:deploy deploy.lock; flock 9
+    mv settings.new settings.env
     if [ -f version ]; then $COMPOSE --progress quiet up --detach --wait api; fi" <<<"$key"
   echo "The key is on the server"
 }
@@ -101,9 +104,9 @@ example() {
   need_online
   local email password again
   read -rp "Email of the example account: " email
-  read -rsp "Password, at least 12 characters (it stays hidden): " password
+  IFS= read -rsp "Password, at least 12 characters (it stays hidden): " password
   echo
-  read -rsp "The same password again: " again
+  IFS= read -rsp "The same password again: " again
   echo
   [ "$password" = "$again" ] || fail "The passwords are not the same. Nothing was changed"
   printf '%s\n%s\n' "$email" "$password" |

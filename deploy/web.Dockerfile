@@ -4,10 +4,15 @@ WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend ./
-# The whole address, because the command for Claude Code is made from it.
+# The whole address of the API, because the command for Claude Code is made from it. With a wrong
+# one, the app would open but never get an answer.
 ARG VITE_API_URL
-RUN test -n "$VITE_API_URL" && npm run build
+RUN case "$VITE_API_URL" in \
+      https://*/api) npm run build ;; \
+      *) echo "VITE_API_URL must look like https://example.com/api"; exit 1 ;; \
+    esac
 
 FROM caddy:2.11-alpine
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
+RUN DOMAIN=example.com caddy validate --config /etc/caddy/Caddyfile
 COPY --from=build /web/dist /srv

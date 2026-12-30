@@ -82,7 +82,7 @@ The existing CI workflow gets two more jobs.
 
 1. Builds both images and stores them in GitHub's registry, named after the commit.
 2. Tells the server to put this commit online. The server:
-   - checks that the commit is in `main`
+   - checks that the commit is in `main` and not older than the one that is online
    - gets the images. It uses the job's own access, which ends with the job
    - makes a backup of the database
    - runs the migrations
@@ -90,7 +90,8 @@ The existing CI workflow gets two more jobs.
 3. Asks `https://<domain>/api/health` from outside. Any answer but `200` fails the job.
 
 - **If the new version doesn't start**, the server starts the version before it, and the job fails. The database is not changed back, but the backup from step 2 is there.
-- **To go back to an older version**, revert the pull request on GitHub. The merge of the revert deploys it.
+- **To go back to an older version**, revert the pull request on GitHub. The merge of the revert deploys it. The database keeps its newer tables, so every migration must leave tables that the version before it can use.
+- **If the connection to the server breaks off**, the server finishes the deploy on its own.
 - Two deploys never run at the same time.
 - For a few seconds during a deploy, the app doesn't answer.
 
@@ -109,6 +110,8 @@ The existing CI workflow gets two more jobs.
 | **Ask: one at a time** | A second question is refused while the first is still being answered |
 | **Passwords** | At most 2 are checked at the same time, and the others wait. Each check needs 64 MB of memory |
 | **API pages** | `/docs` is not public |
+| **Big requests** | Caddy passes on at most 1 MB of a request, so nobody can fill the memory of the API. The longest note needs less |
+| **Logs** | The database leaves out the details of an error, because they can contain a student's email |
 | **Browser rules** | Caddy tells browsers to use only HTTPS, and not to show the app inside other pages |
 
 | Ask limit | Status | What the page says |

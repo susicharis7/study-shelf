@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
 from app.config import settings
-from app.services import digest, groq
+from app.services import ask_limits, digest, groq
 from app.services.ask_limits import QUESTIONS_A_DAY
 from app.services.errors import AskUnavailableError
 
@@ -75,3 +75,25 @@ def test_questions_without_an_answer_from_ask_do_not_count(
     monkeypatch.setattr(groq, "write_answer", working)
     assert {ask(student) for _ in range(20)} == {200}
     assert ask(student) == 429
+
+
+def test_an_error_after_midnight_gives_back_the_question_of_the_day_before(
+    student: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    days = [date(2027, 1, 1), date(2027, 1, 2)]
+    monkeypatch.setattr(digest, "today", lambda: days[0])
+    ask(student)
+
+    async def fail_after_midnight(_: object) -> str:
+        monkeypatch.setattr(digest, "today", lambda: days[1])
+        raise AskUnavailableError
+
+    working = groq.write_answer
+    monkeypatch.setattr(groq, "write_answer", fail_after_midnight)
+    assert ask(student) == 503
+    assert {day: count for (day, _), count in ask_limits.asked.items()} == {days[0]: 1}
+
+    # The next question forgets the day before.
+    monkeypatch.setattr(groq, "write_answer", working)
+    assert ask(student) == 200
+    assert {day: count for (day, _), count in ask_limits.asked.items()} == {days[1]: 1}
