@@ -40,7 +40,7 @@ A join combines rows from two tables that share a value, such as a student's ID.
 
 In the same form, choose the status **In progress** and tomorrow as the review date. Under **Tags**, type "Exam" and press `Enter`. Then save the note.
 
-**3. Find it again.** Open **All notes** and choose **In progress** and **Exam** above the notes.
+**3. Find it again.** Open **All notes** in the sidebar, which is behind the menu button on a phone, and choose **In progress** and **Exam** above the notes.
 
 **4. Ask your notes.** Open **Ask** and try both questions. The first answer after a new note takes longer, because the app prepares the note first. You can ask 20 questions a day.
 
