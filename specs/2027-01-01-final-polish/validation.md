@@ -8,7 +8,7 @@ The pull request can be merged when every box above "After the merge" is ticked.
 - [x] `make test` passes, including the tests from earlier phases
 - [x] `npm audit` finds 0 problems
 - [x] Every fix has a test that fails without it
-- [ ] All CI jobs are green on the pull request
+- [x] All CI jobs are green on the pull request
 
 ## Full check 1: the agent, on the live app
 
@@ -65,7 +65,7 @@ The list of both full checks. The owner decides about each one.
 - [x] The live address is at the top and opens the app
 - [x] The steps in "Try the live app" work with a new account
 - [x] "Run it locally" and "Run the tests" work from a fresh copy of the repository
-- [ ] All links and pictures work on GitHub
+- [x] All links and pictures work on GitHub
 - [x] The pictures show only example data
 
 ## Course requirements
