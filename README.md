@@ -4,6 +4,8 @@ A personal study library for students. Keep notes for each course, organize them
 
 **Live app:** <https://study-shelf.space>. Create an account and follow [Try the live app](#try-the-live-app).
 
+**More:** [Run it locally](#run-it-locally) · [Run the tests](#run-the-tests) · [Connect an AI agent](#connect-an-ai-agent) · [How it is deployed](#the-live-app)
+
 <p>
   <img src="docs/notes.png" width="74%" alt="All notes on a computer: six example notes as cards, with their course, status, review date and tags, and filters above them">
   <img src="docs/phone.png" width="23%" alt="The same notes on a phone, one card below the other">
@@ -30,7 +32,7 @@ You need only a browser. Step 6 also needs Claude Code.
 
 **1. Create an account** at <https://study-shelf.space>, with your email and a password of at least 12 characters. Keep the password, because it can't be reset. Then choose **Add course** and name it "Databases".
 
-**2. Add a note.** Choose **Add note**, give it the title "Joins" and paste this text:
+**2. Add a note.** On the page of the new course, choose **Add note**, give it the title "Joins" and paste this text:
 
 ```text
 A join combines rows from two tables that share a value, such as a student's ID. An inner join keeps only the rows that match in both tables. A left join keeps every row from the left table and fills the gaps with NULL. I use a left join to find students who haven't handed in any homework.
@@ -247,7 +249,7 @@ Other agents can connect too if they accept an address and a header, but only Cl
 make test
 ```
 
-This starts the database if needed and runs the backend and frontend tests. Backend tests use a separate database, `study_shelf_test`, and fail if coverage drops below 50%.
+This needs `make setup` from [Run it locally](#run-it-locally) first. It starts the database if needed and runs the backend and frontend tests. Backend tests use a separate database, `study_shelf_test`, and fail if coverage drops below 50%.
 
 To check the code style:
 
