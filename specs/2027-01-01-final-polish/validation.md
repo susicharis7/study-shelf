@@ -81,7 +81,7 @@ The list of both full checks. The owner decides about each one.
 
 ## After the merge
 
-- [ ] The deploy is green, and every fix and improvement works on the live app
-- [ ] The logo is the icon when a phone adds the app to its home screen
-- [ ] `https://www.study-shelf.space` leads to the app, with a valid certificate
-- [ ] The closing pull request marks Phase 10 in the roadmap
+- [x] The deploy is green, and every fix and improvement works on the live app
+- [x] The logo is the icon when a phone adds the app to its home screen
+- [x] `https://www.study-shelf.space` leads to the app, with a valid certificate
+- [x] The closing pull request marks Phase 10 in the roadmap
