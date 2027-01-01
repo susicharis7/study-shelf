@@ -54,7 +54,7 @@ It can be merged when every box in the first three parts is ticked.
 
 - [x] `make lint` reports no problems
 - [x] `make test` passes, including the tests from earlier phases
-- [ ] All CI jobs are green on the pull request
+- [x] All CI jobs are green on the pull request
 - [x] The migration works on a database with accounts. They keep their data and start with the switch off
 
 ### In the browser

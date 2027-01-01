@@ -137,7 +137,7 @@ All three have loading, empty and error states, on phone and computer screens.
 
 **Done when** Ask answers with sources, and a test shows it never uses another user's notes.
 
-## Phase 9: Deployment and CI/CD
+## Phase 9: Deployment and CI/CD ✅
 
 **Pull request 1: Deployment**
 - Terraform for one server at DigitalOcean
