@@ -50,6 +50,7 @@ The list of both full checks. The owner decides about each one.
 | 5 | Owner | On a phone, the page behind an open window can be moved, and it stays there after the keyboard closes | Bug | Fixed |
 | 6 | Owner | The password can't be seen while typing | Idea | Build it |
 | 7 | Owner | Only notes show a message after saving, and it is at the bottom | Idea | Build it, at the top right |
+| 8 | Agent, after the merge | The logo and the icon of the browser tab are missing on the live app, because the Docker image left out their new folder | Bug | Fixed in its own pull request. The image can no longer be built without them |
 
 ## Improvements
 

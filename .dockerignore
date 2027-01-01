@@ -5,6 +5,7 @@
 !backend/alembic.ini
 !backend/pyproject.toml
 !backend/uv.lock
+!frontend/public
 !frontend/src
 !frontend/index.html
 !frontend/package.json

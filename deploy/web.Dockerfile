@@ -16,3 +16,5 @@ FROM caddy:2.11-alpine
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
 RUN DOMAIN=example.com caddy validate --config /etc/caddy/Caddyfile
 COPY --from=build /web/dist /srv
+# A folder that is missing in .dockerignore would otherwise only be noticed on the live app.
+RUN test -f /srv/icon.svg && test -f /srv/favicon.ico && test -f /srv/apple-touch-icon.png
