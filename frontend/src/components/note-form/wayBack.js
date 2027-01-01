@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { say } from '../../stores/notice'
 
 /** For a link to the form: the page to come back to, with its filters and its own `state`. */
 export function useWayBack() {
@@ -9,7 +8,7 @@ export function useWayBack() {
 }
 
 /**
- * In the form: goes back to that page, and says `text` there. Doesn't move a student who left.
+ * In the form: goes back to that page. Doesn't move a student who left.
  * `gone` is the page of a note that was just deleted. Then it goes to the page before that one.
  */
 export function useLeave() {
@@ -24,8 +23,7 @@ export function useLeave() {
     }
   }, [])
 
-  return (text, gone) => {
-    if (text) say(text)
+  return (gone) => {
     if (!open.current) return
     // `replace` keeps the finished form out of the Back button.
     // The address of the page can end with a slash.

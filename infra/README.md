@@ -4,7 +4,7 @@ Study Shelf runs on one server at DigitalOcean, and its domain is at Cloudflare.
 
 | Part | Where |
 |---|---|
-| Terraform files for the server, the firewall and the DNS record | This folder |
+| Terraform files for the server, the firewall and the DNS records | This folder |
 | What the server does on its first start | [first-start.sh](first-start.sh) |
 | The containers, the deploy script and the backup script | [deploy](../deploy) |
 | The jobs that test and deploy every merge | [ci.yml](../.github/workflows/ci.yml) |
@@ -67,7 +67,7 @@ terraform -chdir=infra init
 terraform -chdir=infra plan
 ```
 
-The plan should say `4 to add, 0 to change, 0 to destroy`. **The next command starts the monthly cost.** It shows the plan again and waits for `yes`.
+The plan should say `5 to add, 0 to change, 0 to destroy`. **The next command starts the monthly cost.** It shows the plan again and waits for `yes`.
 
 ```bash
 terraform -chdir=infra apply
@@ -97,7 +97,7 @@ Merge the pull request into `main`. GitHub runs all tests, and then the **Deploy
 gh run watch
 ```
 
-When it is green, open `https://<your domain>`.
+When it is green, open `https://<your domain>`. The address with `www.` in front leads there too.
 
 ### 8. Add an example account
 
@@ -121,7 +121,7 @@ Every merge to `main` goes online by itself. For a few seconds, the app doesn't 
 | Open n8n of the server | `make live-n8n`, then <http://localhost:5679>. `Ctrl+C` closes the way to it |
 | Change the Groq key | `make live-groq` |
 | Go back to an older version | Choose **Revert** on the merged pull request and merge the new one. The database keeps its newer tables. Before you revert the pull request **Daily email**, turn off `send_to_users` in [n8n on the server](../n8n/README.md#on-the-server) and publish: the version before it emails every student with due notes, not only those who turned it on |
-| Change the server or the firewall | Create the tokens again, then `terraform -chdir=infra apply` |
+| Change the server, the firewall or a DNS record | Create the tokens again ([step 3](#3-create-two-tokens)), then run `terraform -chdir=infra plan` and read what it wants to do. If it says `0 to destroy`, run `terraform -chdir=infra apply` |
 
 A change to `first-start.sh` does nothing on a server that is already running.
 

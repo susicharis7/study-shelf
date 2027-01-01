@@ -48,7 +48,7 @@ function LinkStatus({ link, email, onSend }) {
   )
 }
 
-function Card({ on, saving, notSaved, waiting, link, turn, sendLink }) {
+function Card({ on, saving, waiting, link, turn, sendLink }) {
   const email = useLogin((login) => login.user.email)
   const card = useRef(null)
   const hasButton = waiting && link !== 'noneLeft'
@@ -83,7 +83,6 @@ function Card({ on, saving, notSaved, waiting, link, turn, sendLink }) {
       </div>
       {/* Always there, because screen readers only read what changes inside it. */}
       <div aria-live="polite">
-        {notSaved && <p className={`${PART} ${ERROR}`}>Your change wasn&apos;t saved. {UNREACHABLE}</p>}
         {waiting && <LinkStatus link={link} email={email} onSend={sendLink} />}
       </div>
     </div>

@@ -5,6 +5,7 @@ import App from '../App'
 import { useChat } from '../stores/chat'
 import { dropAllDrafts } from '../stores/drafts'
 import { useLogin } from '../stores/login'
+import { useMessages } from '../stores/messages'
 import { useShelf } from '../stores/shelf'
 
 export const USER = { id: '6f1c1f0e-0000-4000-8000-000000000001', email: 'student@example.com' }
@@ -53,6 +54,7 @@ export function resetApi() {
   useChat.setState(useChat.getInitialState())
   useLogin.setState(useLogin.getInitialState())
   useShelf.setState(useShelf.getInitialState())
+  useMessages.setState(useMessages.getInitialState())
   api = { 'GET /auth/me': NOT_LOGGED_IN, 'GET /courses': [200, []], 'GET /tags': [200, []] }
   vi.stubGlobal(
     'fetch',

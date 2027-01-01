@@ -35,6 +35,7 @@ test('without a login, only the button confirms the address', async () => {
 
   // The button is gone, so the keyboard continues at the title.
   expect(await title('Your address is confirmed')).toHaveFocus()
+  expect(document.title).toBe('Your address is confirmed · Study Shelf')
   expect(requests(CONFIRM).map(({ body }) => JSON.parse(body))).toEqual([{ token: 'a.signed.text' }])
   expect(screen.getByRole('link', { name: 'Open Study Shelf' })).toHaveAttribute('href', '/')
 })

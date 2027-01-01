@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { useState } from 'react'
 import { beforeEach, expect, test } from 'vitest'
 import { useLogin } from '../../../stores/login'
+import { useMessages } from '../../../stores/messages'
 import { useShelf } from '../../../stores/shelf'
 import { answers, click, requests, resetApi, TAGS, USER } from '../../../test/fakeApi'
 import TagPicker from '../TagPicker'
@@ -86,7 +87,6 @@ test('Enter chooses the tag with this name or creates it, and never saves the no
 test.each([
   [409, 'You already have a tag with this name'],
   [422, "This name has characters that can't be used"],
-  [500, "Study Shelf isn't answering. Check your connection and try again."],
 ])('after the answer %s, the name stays and the reason is shown', async (status, text) => {
   show()
   answers({ 'POST /tags': [status, {}] })
@@ -97,6 +97,16 @@ test.each([
   expect(field()).toHaveValue('Formulas')
   type('Formula')
   expect(screen.queryByText(text)).not.toBeInTheDocument()
+})
+
+test('when the API does not answer, the name stays and an error is shown', async () => {
+  show()
+  answers({ 'POST /tags': undefined })
+  type('Formulas')
+  pressEnter()
+
+  await waitFor(() => expect(useMessages.getState().list).toMatchObject([{ kind: 'error' }]))
+  expect(field()).toHaveValue('Formulas')
 })
 
 test('a tag that another tab created meanwhile can be chosen, and the message goes away', async () => {

@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, test } from 'vitest'
 import { getMe } from '../services/api'
 import { useLogin } from '../stores/login'
@@ -8,6 +8,7 @@ import {
   loginPage,
   logOut,
   NOT_LOGGED_IN,
+  note,
   notesPage,
   openApp,
   PASSWORD,
@@ -281,4 +282,45 @@ test('the courses of another user are not shown while it is unclear who is logge
 
   expect(requests('GET /courses')).toHaveLength(1)
   expect(screen.queryByText('Private plans')).not.toBeInTheDocument()
+})
+
+test('the browser tab shows which page is open', async () => {
+  const tab = (name) => waitFor(() => expect(document.title).toBe(name))
+  answers({
+    'GET /auth/me': [200, USER],
+    'GET /courses': [200, COURSES],
+    'GET /notes/31': [200, { ...note(31, { title: 'Joins' }), body: 'Rows' }],
+    'GET /notes/32': [404, {}],
+  })
+  const { unmount } = openApp('/')
+  await tab('All notes · Study Shelf')
+  fireEvent.click(await screen.findByRole('link', { name: /Databases/ }))
+  await tab('Databases · Study Shelf')
+  fireEvent.click(screen.getByRole('link', { name: 'Ask' }))
+  await tab('Ask · Study Shelf')
+  unmount()
+
+  const { unmount: closeNote } = openApp('/notes/31')
+  await tab('Joins · Study Shelf')
+  closeNote()
+  const { unmount: closeMissing } = openApp('/notes/32')
+  await tab('Note not found · Study Shelf')
+  closeMissing()
+
+  openApp('/confirm-email')
+  await tab("This link doesn't work any more · Study Shelf")
+})
+
+test('the browser tab of a visitor says log in, and a slow start says only Study Shelf', async () => {
+  let answer
+  answers({ 'GET /auth/me': new Promise((resolve) => (answer = resolve)) })
+  openApp('/tags')
+  expect(document.title).toBe('Study Shelf')
+
+  answer(NOT_LOGGED_IN)
+  await loginPage()
+  expect(document.title).toBe('Log in · Study Shelf')
+  fireEvent.click(screen.getByRole('link', { name: 'Create an account' }))
+  await registerPage()
+  expect(document.title).toBe('Create an account · Study Shelf')
 })

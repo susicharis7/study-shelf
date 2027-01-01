@@ -18,7 +18,7 @@ export default function LoginPage() {
   const { state } = useLocation()
 
   return (
-    <NarrowPage title="Study Shelf">
+    <NarrowPage title="Study Shelf" name="Log in">
       <p className="text-muted">Your notes for every course, in one place.</p>
       <AccountForm
         onSubmit={logIn}

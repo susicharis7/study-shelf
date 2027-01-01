@@ -126,7 +126,7 @@ export default function TagsPage() {
         <DeleteWindow
           name={tag.name}
           button="Delete tag"
-          onDelete={closeAfter(() => deleteTag(tag.id))}
+          onDelete={closeAfter(() => deleteTag(tag))}
           onClose={close}
         >
           {whatHappens(tag.note_count)}

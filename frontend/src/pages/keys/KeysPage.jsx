@@ -9,6 +9,9 @@ import NewKeyWindow from '../../components/new-key-window/NewKeyWindow'
 import PageHeader from '../../components/page-header/PageHeader'
 import { UNREACHABLE } from '../../services/api'
 import { toDay, writeDay } from '../../services/days'
+import { quote } from '../../services/names'
+import { rememberUser } from '../../stores/login'
+import { showSuccess } from '../../stores/messages'
 import { useKeys } from './useKeys'
 
 const KEY_NAME_LENGTH = 50
@@ -93,7 +96,9 @@ export default function KeysPage() {
           name={open.key.name}
           button="Remove key"
           onDelete={async () => {
+            const sameUser = rememberUser()
             await remove(open.key.id)
+            if (sameUser()) showSuccess(`Access key ${quote(open.key.name)} removed`)
             close()
           }}
           onClose={close}

@@ -58,6 +58,12 @@ export const useLogin = create((set, get) => ({
   },
 }))
 
+/** Returns whether the user of this moment is still logged in, for answers that arrive late. */
+export function rememberUser() {
+  const id = useLogin.getState().user?.id
+  return () => useLogin.getState().user?.id === id
+}
+
 // An expired login can show up in any request, so every 401 ends up here.
 // It only counts if the same user is still logged in when the answer arrives.
 api.onRequest(() => {

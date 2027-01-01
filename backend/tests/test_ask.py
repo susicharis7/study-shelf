@@ -98,6 +98,17 @@ def found(note_id: int, position: int = 0) -> FoundPart:
         # Code is not a source.
         ("Use row[0] [2].", "Use row[0] [1].", [20]),
         ("Use nums[2] or grid[0][1] [3].", "Use nums[2] or grid[0][1] [1].", [30]),
+        # Models like narrow spaces and special hyphens, which look wrong on the page.
+        (
+            "Filled with\u202fNULL\u00a0[1].\nThe right\u2011hand table [2].",
+            "Filled with NULL [1].\nThe right-hand table [2].",
+            [10, 20],
+        ),
+        (
+            "One\u2009two\u2003three\u2010four:\n\tfive [1].",
+            "One two three-four:\n\tfive [1].",
+            [10],
+        ),
     ],
 )
 def test_the_numbers_match_the_sources(text: str, shown: str, note_ids: list[int]) -> None:

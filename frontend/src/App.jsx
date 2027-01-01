@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import AppLayout from './components/app-layout/AppLayout'
+import Messages from './components/messages/Messages'
 import AskPage from './pages/ask/AskPage'
 import ConfirmEmailPage from './pages/confirm-email/ConfirmEmailPage'
 import ConnectionPage from './pages/connection/ConnectionPage'
@@ -89,6 +90,7 @@ export default function App() {
         <Route path="/confirm-email" element={<ConfirmEmailPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <Messages />
     </BrowserRouter>
   )
 }

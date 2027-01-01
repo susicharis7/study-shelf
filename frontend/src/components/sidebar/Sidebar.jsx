@@ -2,6 +2,7 @@ import { Key, Library, LogOut, Mail, MessageCircleQuestionMark, Tag, UserRound }
 import { useState } from 'react'
 import { NavLink } from 'react-router'
 import { useLogin } from '../../stores/login'
+import { startAttempt } from '../../stores/messages'
 import { useShelf } from '../../stores/shelf'
 import Button from '../button/Button'
 import CoursePile from '../course-pile/CoursePile'
@@ -15,16 +16,15 @@ function Account() {
   const email = useLogin((login) => login.user.email)
   const logOut = useLogin((login) => login.logOut)
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
 
   async function handleLogOut() {
     if (busy) return
     setBusy(true)
-    setFailed(false)
+    const showError = startAttempt()
     try {
       await logOut()
-    } catch {
-      setFailed(true)
+    } catch (error) {
+      showError(error, "We couldn't confirm that you are logged out. Please try again.")
       setBusy(false)
     }
   }
@@ -39,11 +39,6 @@ function Account() {
           {email}
         </span>
       </div>
-      {failed && (
-        <p role="alert" className="text-sm font-semibold text-red">
-          We couldn&apos;t confirm that you are logged out. Please try again.
-        </p>
-      )}
       <Button onClick={handleLogOut} aria-disabled={busy}>
         <LogOut size={20} />
         {busy ? 'Logging out…' : 'Log out'}

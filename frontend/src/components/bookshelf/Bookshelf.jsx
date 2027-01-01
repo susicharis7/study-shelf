@@ -5,14 +5,14 @@ const BOOK =
   'relative rounded-t-[3px] after:absolute after:inset-x-0 after:top-[14%] after:h-[6%] after:bg-white/55'
 
 /** The drawn books. They are decoration, so screen readers skip them. */
-export function Books({ count = BOOKS.length, scale = 1 }) {
+function Books() {
   return (
     <span className="flex items-end gap-[3px]" aria-hidden="true">
-      {BOOKS.slice(0, count).map(({ color, width, height, leaning }, index) => (
+      {BOOKS.map(({ color, width, height, leaning }, index) => (
         <span
           key={index}
           className={`${BOOK} ${color} ${leaning ? 'mr-4 origin-bottom-left -rotate-9' : ''}`}
-          style={{ width: width * scale, height: height * scale }}
+          style={{ width, height }}
         />
       ))}
     </span>

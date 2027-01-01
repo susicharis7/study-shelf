@@ -68,7 +68,7 @@ function Course({ id }) {
 
   async function remove() {
     setDeleting(true)
-    await deleteCourse(course.id).catch((error) => {
+    await deleteCourse(course).catch((error) => {
       setDeleting(false)
       throw error
     })

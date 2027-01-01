@@ -37,6 +37,10 @@ CITATION = re.compile(
 # A model can forget the space before the number at the end of a sentence.
 WITHOUT_SPACE = re.compile(r"(?<=\w)(?=\[[0-9, ]{1,20}\](?:[.!?]|\s*$))")
 
+# Every space but a normal one, a tab or a new line. Some are so narrow that words stick together.
+SPECIAL_SPACE = re.compile(r"[^\S \t\n]")
+SPECIAL_HYPHEN = re.compile("[\u2010\u2011]")
+
 
 @dataclass
 class Turn:
@@ -112,7 +116,7 @@ def read_answer(text: str, notes: Sequence[Sequence[FoundPart]]) -> tuple[str | 
         after_word = match.string[: match.start()][-1:].isalnum()
         return (match["space"] or " " * after_word) + shown
 
-    text = text[:MAX_ANSWER]
+    text = SPECIAL_HYPHEN.sub("-", SPECIAL_SPACE.sub(" ", text[:MAX_ANSWER]))
     answer = CITATION.sub(renumber, text).strip()
     if not new_numbers:
         answer = CITATION.sub(renumber, WITHOUT_SPACE.sub(" ", text)).strip()
