@@ -104,6 +104,11 @@ def found(note_id: int, position: int = 0) -> FoundPart:
             "Filled with NULL [1].\nThe right-hand table [2].",
             [10, 20],
         ),
+        (
+            "One\u2009two\u2003three\u2010four:\n\tfive [1].",
+            "One two three-four:\n\tfive [1].",
+            [10],
+        ),
     ],
 )
 def test_the_numbers_match_the_sources(text: str, shown: str, note_ids: list[int]) -> None:
