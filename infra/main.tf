@@ -1,4 +1,4 @@
-# One server at DigitalOcean for the whole app, and the DNS record at Cloudflare.
+# One server at DigitalOcean for the whole app, and the two DNS records at Cloudflare.
 # No secret is in here: the server creates its own on the first start.
 
 locals {
@@ -65,5 +65,15 @@ resource "cloudflare_dns_record" "app" {
   content = digitalocean_droplet.server.ipv4_address
   ttl     = 300
   # Only the address. With the proxy, long answers of Ask would be cut off.
+  proxied = false
+}
+
+# The address with www. Caddy leads it to the one without.
+resource "cloudflare_dns_record" "www" {
+  zone_id = var.cloudflare_zone_id
+  name    = "www.${var.domain}"
+  type    = "A"
+  content = digitalocean_droplet.server.ipv4_address
+  ttl     = 300
   proxied = false
 }
