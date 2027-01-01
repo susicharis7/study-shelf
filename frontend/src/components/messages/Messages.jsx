@@ -35,6 +35,7 @@ export default function Messages({ inWindow = false }) {
         return (
           <div
             key={id}
+            data-message
             className={`pointer-events-auto flex items-center gap-2.5 rounded-lg border-l-5 bg-white py-1 pr-1 pl-3 text-left text-[0.9375rem] leading-snug font-semibold text-ink shadow-2xl transition motion-safe:starting:-translate-y-3 motion-safe:starting:opacity-0 ${border}`}
           >
             <Icon size={22} className={`flex-none ${color}`} />

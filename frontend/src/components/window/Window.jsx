@@ -7,8 +7,10 @@ import { lockPage } from './lockPage'
 
 const BASE =
   'visible m-auto cursor-default overscroll-contain rounded-xl bg-white text-left text-base font-normal text-ink shadow-2xl backdrop:bg-ink/50'
-// On a phone, near the top, so that the keyboard never covers it.
-const ABOVE_KEYBOARD = 'max-md:mt-[8dvh] max-md:max-h-[84dvh]'
+// On a phone, near the top, so that the keyboard never covers it. An error moves it down, because
+// the message would cover its title.
+const ABOVE_KEYBOARD =
+  'max-md:mt-[8dvh] max-md:max-h-[84dvh] max-md:has-[[data-message]]:mt-32 max-md:has-[[data-message]]:max-h-[calc(100dvh-9rem)]'
 const SMALL = `w-[min(27.5rem,calc(100vw-2rem))] px-6 pt-5 pb-6 ${ABOVE_KEYBOARD}`
 const WIDE = `w-[min(35rem,calc(100vw-2rem))] px-6 pt-5 pb-6 ${ABOVE_KEYBOARD}`
 const LARGE =

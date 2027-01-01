@@ -119,6 +119,7 @@ The tab says which page is open, such as "Tags · Study Shelf", "Databases · St
 | **Error**, red | Something the student asked for didn't work, for example because the app doesn't answer. Also while a window is open | Until the student closes it or tries again |
 
 - Each has a button to close it. At most 3 are shown, the newest at the top.
+- On a phone, an open window moves down while an error is shown, so its title stays readable.
 - A message about **a field stays at that field**, such as "Enter a title" or "Wrong email or password", because there it shows what to correct.
 - A text with its own **Try again** or **Load more** stays where it is: a page that couldn't load, an answer of Ask and the link of the daily email.
 - Screen readers read each message.
