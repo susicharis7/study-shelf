@@ -18,7 +18,7 @@ export default function RegisterPage() {
   const { state } = useLocation()
 
   return (
-    <NarrowPage title="Create your account">
+    <NarrowPage title="Create your account" name="Create an account">
       <p className="text-muted">Start your own shelf of notes.</p>
       <AccountForm
         onSubmit={register}

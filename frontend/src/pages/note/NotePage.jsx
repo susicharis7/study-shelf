@@ -6,9 +6,12 @@ import NoteNotFound from '../../components/note-not-found/NoteNotFound'
 import NoteDetails from '../../components/whole-note/NoteDetails'
 import { useWholeNote } from '../../components/whole-note/useWholeNote'
 import { UNREACHABLE } from '../../services/api'
+import { usePageName } from '../../services/usePageName'
 import { useShelf } from '../../stores/shelf'
 
 function Missing() {
+  usePageName('Note not found')
+
   return (
     <>
       <h1 className="sr-only">Note not found</h1>
@@ -20,6 +23,7 @@ function Missing() {
 function Note({ id }) {
   const { note, problem, tryAgain } = useWholeNote(id)
   const course = useShelf((shelf) => shelf.courses.find((one) => one.id === note?.course_id))
+  usePageName(note?.title ?? 'Note')
 
   function retry() {
     // The button disappears, so the keyboard continues at the start of the page.

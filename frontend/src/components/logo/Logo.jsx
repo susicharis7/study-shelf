@@ -1,9 +1,7 @@
-import { Books } from '../bookshelf/Bookshelf'
-
 export default function Logo() {
   return (
-    <span className="flex items-end gap-2.5 text-xl font-bold tracking-tight">
-      <Books count={4} scale={0.26} />
+    <span className="flex items-center gap-2.5 text-xl font-bold tracking-tight">
+      <img src="/icon.svg" alt="" className="size-8" />
       Study Shelf
     </span>
   )

@@ -3,6 +3,7 @@ import { useLocation } from 'react-router'
 import Button from '../../components/button/Button'
 import Logo from '../../components/logo/Logo'
 import { confirmEmail, UNREACHABLE } from '../../services/api'
+import { usePageName } from '../../services/usePageName'
 
 const TITLES = {
   ask: 'Confirm your email',
@@ -16,6 +17,7 @@ function Confirm({ token }) {
   const [failed, setFailed] = useState(false)
   const title = useRef(null)
   const firstStep = useRef(step)
+  usePageName(TITLES[step])
 
   // The button is gone after it worked, so the keyboard and screen readers continue at the title.
   useEffect(() => {
