@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { cleanName, explainName, tooLong } from '../../services/names'
+import { clearErrors, showError } from '../../stores/messages'
 import { MAX_TAGS, TAG_NAME_LENGTH, useShelf } from '../../stores/shelf'
 import Chip from '../chip/Chip'
 import Labelled from '../field/Labelled'
@@ -39,12 +40,15 @@ export default function TagPicker({ label, chosenIds, text, error, onChange, onT
     if (busy) return
     setBusy(true)
     setRefused()
+    clearErrors()
     try {
       const tag = await createTag(name)
       // The other tags can have changed while this one was saved.
       if (tag) change((ids) => [...ids, tag.id])
     } catch (problem) {
-      setRefused(explainName(problem, 'tag'))
+      const reason = explainName(problem, 'tag')
+      if (reason) setRefused(reason)
+      else showError(problem)
     } finally {
       setBusy(false)
     }

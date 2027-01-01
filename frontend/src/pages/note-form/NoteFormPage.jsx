@@ -19,7 +19,7 @@ function NewNote() {
 
   async function save(values) {
     if (!(await saveNote(null, values))) return false
-    leave('Note saved')
+    leave()
     return true
   }
 
@@ -48,12 +48,12 @@ function EditNote({ note }) {
   async function save(_, changes) {
     const changed = Object.keys(changes).length > 0
     if (changed && !(await saveNote(note.id, changes))) return false
-    leave(changed && 'Note saved')
+    leave()
     return true
   }
 
   async function remove() {
-    if (await deleteNote(note.id)) leave('Note deleted', `/notes/${note.id}`)
+    if (await deleteNote(note.id)) leave(`/notes/${note.id}`)
   }
 
   return (

@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import Button from '../../components/button/Button'
 import Logo from '../../components/logo/Logo'
-import { confirmEmail, UNREACHABLE } from '../../services/api'
+import { confirmEmail } from '../../services/api'
 import { usePageName } from '../../services/usePageName'
+import { clearErrors, showError } from '../../stores/messages'
 
 const TITLES = {
   ask: 'Confirm your email',
@@ -14,7 +15,6 @@ const TITLES = {
 function Confirm({ token }) {
   const [step, setStep] = useState(token ? 'ask' : 'tooOld')
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
   const title = useRef(null)
   const firstStep = useRef(step)
   usePageName(TITLES[step])
@@ -28,13 +28,13 @@ function Confirm({ token }) {
   async function confirm() {
     if (busy) return
     setBusy(true)
-    setFailed(false)
+    clearErrors()
     try {
       await confirmEmail(token)
       setStep('confirmed')
     } catch (error) {
       if (error.status === 422) setStep('tooOld')
-      else setFailed(true)
+      else showError(error)
     }
     setBusy(false)
   }
@@ -54,11 +54,6 @@ function Confirm({ token }) {
             Study Shelf will email this address at 08:00 on days when you have notes to review. You
             can turn it off at any time.
           </p>
-          {failed && (
-            <p role="alert" className="mt-4 font-semibold text-red">
-              {UNREACHABLE}
-            </p>
-          )}
           <div className="mt-5.5 mb-3.5 grid">
             <Button onClick={confirm} aria-disabled={busy}>
               {busy ? 'Confirming…' : 'Confirm this address'}

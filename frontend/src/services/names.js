@@ -1,5 +1,3 @@
-import { UNREACHABLE } from './api'
-
 /** The API cleans a name or title the same way. */
 export const cleanName = (name) => name.trim().split(/\s+/).join(' ')
 
@@ -11,10 +9,10 @@ export function tooLong(text, max, what = 'name') {
   return `Use at most ${written(max)} characters. This ${what} has ${written(length)}.`
 }
 
-/** Why the API refused the name of an `item`: a "course", "tag" or "key". */
+/** Why the API refused the name of an `item`: a "course", "tag" or "key". Null if it didn't. */
 export function explainName(error, item) {
   if (error.status === 409) return `You already have a ${item} with this name`
   if (error.status === 422) return "This name has characters that can't be used"
   if (error.status === 404) return `This ${item} doesn't exist anymore`
-  return UNREACHABLE
+  return null
 }

@@ -1,8 +1,8 @@
 import { Trash } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { UNREACHABLE } from '../../services/api'
 import { cleanName, tooLong } from '../../services/names'
 import { dropDraft, getDraft, keepDraft, setSaving } from '../../stores/drafts'
+import { clearErrors, showError } from '../../stores/messages'
 import { useShelf } from '../../stores/shelf'
 import Button from '../button/Button'
 import DateField from '../date-field/DateField'
@@ -16,6 +16,7 @@ import TagPicker from '../tag-picker/TagPicker'
 const TITLE_LENGTH = 200
 const TEXT_LENGTH = 50_000
 
+const GONE = "This note doesn't exist anymore. It may have been deleted."
 const REFUSED = {
   title: "This title has characters that can't be used",
   body: "This text has characters that can't be used",
@@ -23,12 +24,13 @@ const REFUSED = {
   tag_ids: 'One of the tags was deleted. Save again to keep the note without it.',
 }
 
-function explain(error) {
-  if (error.status === 404) return { form: "This note doesn't exist anymore. It may have been deleted." }
-  const refused = error.fields?.filter((field) => field in REFUSED) ?? []
-  if (refused.length === 0) return { form: UNREACHABLE }
-  return Object.fromEntries(refused.map((field) => [field, REFUSED[field]]))
-}
+/** The reasons for the fields that the API refused. */
+const explain = (error) =>
+  Object.fromEntries(
+    (error.fields ?? [])
+      .filter((field) => field in REFUSED)
+      .map((field) => [field, REFUSED[field]]),
+  )
 
 const sameValue = (a, b) =>
   Array.isArray(a) ? a.toSorted().join() === b.toSorted().join() : Object.is(a, b)
@@ -125,11 +127,15 @@ export default function NoteForm({ id, start, onSave, onCancel, onDelete }) {
     setBusy(true)
     setSaving(draftOf, true)
     setErrors({})
+    clearErrors()
     try {
       const all = { ...values, title, tag_ids: tagIds }
       if (await onSave(all, changesIn(all))) dropDraft(draftOf)
     } catch (error) {
-      fail(explain(error))
+      const reasons = explain(error)
+      if (Object.keys(reasons).length > 0) fail(reasons)
+      else if (error.status === 404) showError(error, GONE)
+      else showError(error)
       setBusy(false)
     } finally {
       setSaving(draftOf, false)
@@ -195,11 +201,6 @@ export default function NoteForm({ id, start, onSave, onCancel, onDelete }) {
           onChange={set('tag_ids')}
           onText={typeTag}
         />
-        {errors.form && (
-          <p role="alert" className="font-semibold text-red">
-            {errors.form}
-          </p>
-        )}
         <div className="flex flex-wrap justify-between gap-2.5">
           {onDelete && (
             <Button look="danger" aria-disabled={busy} onClick={() => !busy && setAsking('delete')}>
