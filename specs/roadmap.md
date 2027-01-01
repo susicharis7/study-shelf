@@ -157,5 +157,6 @@ All three have loading, empty and error states, on phone and computer screens.
 
 - README with the live URL and steps to run the app, run the tests and connect the MCP server
 - A full check of every feature on the live app, with fixes for what it finds
+- Small improvements from that check: a logo, messages after every change, and an eye that shows the password
 
 **Done when** the README is complete, all checks are green and there are no known bugs.

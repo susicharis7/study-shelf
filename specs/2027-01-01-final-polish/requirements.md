@@ -4,7 +4,7 @@
 
 Someone who has never seen Study Shelf can open the live app, try every part of it and run it on their own computer, with only the README. Every feature is checked on the live app, and the bugs found are fixed.
 
-**The database does not change in this phase**, and there is no new feature.
+**The database does not change in this phase.** The full check also brought five small [improvements](#improvements).
 
 ## The README
 
@@ -74,7 +74,58 @@ Rules for the agent, because the live app has real accounts:
 
 - A bug that either check finds is fixed in this pull request, in its own commit, with a test that fails without the fix. This is the one exception to the rule in `CLAUDE.md` that a bug gets its own pull request, because finding and fixing them is what this phase delivers.
 - A fix that would change the design, the database or a rule in an earlier spec is shown to the owner first.
-- An idea that is not a bug is written down, not built.
+- An idea that is not a bug is written down. It is built only if the owner decides so and it is in this file.
+
+**Two bugs were found**, and both are fixed:
+
+- **Ask:** the AI model sometimes writes a special narrow space, so two words looked like one. The API now turns special spaces and hyphens into normal ones.
+- **Windows on a phone:** a swipe moved the page behind an open window, and it stayed in the wrong place after the keyboard closed. Now the page stays still while a window is open, and only long text inside the window scrolls. On a phone, small windows open near the top, so the keyboard never covers them.
+
+## Improvements
+
+The owner decided on these after the full check.
+
+### 1. Logo
+
+![Four ideas for the logo](design/logos.png)
+
+The owner chose **C**, the open book with a bookmark.
+
+- The logo is next to the name in the sidebar and on the page behind the email link, in place of the drawn books there. The big bookshelf on the login page stays.
+- The same logo is the icon of the browser tab, and of the app on the home screen of a phone.
+
+### 2. Name of the page in the browser tab
+
+The tab says which page is open, such as "Tags · Study Shelf", "Databases · Study Shelf" for a course, or the title of a note. Several open tabs are then easy to tell apart.
+
+### 3. Showing the password
+
+![The password hidden and shown](design/password.png)
+
+- The password field has an eye on the login and the register page. A click shows what was typed, and another one hides it.
+- It is hidden at first and after each reload. Screen readers hear "Show password" and "Hide password".
+
+### 4. Messages
+
+![A success and an error on a computer](design/messages.png)
+
+| On a phone | |
+|---|---|
+| ![A message on a phone](design/messages-phone.png) | On a computer, messages appear at the top right. On a phone, they are at the top and as wide as the page. They replace the dark "Note saved" at the bottom |
+
+| Kind | When | How long |
+|---|---|---|
+| **Success**, green | A course or a tag was added, renamed or deleted. A note was saved or deleted. An access key was removed. The daily email was turned on or off | 5 seconds |
+| **Error**, red | Something the student asked for didn't work, for example because the app doesn't answer. Also while a window is open | Until the student closes it or tries again |
+
+- Each has a button to close it. At most 3 are shown, the newest at the top.
+- A message about **a field stays at that field**, such as "Enter a title" or "Wrong email or password", because there it shows what to correct.
+- A text with its own **Try again** or **Load more** stays where it is: a page that couldn't load, an answer of Ask and the link of the daily email.
+- Screen readers read each message.
+
+### 5. The address with www
+
+`www.study-shelf.space` leads to `study-shelf.space`. Terraform adds a second DNS record, and Caddy sends visitors on to the address without `www`.
 
 ## Packages
 
@@ -87,7 +138,7 @@ Rules for the agent, because the live app has real accounts:
 
 ## Out of scope
 
-- New features, also small ones
+- New features, except the improvements above
 - Deleting an account, and resetting a password
 - A shared login, or a button that adds example notes
 - A video
@@ -100,4 +151,6 @@ Rules for the agent, because the live app has real accounts:
 | An example text in the README | A new shelf is empty, and Ask needs at least one note |
 | The check runs on the live app | What counts is the deployed app, and some problems exist only there |
 | Two full checks, the agent first | The owner then reviews an app whose problems are already known, and can look for what the agent missed |
+| Our own messages, not the library toastr | toastr needs jQuery, and ours have to work inside open windows too. The app already has the small part that shows "Note saved" |
+| Errors stay until they are closed | A student who looks away must not miss that something was not saved |
 | One pull request | The README and the fixes describe the same finished app |

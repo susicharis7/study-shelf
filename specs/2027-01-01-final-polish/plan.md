@@ -36,7 +36,38 @@ Branch: `feature/phase-10-final-polish`, one pull request. There are no new libr
 
 **Commit:** one for each bug
 
-### 5. README
+### 5. Logo and page names
+
+- Draw the chosen logo as one SVG file, and make the icons for the tab and the phone from it.
+- Use it in the sidebar and on the page behind the email link.
+- Give every page its name in the browser tab.
+
+**Commit:** Add a logo and the name of each page
+
+### 6. Showing the password
+
+**Look:** log in and register, also with only the keyboard.
+
+**Commit:** Let students see the password they type
+
+### 7. Messages
+
+- Replace the message at the bottom with the new ones, and add them to every change from the table.
+
+**Look:** add, rename and delete things. Stop the API and try to save a note.
+
+**Commit:** Show a message after every change
+
+### 8. The address with www
+
+- Add the DNS record to Terraform, the redirect to Caddy and the step to `infra/README.md`.
+- The owner runs `terraform apply` **before the merge**, so Caddy finds the address when it asks for the certificate.
+
+**Look:** `terraform plan` wants to add 1 and change or destroy 0.
+
+**Commit:** Lead the address with www to the app
+
+### 9. README
 
 - Write the new top and "Try the live app", and change the steps for the AI agent.
 - Take the four pictures.
@@ -47,7 +78,7 @@ Branch: `feature/phase-10-final-polish`, one pull request. There are no new libr
 
 **Commit:** Finish the README
 
-### 6. Last checks
+### 10. Last checks
 
 - Run all tests, then the two reviews, and fix what matters.
 - Compare the project with the course's requirements, point by point.
@@ -61,5 +92,7 @@ Fixes reach the live app only with the merge, so the agent and the owner check t
 | Folder | New files |
 |---|---|
 | `docs/` | `notes.png`, `ask.png`, `daily-email.png`, `phone.png` |
+| `frontend/public/` | `icon.svg`, `favicon.ico`, `apple-touch-icon.png` |
+| `frontend/src/` | The password field, the messages and the page names, with their tests |
 
-These files change: `README.md`, `frontend/package-lock.json`, `specs/mission.md`, `specs/tech-stack.md`, and the files of the fixes.
+These files change: `README.md`, `frontend/package-lock.json`, `specs/mission.md`, `specs/tech-stack.md`, `specs/roadmap.md`, `infra/main.tf`, `infra/README.md`, `deploy/Caddyfile`, and the files of the fixes and improvements.
