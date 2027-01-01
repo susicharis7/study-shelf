@@ -23,7 +23,7 @@ export default function NoteWindow({ listed, course, onClose }) {
         tabIndex={0}
         role="region"
         aria-label="Text of the note"
-        className="min-h-32 overflow-y-auto px-6 py-4.5 whitespace-pre-wrap wrap-anywhere focus-visible:-outline-offset-3"
+        className="min-h-32 overflow-y-auto overscroll-contain px-6 py-4.5 whitespace-pre-wrap wrap-anywhere focus-visible:-outline-offset-3"
       >
         {loaded?.body}
         {loaded?.body === '' && <p className="text-muted">This note has no text.</p>}

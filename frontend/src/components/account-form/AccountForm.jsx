@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { clearErrors, showError } from '../../stores/messages'
+import { startAttempt } from '../../stores/messages'
 import Button from '../button/Button'
 import Field from '../field/Field'
 import PasswordField from '../password-field/PasswordField'
@@ -24,7 +24,7 @@ export default function AccountForm({ onSubmit, explain, button, busyButton, pas
     const values = new FormData(event.currentTarget)
     setBusy(true)
     setErrors({})
-    clearErrors()
+    const showError = startAttempt()
     try {
       await onSubmit(values.get('email'), values.get('password'))
     } catch (error) {

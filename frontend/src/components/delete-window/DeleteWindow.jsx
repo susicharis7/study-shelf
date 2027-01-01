@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { clearErrors, showError } from '../../stores/messages'
+import { startAttempt } from '../../stores/messages'
 import Button from '../button/Button'
 import Window from '../window/Window'
 
@@ -10,7 +10,7 @@ export default function DeleteWindow({ verb = 'Delete', name, button, onDelete, 
   async function handleDelete() {
     if (busy) return
     setBusy(true)
-    clearErrors()
+    const showError = startAttempt()
     try {
       await onDelete()
     } catch (error) {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getDailyEmail, sendConfirmLink, setDailyEmail, UNREACHABLE } from '../../services/api'
-import { clearErrors, showError, showSuccess } from '../../stores/messages'
+import { rememberUser } from '../../stores/login'
+import { showSuccess, startAttempt } from '../../stores/messages'
 import { useComeBack } from '../../stores/useComeBack'
 
 /**
@@ -73,20 +74,23 @@ export function useDailyEmail() {
   async function turn(on) {
     if (wanted !== null) return
     setWanted(on)
-    clearErrors()
+    const sameUser = rememberUser()
+    const showError = startAttempt()
     let problem
     const answer = await setDailyEmail(on).catch((error) => {
       problem = error
       // The change can be saved although its answer got lost.
       return load()
     })
+    setWanted(null)
+    // The next student must not get the message or the link of this one.
+    if (!sameUser()) return
     if (answer) {
       newest.current++
       setSaved(answer)
     }
     if (answer?.on === on) showSuccess(`Daily email turned ${on ? 'on' : 'off'}`)
     else showError(problem, `Your change wasn't saved. ${UNREACHABLE}`)
-    setWanted(null)
     // Not again after a quick off and on: a student gets only 3 links a day.
     const hasLink = link === 'sent' || link === 'earlier'
     if (on && answer?.on && !answer.confirmed && !hasLink) sendLink()

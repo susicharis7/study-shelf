@@ -2,7 +2,7 @@ import { Key, Library, LogOut, Mail, MessageCircleQuestionMark, Tag, UserRound }
 import { useState } from 'react'
 import { NavLink } from 'react-router'
 import { useLogin } from '../../stores/login'
-import { clearErrors, showError } from '../../stores/messages'
+import { startAttempt } from '../../stores/messages'
 import { useShelf } from '../../stores/shelf'
 import Button from '../button/Button'
 import CoursePile from '../course-pile/CoursePile'
@@ -20,7 +20,7 @@ function Account() {
   async function handleLogOut() {
     if (busy) return
     setBusy(true)
-    clearErrors()
+    const showError = startAttempt()
     try {
       await logOut()
     } catch (error) {

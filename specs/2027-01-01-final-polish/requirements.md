@@ -76,10 +76,10 @@ Rules for the agent, because the live app has real accounts:
 - A fix that would change the design, the database or a rule in an earlier spec is shown to the owner first.
 - An idea that is not a bug is written down. It is built only if the owner decides so and it is in this file.
 
-**Two bugs were found**, and both are fixed:
+**Two bugs were found** by the full checks, and both are fixed:
 
 - **Ask:** the AI model sometimes writes a special narrow space, so two words looked like one. The API now turns special spaces and hyphens into normal ones.
-- **Windows on a phone:** a swipe moved the page behind an open window, and it stayed in the wrong place after the keyboard closed. Now the page stays still while a window is open, and only long text inside the window scrolls. On a phone, small windows open near the top, so the keyboard never covers them.
+- **Windows on a phone:** a swipe moved the page behind an open window, and it stayed in the wrong place after the keyboard closed. Now the page stays still while a window is open, and only long text inside the window scrolls. On a phone, small windows open near the top, so the keyboard never covers them. On a computer, the mouse wheel can't move the page either.
 
 ## Improvements
 
@@ -111,14 +111,15 @@ The tab says which page is open, such as "Tags · Study Shelf", "Databases · St
 
 | On a phone | |
 |---|---|
-| ![A message on a phone](design/messages-phone.png) | On a computer, messages appear at the top right. On a phone, they are at the top and as wide as the page. They replace the dark "Note saved" at the bottom |
+| ![A message on a phone](design/messages-phone.png) | On a computer, messages appear at the top right, below the main button of the page. On a phone, they are at the top, next to the menu button. They replace the dark "Note saved" at the bottom |
 
 | Kind | When | How long |
 |---|---|---|
 | **Success**, green | A course or a tag was added, renamed or deleted. A note was saved or deleted. An access key was removed. The daily email was turned on or off | 5 seconds |
-| **Error**, red | Something the student asked for didn't work, for example because the app doesn't answer. Also while a window is open | Until the student closes it or tries again |
+| **Error**, red | Something the student asked for didn't work, for example because the app doesn't answer. Also while a window is open | Until the student closes it, tries again or closes the window it is about |
 
-- Each has a button to close it. At most 3 are shown, the newest at the top.
+- Each has a button to close it. At most 3 are shown, the newest at the top. A phone shows only the newest success.
+- The keyboard goes back to where it was after a message is closed. A name over 40 characters is shortened in a message.
 - On a phone, an open window moves down while an error is shown, so its title stays readable.
 - A message about **a field stays at that field**, such as "Enter a title" or "Wrong email or password", because there it shows what to correct.
 - A text with its own **Try again** or **Load more** stays where it is: a page that couldn't load, an answer of Ask and the link of the daily email.

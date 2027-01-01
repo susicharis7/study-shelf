@@ -2,7 +2,7 @@ import { Trash } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cleanName, tooLong } from '../../services/names'
 import { dropDraft, getDraft, keepDraft, setSaving } from '../../stores/drafts'
-import { clearErrors, showError } from '../../stores/messages'
+import { startAttempt } from '../../stores/messages'
 import { useShelf } from '../../stores/shelf'
 import Button from '../button/Button'
 import DateField from '../date-field/DateField'
@@ -127,7 +127,7 @@ export default function NoteForm({ id, start, onSave, onCancel, onDelete }) {
     setBusy(true)
     setSaving(draftOf, true)
     setErrors({})
-    clearErrors()
+    const showError = startAttempt()
     try {
       const all = { ...values, title, tag_ids: tagIds }
       if (await onSave(all, changesIn(all))) dropDraft(draftOf)

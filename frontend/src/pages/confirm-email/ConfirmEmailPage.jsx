@@ -4,7 +4,7 @@ import Button from '../../components/button/Button'
 import Logo from '../../components/logo/Logo'
 import { confirmEmail } from '../../services/api'
 import { usePageName } from '../../services/usePageName'
-import { clearErrors, showError } from '../../stores/messages'
+import { startAttempt } from '../../stores/messages'
 
 const TITLES = {
   ask: 'Confirm your email',
@@ -28,7 +28,7 @@ function Confirm({ token }) {
   async function confirm() {
     if (busy) return
     setBusy(true)
-    clearErrors()
+    const showError = startAttempt()
     try {
       await confirmEmail(token)
       setStep('confirmed')

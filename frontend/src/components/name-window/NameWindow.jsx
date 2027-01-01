@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { cleanName, explainName, tooLong } from '../../services/names'
-import { clearErrors, showError } from '../../stores/messages'
+import { startAttempt } from '../../stores/messages'
 import Button from '../button/Button'
 import Field from '../field/Field'
 import Window from '../window/Window'
@@ -25,7 +25,7 @@ export default function NameWindow({ item, name = '', maxLength, onSave, onClose
 
     setBusy(true)
     setError()
-    clearErrors()
+    const showError = startAttempt()
     try {
       await onSave(typed)
     } catch (refused) {

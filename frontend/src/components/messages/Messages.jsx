@@ -1,19 +1,19 @@
 import { CircleAlert, CircleCheck, X } from 'lucide-react'
+import { useRef } from 'react'
 import { flushSync } from 'react-dom'
+import { useLogin } from '../../stores/login'
 import { closeMessage, useMessages } from '../../stores/messages'
 
 const LOOKS = {
-  success: { Icon: CircleCheck, border: 'border-green', color: 'text-green' },
+  // A phone has room for only one over the buttons. An error is never hidden.
+  success: { Icon: CircleCheck, border: 'border-green max-md:not-first:hidden', color: 'text-green' },
   error: { Icon: CircleAlert, border: 'border-red', color: 'text-red' },
 }
 
-function close(id) {
-  flushSync(() => closeMessage(id))
-  // The button is gone, so the keyboard continues in the open window or at the start of the page.
-  if (document.activeElement === document.body) {
-    document.querySelector('dialog[open] :is(input, button), main')?.focus()
-  }
-}
+// Over the page, but not over its buttons: on a computer below the title, and on a phone next to
+// the menu button, which is there after the login.
+const PAGE = 'top-2 right-2 md:top-22 md:right-5 md:left-auto'
+const WINDOW = 'inset-x-4 top-4 md:right-5 md:left-auto'
 
 /**
  * The messages over the page. An open window makes everything outside it unusable, so each window
@@ -23,12 +23,32 @@ function close(id) {
  */
 export default function Messages({ inWindow = false }) {
   const { list, windows } = useMessages()
+  const loggedIn = useLogin((login) => Boolean(login.user))
+  // Where the keyboard was before it came to a message
+  const before = useRef(null)
   const shown = inWindow ? list.filter(({ kind }) => kind === 'error') : windows > 0 ? [] : list
+
+  function close(id) {
+    flushSync(() => closeMessage(id))
+    // The button is gone, so the keyboard goes back. If that is gone too, it continues in the open
+    // window or at the start of the page.
+    if (document.activeElement === document.body) before.current?.focus()
+    if (document.activeElement === document.body) {
+      const inDialog = document.querySelector('dialog[open] :is(input, button)')
+      const next = inDialog ?? document.querySelector('main')
+      next?.focus()
+    }
+  }
 
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-4 top-4 z-30 grid gap-2.5 md:right-5 md:left-auto md:w-90"
+      onFocus={({ currentTarget, relatedTarget }) => {
+        if (!currentTarget.contains(relatedTarget)) before.current = relatedTarget
+      }}
+      className={`pointer-events-none fixed z-30 grid gap-2.5 md:max-w-90 md:justify-items-end ${
+        inWindow ? WINDOW : `${PAGE} ${loggedIn ? 'left-17' : 'left-2'}`
+      }`}
     >
       {shown.map(({ id, kind, text }) => {
         const { Icon, border, color } = LOOKS[kind]

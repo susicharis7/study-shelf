@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import { useId, useLayoutEffect, useRef } from 'react'
-import { useMessages } from '../../stores/messages'
+import { clearErrors, useMessages } from '../../stores/messages'
 import IconButton from '../icon-button/IconButton'
 import Messages from '../messages/Messages'
 import { lockPage } from './lockPage'
@@ -38,6 +38,8 @@ export default function Window({ title, above, wide, large, busy, onClose, child
     countWindows(1)
     return () => {
       countWindows(-1)
+      // An error in the window was about what the student did there.
+      clearErrors()
       unlock()
       // Closing it returns the keyboard to the button that opened it. That button can be gone,
       // for example after deleting a tag. Then the keyboard continues at the start of the page.

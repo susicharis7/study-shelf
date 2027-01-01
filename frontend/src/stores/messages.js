@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { UNREACHABLE } from '../services/api'
-import { useLogin } from './login'
+import { rememberUser, useLogin } from './login'
 
 const SHOWN_MS = 5000
 const MOST = 3
@@ -39,8 +39,17 @@ export function showError(error, text = UNREACHABLE) {
   if (error?.status !== 401) show('error', text)
 }
 
-/** For the start of each new attempt. */
 export const clearErrors = () => keepOnly(({ kind }) => kind !== 'error')
+
+/**
+ * Starts a new attempt, so old errors go away. Returns the `showError` for this attempt. It shows
+ * nothing when another student has logged in before the answer arrives.
+ */
+export function startAttempt() {
+  const sameUser = rememberUser()
+  clearErrors()
+  return (error, text) => sameUser() && showError(error, text)
+}
 
 // The next student must not see what this one did.
 useLogin.subscribe((now, before) => {

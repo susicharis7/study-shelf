@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import * as api from '../services/api'
-import { useLogin } from './login'
+import { quote } from '../services/names'
+import { rememberUser, useLogin } from './login'
 import { showSuccess } from './messages'
 
 export const COURSE_NAME_LENGTH = 100
@@ -22,7 +23,6 @@ function withColors(courses) {
   }))
 }
 
-const nameOf = (items, id) => items.find((item) => item.id === id)?.name
 const remove = (items, id) => items.filter((item) => item.id !== id)
 /** Adds the item in its place. It can already be there, with an old name or from another load. */
 const put = (items, item) =>
@@ -45,38 +45,38 @@ export const useShelf = create((set, get) => ({
   },
 
   createCourse(name) {
-    return change(api.createCourse(name), `Course “${name}” added`, (course) => ({
+    return change(api.createCourse(name), `Course ${quote(name)} added`, (course) => ({
       courses: withColors(put(get().courses, course)),
     }))
   },
 
   renameCourse(id, name) {
-    return change(api.renameCourse(id, name), `Course “${name}” renamed`, (course) => ({
+    return change(api.renameCourse(id, name), `Course ${quote(name)} renamed`, (course) => ({
       courses: withColors(put(get().courses, course)),
     }))
   },
 
-  deleteCourse(id) {
-    const text = `Course “${nameOf(get().courses, id)}” deleted`
+  deleteCourse({ id, name }) {
+    const text = `Course ${quote(name)} deleted`
     return change(gone(api.deleteCourse(id)), text, () => ({
       courses: withColors(remove(get().courses, id)),
     }))
   },
 
   createTag(name) {
-    return change(api.createTag(name), `Tag “${name}” added`, (tag) => ({
+    return change(api.createTag(name), `Tag ${quote(name)} added`, (tag) => ({
       tags: put(get().tags, tag),
     }))
   },
 
   renameTag(id, name) {
-    return change(api.renameTag(id, name), `Tag “${name}” renamed`, (tag) => ({
+    return change(api.renameTag(id, name), `Tag ${quote(name)} renamed`, (tag) => ({
       tags: put(get().tags, tag),
     }))
   },
 
-  deleteTag(id) {
-    const text = `Tag “${nameOf(get().tags, id)}” deleted`
+  deleteTag({ id, name }) {
+    const text = `Tag ${quote(name)} deleted`
     return change(gone(api.deleteTag(id)), text, () => ({ tags: remove(get().tags, id) }))
   },
 
@@ -92,13 +92,12 @@ export const useShelf = create((set, get) => ({
 }))
 
 /**
- * Shows a change and says `text` as soon as the API confirms it, then loads both lists again. After an error too:
- * it can mean that another tab changed something, or that only the answer got lost.
+ * Shows a change and says `text` as soon as the API confirms it, then loads both lists again. After
+ * an error too: it can mean that another tab changed something, or that only the answer got lost.
  * Returns the answer, or null when another user has logged in meanwhile.
  */
 async function change(request, text, update) {
-  const userId = useLogin.getState().user?.id
-  const sameUser = () => useLogin.getState().user?.id === userId
+  const sameUser = rememberUser()
   try {
     const answer = await request
     if (!sameUser()) return null
