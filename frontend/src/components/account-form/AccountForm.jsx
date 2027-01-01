@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { UNREACHABLE } from '../../services/api'
 import Button from '../button/Button'
 import Field from '../field/Field'
+import PasswordField from '../password-field/PasswordField'
 
 /**
  * The email and password form of the login and register pages.
@@ -34,13 +35,7 @@ export default function AccountForm({ onSubmit, explain, button, busyButton, pas
   return (
     <form ref={form} className="mt-6.5 mb-5 grid gap-4.5" onSubmit={submit} noValidate>
       <Field label="Email" name="email" type="email" autoComplete="email" error={errors.email} />
-      <Field
-        label="Password"
-        name="password"
-        type="password"
-        error={errors.password}
-        {...password}
-      />
+      <PasswordField label="Password" name="password" error={errors.password} {...password} />
       {errors.form && (
         <p role="alert" className="font-semibold text-red">
           {errors.form}
