@@ -153,7 +153,7 @@ All three have loading, empty and error states, on phone and computer screens.
 
 **Done when** Terraform creates the hosting, CI tests every pull request and deploys every merge, the live URL works, and the hosted n8n sends the digest from the live app.
 
-## Phase 10: Final polish
+## Phase 10: Final polish ✅
 
 - README with the live URL and steps to run the app, run the tests and connect the MCP server
 - A full check of every feature on the live app, with fixes for what it finds

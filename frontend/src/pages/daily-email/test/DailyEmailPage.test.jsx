@@ -143,7 +143,7 @@ test('after 3 links the page says to wait, and the keyboard continues at the swi
 
   await waitFor(() => expect(main()).toHaveTextContent(NONE_LEFT))
   expect(screen.queryByRole('button', { name: /again/ })).not.toBeInTheDocument()
-  expect(theSwitch()).toHaveFocus()
+  await waitFor(() => expect(theSwitch()).toHaveFocus())
 
   // The student can come back on the next day.
   fireEvent.focus(window)

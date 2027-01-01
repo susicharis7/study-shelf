@@ -51,6 +51,7 @@ The list of both full checks. The owner decides about each one.
 | 6 | Owner | The password can't be seen while typing | Idea | Build it |
 | 7 | Owner | Only notes show a message after saving, and it is at the bottom | Idea | Build it, at the top right |
 | 8 | Agent, after the merge | The logo and the icon of the browser tab are missing on the live app, because the Docker image left out their new folder | Bug | Fixed in its own pull request. The image can no longer be built without them |
+| 9 | CI, after the merge | A test fails now and then on a slow computer, because it looks for the keyboard a moment too early | Bug, only in the tests | Fixed in the closing pull request, also in four other tests |
 
 ## Improvements
 
@@ -81,7 +82,7 @@ The list of both full checks. The owner decides about each one.
 
 ## After the merge
 
-- [ ] The deploy is green, and every fix and improvement works on the live app
-- [ ] The logo is the icon when a phone adds the app to its home screen
-- [ ] `https://www.study-shelf.space` leads to the app, with a valid certificate
-- [ ] The closing pull request marks Phase 10 in the roadmap
+- [x] The deploy is green, and every fix and improvement works on the live app
+- [x] The logo is the icon when a phone adds the app to its home screen
+- [x] `https://www.study-shelf.space` leads to the app, with a valid certificate
+- [x] The closing pull request marks Phase 10 in the roadmap
