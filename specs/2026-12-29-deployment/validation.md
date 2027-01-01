@@ -78,5 +78,5 @@ It can be merged when every box in the first three parts is ticked.
 ### After the merge
 
 - [ ] The merge deployed the new version, and the accounts and notes are still there
-- [ ] On the live app, a confirmed student gets the digest at 08:00 at their own address
-- [ ] On the live app, a student who didn't turn it on gets nothing
+- [x] On the live app, a confirmed student gets the digest at 08:00 at their own address
+- [x] On the live app, a student who didn't turn it on gets nothing
