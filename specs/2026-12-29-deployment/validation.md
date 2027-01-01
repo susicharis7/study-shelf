@@ -44,7 +44,7 @@ It can be merged when every box in the first four parts is ticked.
 - [x] The digest in n8n on the server arrives at the test address, started by its schedule
 - [x] A second `terraform plan` says "No changes"
 - [x] Only ports 22, 80 and 443 answer from outside
-- [ ] The server uses less than 1.7 GB of memory after a day
+- [x] The server uses less than 1.7 GB of memory after a day
 
 ## Pull request 2: Daily email
 
@@ -77,6 +77,6 @@ It can be merged when every box in the first three parts is ticked.
 
 ### After the merge
 
-- [ ] The merge deployed the new version, and the accounts and notes are still there
+- [x] The merge deployed the new version, and the accounts and notes are still there
 - [x] On the live app, a confirmed student gets the digest at 08:00 at their own address
 - [x] On the live app, a student who didn't turn it on gets nothing

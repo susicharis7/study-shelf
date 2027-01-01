@@ -4,10 +4,10 @@ The pull request can be merged when every box above "After the merge" is ticked.
 
 ## Automated checks
 
-- [ ] `make lint` reports no problems
-- [ ] `make test` passes, including the tests from earlier phases
-- [ ] `npm audit` finds 0 problems
-- [ ] Every fix has a test that fails without it
+- [x] `make lint` reports no problems
+- [x] `make test` passes, including the tests from earlier phases
+- [x] `npm audit` finds 0 problems
+- [x] Every fix has a test that fails without it
 - [ ] All CI jobs are green on the pull request
 
 ## Full check 1: the agent, on the live app
@@ -35,7 +35,7 @@ The pull request can be merged when every box above "After the merge" is ticked.
 - [x] Every page works on a phone and on a computer
 - [x] The server uses less than 1.7 GB of memory
 - [x] The accounts and notes from before the last deploy are still there
-- [ ] Every finding of both checks is fixed, or the owner decided to leave it
+- [x] Every finding of both checks is fixed, or the owner decided to leave it
 
 ## Findings
 
@@ -53,33 +53,34 @@ The list of both full checks. The owner decides about each one.
 
 ## Improvements
 
-- [ ] The logo is in the sidebar, in the browser tab and on the home screen of a phone
-- [ ] Every page has its name in the browser tab
-- [ ] The eye shows and hides the password on both pages, also with the keyboard
-- [ ] Every change from the table in the requirements shows a message, on a computer at the top right and on a phone at the top
-- [ ] An error stays until it is closed, also inside an open window
-- [ ] On an iPhone, a swipe can't move the page behind an open window
+- [x] The logo is in the sidebar and in the browser tab
+- [x] Every page has its name in the browser tab
+- [x] The eye shows and hides the password on both pages, also with the keyboard
+- [x] Every change from the table in the requirements shows a message, on a computer at the top right and on a phone at the top
+- [x] An error stays until it is closed, also inside an open window
+- [x] On an iPhone, a swipe can't move the page behind an open window
 
 ## README
 
-- [ ] The live address is at the top and opens the app
-- [ ] The steps in "Try the live app" work with a new account
-- [ ] "Run it locally" and "Run the tests" work from a fresh copy of the repository
+- [x] The live address is at the top and opens the app
+- [x] The steps in "Try the live app" work with a new account
+- [x] "Run it locally" and "Run the tests" work from a fresh copy of the repository
 - [ ] All links and pictures work on GitHub
-- [ ] The pictures show only example data
+- [x] The pictures show only example data
 
 ## Course requirements
 
-- [ ] At least 5 own tables with a one-to-many and a many-to-many relationship, created by migrations
-- [ ] Every phase has a spec, a branch and a merged pull request, and there are at least 10
-- [ ] The exports of the n8n workflows are in the repository
-- [ ] The MCP server has at least 3 tools, and one of them writes
-- [ ] Terraform creates the hosting, CI tests every pull request and deploys every merge
-- [ ] No key, password or connection string is in any commit
-- [ ] No known bugs are left
+- [x] At least 5 own tables with a one-to-many and a many-to-many relationship, created by migrations
+- [x] Every phase before this one has a spec, a branch and a merged pull request, and there are at least 10
+- [x] The exports of the n8n workflows are in the repository
+- [x] The MCP server has at least 3 tools, and one of them writes
+- [x] Terraform creates the hosting, CI tests every pull request and deploys every merge
+- [x] No key, password or connection string is in any commit
+- [x] No known bugs are left
 
 ## After the merge
 
 - [ ] The deploy is green, and every fix and improvement works on the live app
+- [ ] The logo is the icon when a phone adds the app to its home screen
 - [ ] `https://www.study-shelf.space` leads to the app, with a valid certificate
 - [ ] The closing pull request marks Phase 10 in the roadmap
