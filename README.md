@@ -2,15 +2,58 @@
 
 A personal study library for students. Keep notes for each course, organize them with tags, track what still needs studying, and ask questions about your own notes.
 
-This is the course project for IT 502 AI-Driven Software Engineering at International Burch University. It is built phase by phase from written specs.
+**Live app:** <https://study-shelf.space>. Create an account and follow [Try the live app](#try-the-live-app).
 
-**Status:** Phase 9, Deployment and CI/CD. In the browser you can register, log in, organize courses and tags, and write, edit, delete and filter your notes. If you turn on the daily email, n8n sends you the notes that are due for review every morning. An AI agent, such as Claude Code, can search, read and add notes with an access key that you create in the app. On the Ask page you can ask questions about your own notes, and each answer links to the notes it used. Every merge to `main` is tested and put online by GitHub Actions. See the [roadmap](specs/roadmap.md).
+<p>
+  <img src="docs/notes.png" width="74%" alt="All notes on a computer: six example notes as cards, with their course, status, review date and tags, and filters above them">
+  <img src="docs/phone.png" width="23%" alt="The same notes on a phone, one card below the other">
+</p>
+<p>
+  <img src="docs/ask.png" width="49%" alt="The Ask page: an answer to the question How do I combine two tables, with a link to the note Joins as its source">
+  <img src="docs/daily-email.png" width="49%" alt="The Daily email page, with the switch turned on">
+</p>
 
-**Built with:** FastAPI, React with Vite, Tailwind CSS, PostgreSQL with pgvector, n8n, the MCP SDK for Python, small AI models inside the API, and AI models at Groq. The live app runs in Docker on a server that Terraform creates.
+With Study Shelf you can:
 
-## What you need
+- **Organize** notes in courses, with tags, a status and a review date, and filter them
+- **Ask** questions about your own notes. Each answer links to the notes it used
+- **Get an email** every morning with the notes that are due for review
+- **Connect an AI agent**, such as Claude Code, that can search, read and add notes
 
-These steps are for a Mac with [Homebrew](https://brew.sh).
+**Built with:** FastAPI, React with Vite, Tailwind CSS, PostgreSQL with pgvector, n8n, the MCP SDK for Python, small AI models inside the API, and AI models at Groq. The live app runs in Docker on a server that Terraform creates, and GitHub Actions tests and deploys every merge.
+
+This is the course project for IT 502 AI-Driven Software Engineering at International Burch University. It was built phase by phase from written [specs](specs), which the [roadmap](specs/roadmap.md) lists.
+
+## Try the live app
+
+You need only a browser. Step 6 also needs Claude Code.
+
+**1. Create an account** at <https://study-shelf.space>, with your email and a password of at least 12 characters. Keep the password, because it can't be reset. Then choose **Add course** and name it "Databases".
+
+**2. Add a note.** Choose **Add note**, give it the title "Joins" and paste this text:
+
+```text
+A join combines rows from two tables that share a value, such as a student's ID. An inner join keeps only the rows that match in both tables. A left join keeps every row from the left table and fills the gaps with NULL. I use a left join to find students who haven't handed in any homework.
+```
+
+In the same form, choose the status **In progress** and tomorrow as the review date. Under **Tags**, type "Exam" and press `Enter`. Then save the note.
+
+**3. Find it again.** Open **All notes** and choose **In progress** and **Exam** above the notes.
+
+**4. Ask your notes.** Open **Ask** and try both questions. The first answer after a new note takes longer, because the app prepares the note first. You can ask 20 questions a day.
+
+| Question | What you should see |
+|---|---|
+| "Which join keeps rows without a match?" | An answer with a link to your note |
+| "What is the capital of France?" | Ask says that it couldn't find this in your notes |
+
+**5. Get the daily email.** Open **Daily email** and turn on the switch. Then open the link in the email you get and choose **Confirm this address**. At the next 08:00, Sarajevo time, you get an email with your note.
+
+**6. Connect an AI agent.** Follow [Connect an AI agent](#connect-an-ai-agent).
+
+## What you need to run it locally
+
+The steps below are for a Mac with [Homebrew](https://brew.sh).
 
 | Tool | Install |
 |---|---|
@@ -149,16 +192,22 @@ The endpoint behind the page is `POST /api/ask`. You can try it in the [API docu
 
 The models are in `GROQ_MODELS` in `backend/.env`. The [Phase 8 spec](specs/2026-12-29-ask/requirements.md) explains how Ask searches, answers and protects your data.
 
-### Connect an AI agent
+### Update and stop
 
-Study Shelf has an MCP server, so an AI agent can work with your notes. These steps are for [Claude Code](https://code.claude.com/docs/en/setup), used with your own Claude account. This needs no key from Groq. The rest of the app also works without an agent.
+After getting new code, run `make setup` and `make migrate` to update the packages and tables.
 
-**1. Create an access key.** Start the API and the web app, and log in. Open **Access keys** in the sidebar, choose **Add key** and give it a name, for example "My laptop". The key is shown only once, together with the command for Claude Code.
+Press `Ctrl+C` to stop the API or the web app. Run `make db-stop` to stop the database and `make n8n-stop` to stop n8n.
 
-**2. Connect Claude Code.** Choose **Copy** next to the command, then paste it into your own terminal and press `Enter`. Never paste it into a chat with an agent, because the key opens your shelf. The command looks like this, with your key at the end:
+## Connect an AI agent
+
+Study Shelf has an MCP server, so an AI agent can work with your notes. These steps are for [Claude Code](https://code.claude.com/docs/en/setup), used with your own Claude account. They are the same for the live app and the one on your computer.
+
+**1. Create an access key.** Log in to the [live app](https://study-shelf.space). To use the one on your computer, start the API and the web app and log in there. Open **Access keys** in the sidebar, choose **Add key** and give it a name, for example "My laptop". The key is shown only once, together with the command for Claude Code.
+
+**2. Connect Claude Code.** Choose **Copy** next to the command, then paste it into your own terminal and press `Enter`. Never paste it into a chat with an agent, because the key opens your shelf. For the live app, it looks like this, with your key at the end. On your computer, the address is `http://localhost:8000/mcp`.
 
 ```text
-claude mcp add --scope user --transport http study-shelf http://localhost:8000/mcp --header "Authorization: Bearer <key>"
+claude mcp add --scope user --transport http study-shelf https://study-shelf.space/mcp --header "Authorization: Bearer <key>"
 ```
 
 Claude Code saves the key in its settings on your computer. Choose **Done** in the web app when you have copied the command.
@@ -188,15 +237,9 @@ claude mcp remove --scope user study-shelf
 
 Then remove the key in **Access keys**, so that nobody can use it again.
 
-If the connection fails, check that `make api` is running. If the key is wrong or removed, disconnect and start again from step 1.
+If the connection to the app on your computer fails, check that `make api` is running. If the key is wrong or removed, disconnect and start again from step 1.
 
 Other agents can connect too if they accept an address and a header, but only Claude Code is tested. The [Phase 7 spec](specs/2026-12-27-mcp-server/requirements.md) has every tool and rule.
-
-### Update and stop
-
-After getting new code, run `make setup` and `make migrate` to update the packages and tables.
-
-Press `Ctrl+C` to stop the API or the web app. Run `make db-stop` to stop the database and `make n8n-stop` to stop n8n.
 
 ## Run the tests
 
@@ -216,7 +259,7 @@ GitHub Actions runs both on every pull request. It also checks the Terraform fil
 
 ## The live app
 
-Every merge to `main` goes online by itself:
+<https://study-shelf.space> runs on one server. Every merge to `main` goes online by itself:
 
 1. GitHub Actions runs all tests again and builds the Docker images.
 2. The server saves the database, updates the tables and starts the new version. If that version doesn't start, the one before it comes back.
@@ -260,6 +303,7 @@ The tables are under **Schemas → public**. The local database accepts connecti
 |---|---|
 | [backend](backend) | The API, database migrations and tests |
 | [frontend](frontend) | The web app and its tests |
+| [docs](docs) | The pictures in this README |
 | [n8n](n8n) | The workflows for the daily email and their guide |
 | [deploy](deploy) | The Docker images, and the scripts that run on the server |
 | [infra](infra) | The Terraform files for the server, and the guide for the live app |

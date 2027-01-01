@@ -4,7 +4,7 @@
 
 **Study Shelf** is a personal study library for students. A student creates courses, saves plain-text notes in them, organizes the notes with tags, and can set a date to review each note.
 
-Later phases add a reminder for notes that are due for review, an Ask feature that answers questions from the student's own notes, and tools that let an AI agent work with the shelf.
+A daily email reminds the student of notes that are due for review, Ask answers questions from their own notes, and tools let an AI agent work with the shelf.
 
 ## Who it is for
 

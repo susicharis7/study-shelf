@@ -31,6 +31,7 @@ study-shelf/
 ├── n8n/          # Exported workflows and their setup (Phase 6)
 ├── deploy/       # What runs on the server (Phase 9)
 ├── infra/        # Terraform (Phase 9)
+├── docs/         # The pictures of the README (Phase 10)
 ├── scripts/      # Local database, n8n and settings scripts
 ├── specs/        # Constitution and one folder per phase
 ├── Makefile      # Commands to run and test the app
