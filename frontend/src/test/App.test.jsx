@@ -284,8 +284,10 @@ test('the courses of another user are not shown while it is unclear who is logge
   expect(screen.queryByText('Private plans')).not.toBeInTheDocument()
 })
 
+/** The name of the tab changes a moment after the page. */
+const tab = (name) => waitFor(() => expect(document.title).toBe(name))
+
 test('the browser tab shows which page is open', async () => {
-  const tab = (name) => waitFor(() => expect(document.title).toBe(name))
   answers({
     'GET /auth/me': [200, USER],
     'GET /courses': [200, COURSES],
@@ -315,12 +317,12 @@ test('the browser tab of a visitor says log in, and a slow start says only Study
   let answer
   answers({ 'GET /auth/me': new Promise((resolve) => (answer = resolve)) })
   openApp('/tags')
-  expect(document.title).toBe('Study Shelf')
+  await tab('Study Shelf')
 
   answer(NOT_LOGGED_IN)
   await loginPage()
-  expect(document.title).toBe('Log in · Study Shelf')
+  await tab('Log in · Study Shelf')
   fireEvent.click(screen.getByRole('link', { name: 'Create an account' }))
   await registerPage()
-  expect(document.title).toBe('Create an account · Study Shelf')
+  await tab('Create an account · Study Shelf')
 })

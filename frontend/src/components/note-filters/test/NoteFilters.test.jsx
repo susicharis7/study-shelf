@@ -136,7 +136,7 @@ test('Clear filters removes all of them, and the keyboard continues at the first
 
   await waitFor(() => expect(titles()).toHaveLength(3))
   expect(address()).toBe('/')
-  expect(screen.getByRole('button', { name: 'All' })).toHaveFocus()
+  await waitFor(() => expect(screen.getByRole('button', { name: 'All' })).toHaveFocus())
   expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
 })
 

@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, test } from 'vitest'
 import {
   answers,
@@ -34,8 +34,9 @@ test('without a login, only the button confirms the address', async () => {
   click('button', 'Confirm this address')
 
   // The button is gone, so the keyboard continues at the title.
-  expect(await title('Your address is confirmed')).toHaveFocus()
-  expect(document.title).toBe('Your address is confirmed · Study Shelf')
+  const confirmed = await title('Your address is confirmed')
+  await waitFor(() => expect(confirmed).toHaveFocus())
+  await waitFor(() => expect(document.title).toBe('Your address is confirmed · Study Shelf'))
   expect(requests(CONFIRM).map(({ body }) => JSON.parse(body))).toEqual([{ token: 'a.signed.text' }])
   expect(screen.getByRole('link', { name: 'Open Study Shelf' })).toHaveAttribute('href', '/')
 })
@@ -58,7 +59,8 @@ test('a wrong or old link leads to the page that sends a new one, after the logi
   })
   await openLink()
   click('button', 'Confirm this address')
-  expect(await title(TOO_OLD)).toHaveFocus()
+  const tooOld = await title(TOO_OLD)
+  await waitFor(() => expect(tooOld).toHaveFocus())
   expect(screen.queryByRole('button')).not.toBeInTheDocument()
 
   click('link', 'Open Daily email')

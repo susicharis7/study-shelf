@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { ApiError } from '../../../services/api'
 import { pressEsc, saveName } from '../../../test/fakeApi'
@@ -68,7 +68,7 @@ test.each([
 
   expect(await screen.findByText(message)).toBeInTheDocument()
   expect(field()).toHaveValue('Databases')
-  expect(field()).toHaveFocus()
+  await waitFor(() => expect(field()).toHaveFocus())
   expect(onClose).not.toHaveBeenCalled()
 
   onSave.mockReturnValue(new Promise(() => {}))
